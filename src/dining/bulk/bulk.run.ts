@@ -69,9 +69,16 @@ export async function runBulkImport(deps: BulkRunDeps, options: BulkRunOptions):
   const target = options.limit ? Math.min(options.limit, total) : total;
   logger.log(`[bulk] batch ${options.batchId}: ${total} queued, importing ${target} (budget ${options.maxCredits} credits, reserve ${options.reserveCredits}, concurrency ${options.concurrency})`);
 
-  const estimateFor = (platform: ImportQueueItem['platform']): number => {
+  // Credits one restaurant is expected to cost (both locales). Built from the restaurant's real URL: some adapters
+  // derive the request from it (noon Food builds a POST body), so an empty URL would throw. Never throws.
+  const estimateFor = (platform: ImportQueueItem['platform'], url = ''): number => {
     const adapter = getDiningPlatformModule(platform)?.adapter;
-    return adapter ? DINING_LOCALES.length * estimateScrapeDoCredits(adapter.getFetchOptions('', 'en')) : 2;
+    if (!adapter) return 2;
+    try {
+      return DINING_LOCALES.length * estimateScrapeDoCredits(adapter.getFetchOptions(url, 'en'));
+    } catch {
+      return 2 * DINING_LOCALES.length;
+    }
   };
 
   async function claimNext(): Promise<ImportQueueItem | null> {
@@ -79,7 +86,7 @@ export async function runBulkImport(deps: BulkRunDeps, options: BulkRunOptions):
     if (options.limit && summary.attempted >= options.limit) return null;
     const next = await queue.findOne({ batchId: options.batchId, status: 'queued' }, { sort: { priority: 1, ratingCount: -1, _id: 1 } });
     if (!next) return null;
-    const estimate = estimateFor(next.platform);
+    const estimate = estimateFor(next.platform, next.url);
     if (summary.creditsUsed + inFlightEstimate + estimate > options.maxCredits) {
       stopped = `BUDGET_REACHED (${summary.creditsUsed} of ${options.maxCredits} credits)`;
       return null;
@@ -101,7 +108,7 @@ export async function runBulkImport(deps: BulkRunDeps, options: BulkRunOptions):
 
   async function importEntry(entry: ImportQueueItem): Promise<void> {
     const module = getDiningPlatformModule(entry.platform);
-    const estimate = estimateFor(entry.platform);
+    const estimate = estimateFor(entry.platform, entry.url);
     const locales: ImportQueueItem['locales'] = { ...entry.locales };
     let credits = 0;
     let restaurantId = entry.restaurantId;
@@ -169,8 +176,29 @@ export async function runBulkImport(deps: BulkRunDeps, options: BulkRunOptions):
     );
   }
 
+  // A worker never rejects: an unexpected error on one restaurant marks it failed and the worker moves on, and an error
+  // while claiming ends only that worker. The batch therefore always waits for every import in flight before returning
+  // (the caller closes the database afterwards).
   const workers = Array.from({ length: Math.max(1, options.concurrency) }, async () => {
-    for (let entry = await claimNext(); entry; entry = await claimNext()) await importEntry(entry);
+    for (;;) {
+      let entry: ImportQueueItem | null;
+      try {
+        entry = await claimNext();
+      } catch (err) {
+        logger.warn(`[bulk] could not claim the next restaurant: ${String((err as Error)?.message ?? err).slice(0, 200)}`);
+        return;
+      }
+      if (!entry) return;
+      try {
+        await importEntry(entry);
+      } catch (err) {
+        const message = `UNEXPECTED ${String((err as Error)?.message ?? err).slice(0, 160)}`;
+        summary.failed++;
+        if (++consecutiveFailures >= maxConsecutiveFailures) stopped = `TOO_MANY_CONSECUTIVE_FAILURES (${consecutiveFailures})`;
+        logger.warn(`[bulk] ${entry.platform} ${entry.platformRestaurantId} "${entry.name.slice(0, 40)}" -> failed | ${message}`);
+        await queue.updateOne({ _id: entry._id }, { $set: { status: 'failed', lastError: message, updatedAt: now() } }).catch(() => {});
+      }
+    }
   });
   await Promise.all(workers);
 

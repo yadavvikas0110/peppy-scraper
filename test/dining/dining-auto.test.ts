@@ -141,3 +141,35 @@ describe('dining auto-import', () => {
     assert.match((parseDiningAutoOptions({ perPlatform: 0 }) as any).error, /perPlatform/);
   });
 });
+
+import { runBulkImport } from '../../src/dining/bulk/bulk.run';
+
+describe('bulk import never crashes the batch', () => {
+  // Minimal queue for runBulkImport (status transitions only)
+  function memQueue(items: any[]) {
+    const docs = items.map((d, i) => ({ _id: `q${i}`, attempts: 0, creditsUsed: 0, locales: {}, ...d }));
+    const match = (d: any, f: any) => Object.entries(f).every(([k, v]: any) => (v && typeof v === 'object' && '$lt' in v ? true : d[k] === v));
+    return {
+      docs,
+      async updateMany() { return { modifiedCount: 0 }; },
+      async countDocuments(f: any) { return docs.filter(d => match(d, f)).length; },
+      async findOne(f: any) { return docs.find(d => match(d, f)) ?? null; },
+      async findOneAndUpdate(f: any, u: any) { const d = docs.find(x => match(x, f)); if (!d) return null; Object.assign(d, u.$set); d.attempts++; return { ...d }; },
+      async updateOne(f: any, u: any) { const d = docs.find(x => match(x, f)); if (d) Object.assign(d, u.$set ?? {}); return {}; },
+    };
+  }
+
+  test('a noon Food entry (its fetch options need a real URL) and a bad URL fail alone; the batch finishes', async () => {
+    const queue = memQueue([
+      { batchId: 'b', status: 'queued', platform: 'noon-food', platformRestaurantId: 'X1', name: 'Bad URL', url: '' },
+      { batchId: 'b', status: 'queued', platform: 'careem', platformRestaurantId: 'C1', name: 'Bad URL too', url: 'not a url' },
+    ]);
+    const summary = await runBulkImport(
+      { queue: queue as any, scrapeContext: {} as any, logger: { log: () => {}, warn: () => {} } },
+      { batchId: 'b', concurrency: 2, maxCredits: 1000, reserveCredits: 0 },
+    );
+    assert.equal(summary.attempted, 2);
+    assert.equal(summary.failed, 2);
+    assert.ok(queue.docs.every(d => d.status === 'failed'), 'nothing left "running"');
+  });
+});
