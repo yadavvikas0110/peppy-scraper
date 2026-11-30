@@ -120,7 +120,10 @@ export function selectForBatch(candidates: Candidate[], options: SelectionOption
 
   // 3. FILL: most popular first, a few per brand.
   const cap = options.perBrandCap ?? 2;
-  for (const list of [deliveroo, talabat]) {
+  // Every platform with a quota (Deliveroo, Talabat, Careem, noon Food, Keeta, …). PAIR/CONTROL above stay
+  // Deliveroo↔Talabat; the identity step links the other platforms' branches by name and location afterwards.
+  const fillLists = Object.keys(quota).map(p => (p === 'deliveroo' ? deliveroo : p === 'talabat' ? talabat : byPlatform(p).sort((a, b) => popularity(b) - popularity(a))));
+  for (const list of fillLists) {
     const perBrand = new Map<string, number>();
     for (const s of chosen.values()) {
       const c = candidates.find(x => keyOf(x) === `${s.platform}:${s.platformRestaurantId}`);

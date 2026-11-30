@@ -26,6 +26,8 @@ import { withGroceryObs } from './grocery/grocery-obs';
 import { QUERIES } from '../scrape-master';
 import { customConfig, customStatus, stopCustomRun, triggerCustomRun } from './custom/custom.control';
 import { shoppingAuto } from './shopping/shopping-bulk.control';
+import { groceryAuto } from './grocery/grocery.control';
+import { diningAuto } from './dining/bulk/dining-auto.control';
 
 interceptConsole();
 
@@ -286,6 +288,29 @@ app.get('/api/shopping/bulk/status', (_req, res) => {
   res.json(shoppingAuto().status());
 });
 
+// ─── Grocery and dining, 24/7 mode (same contract as shopping) ────────────────
+// grocery: every grocery platform in parallel each pass. Body: { platforms?, intervalHours? }
+// dining:  next areas of config/dining-areas.json each pass. Body: { areas?, platforms?, areasPerPass?, perPlatform?,
+//          pages?, maxCredits?, concurrency?, intervalHours? }
+for (const [name, ctl] of [['grocery', groceryAuto], ['dining', diningAuto]] as const) {
+  app.post(`/api/${name}/auto/start`, (req, res) => {
+    const r = ctl().start(req.body ?? {});
+    res.status(r.started ? 200 : 409).json(r);
+  });
+  app.post(`/api/${name}/auto/stop`, (_req, res) => {
+    const r = ctl().stop();
+    res.status(r.stopped ? 200 : 409).json(r);
+  });
+  app.get(`/api/${name}/auto/status`, (_req, res) => {
+    res.json(ctl().status());
+  });
+}
+
+// One call for the admin panel: all three pipelines' 24/7 status
+app.get('/api/auto/status', (_req, res) => {
+  res.json({ shopping: shoppingAuto().status(), grocery: groceryAuto().status(), dining: diningAuto().status() });
+});
+
 // ─── Custom scraper (own transport, no third party) ───────────────────────────
 // Runs as a child process with its own lock/stop signal, so it never blocks or is blocked by
 // the Bright Data pipelines. Body: { sites?: string[], categories?: string[], limit?: number, push?: boolean }
@@ -480,12 +505,16 @@ server.listen(PORT, () => {
   console.log(`                         Body: { "sites": ["amazon","noon","carrefour","sharafdg"], "category": "...", "count": N }`);
   console.log(`                         (or "site": "amazon" for single-site backward compat)`);
   console.log(`Shopping 24/7:      POST /api/shopping/bulk/start | POST /api/shopping/bulk/stop | GET /api/shopping/bulk/status`);
+  console.log(`Grocery 24/7:       POST /api/grocery/auto/start | POST /api/grocery/auto/stop | GET /api/grocery/auto/status`);
+  console.log(`Dining 24/7:        POST /api/dining/auto/start  | POST /api/dining/auto/stop  | GET /api/dining/auto/status`);
   shoppingAuto().resume();
+  groceryAuto().resume();
+  diningAuto().resume();
 });
 
 async function shutdown() {
   console.log('\nShutting down...');
-  await shoppingAuto().shutdown();
+  await Promise.all([shoppingAuto().shutdown(), groceryAuto().shutdown(), diningAuto().shutdown()]);
   await closeBrowser();
   server.close(() => process.exit(0));
 }

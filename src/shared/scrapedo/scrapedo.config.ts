@@ -19,7 +19,7 @@ export const SCRAPE_DO_DEFAULTS = {
 
 const LIMITS = {
   timeoutMs: { min: 5000, max: 300000 },
-  concurrency: { min: 1, max: 100 },
+  concurrency: { min: 1, max: 200 }, // the plan allows 200 at once across ALL processes
   maxRetries: { min: 0, max: 5 },
 };
 

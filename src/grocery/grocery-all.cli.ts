@@ -1,25 +1,39 @@
 /**
- * Full Dubai grocery crawl — ALL platforms (Talabat Mart + noon Minutes + Deliveroo Hop) in PARALLEL.
+ * Grocery crawl — every grocery platform (GROCERY_JOBS in grocery-all.ts) in PARALLEL.
  *
- *   node dist/src/grocery/grocery-all.cli.js            # dry run (default, writes nothing to DB)
- *   node dist/src/grocery/grocery-all.cli.js --push     # push products to grocery_products
+ *   node dist/src/grocery/grocery-all.cli.js                              # dry run (default, writes nothing to DB)
+ *   node dist/src/grocery/grocery-all.cli.js --push                       # write to grocery_products
+ *   node dist/src/grocery/grocery-all.cli.js --push --platforms talabat,noon-minutes
  *
- * No per-platform budget cap (client approved full Bright Data spend). Re-impose caps per platform
- * with GROCERY_MAX_REQUESTS / NOON_MAX_REQUESTS / DELIVEROO_MAX_REQUESTS. Widen coverage with
- * GROCERY_DUBAI_AREAS (Talabat) and DELIVEROO_STORE_URLS (Deliveroo).
- *
- * Read-only by default on purpose: a DB write requires the explicit --push flag.
+ * Budget caps per platform via env (GROCERY_MAX_REQUESTS, NOON_MAX_REQUESTS, DELIVEROO_MAX_REQUESTS, …).
+ * Read-only by default on purpose: a DB write requires the explicit --push flag, and prod needs CONFIRM_PRODUCTION_DB=yes.
  */
+import { assertSafeWriteTarget } from '../shared/db/mongo';
 import { runAllGroceryJobs } from './grocery-all';
 
-async function main(): Promise<void> {
-  const push = process.argv.slice(2).includes('--push');
-  await runAllGroceryJobs({ dryRun: !push });
+export function parseGroceryArgs(argv: string[]): { push: boolean; platforms?: string[] } {
+  const out: { push: boolean; platforms?: string[] } = { push: false };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === '--push') out.push = true;
+    else if (a === '--platforms') out.platforms = (argv[++i] ?? '').split(',').map(s => s.trim()).filter(Boolean);
+    else throw new Error(`Unknown option ${a}`);
+  }
+  return out;
 }
 
-main()
-  .then(() => process.exit(0))
-  .catch(err => {
-    console.error('[grocery-all] fatal:', err?.stack ?? err);
-    process.exit(1);
-  });
+async function main(): Promise<number> {
+  const args = parseGroceryArgs(process.argv.slice(2));
+  if (args.push) assertSafeWriteTarget();
+  const summary = await runAllGroceryJobs({ dryRun: !args.push, platforms: args.platforms });
+  return Object.values(summary.results).some(r => r !== null) ? 0 : 1;
+}
+
+if (require.main === module) {
+  main()
+    .then(code => process.exit(code))
+    .catch(err => {
+      console.error('[grocery-all] fatal:', err?.stack ?? err);
+      process.exit(1);
+    });
+}

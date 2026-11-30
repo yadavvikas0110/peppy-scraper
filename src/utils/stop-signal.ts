@@ -25,7 +25,7 @@ export function clearStopSignal(stopFile: string = STOP_FILE): void {
   try { fs.unlinkSync(stopFile); } catch {}
 }
 
-export type LockMode = 'full' | 'demo' | 'grocery' | 'shopping-bulk';
+export type LockMode = 'full' | 'demo' | 'grocery' | 'shopping-bulk' | 'dining-auto';
 
 export function acquireLock(mode: LockMode = 'full', lockFile: string = LOCK_FILE): boolean {
   try {

@@ -49,6 +49,8 @@ export interface DiningPlatformAdapter<TParseResult> {
   getFallbackFetchOptions?(url: string, locale: DiningLocale): ScrapeDoRequestOptions;
   // Whether the fetched HTML carries the menu data at all; false triggers the fallback request.
   isUsablePage?(html: string): boolean;
+  // The URL Scrape.do requests for a menu URL (default: the menu URL itself), e.g. the site's JSON API.
+  getFetchUrl?(url: string, locale: DiningLocale): string;
   parse(html: string, context: PlatformParseContext): TParseResult;
   getIdentityInputs(result: TParseResult): PlatformIdentityInputs;
   // The page's own hreflang alternates (e.g. the verified Arabic URL of an English page).

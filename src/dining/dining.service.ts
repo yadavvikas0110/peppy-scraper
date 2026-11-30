@@ -286,17 +286,18 @@ async function fetchWithFallback(
 ): Promise<ScrapeDoResponse> {
   const fallback = adapter.getFallbackFetchOptions?.(request.targetUrl, request.locale);
   const tag = `[dining] ${request.platform} ${request.locale}`;
+  const fetchUrl = adapter.getFetchUrl?.(request.targetUrl, request.locale) ?? request.targetUrl;
   let response: ScrapeDoResponse;
   try {
-    response = await client.fetchHtml(request.targetUrl, adapter.getFetchOptions(request.targetUrl, request.locale));
+    response = await client.fetchHtml(fetchUrl, adapter.getFetchOptions(request.targetUrl, request.locale));
   } catch (err) {
     if (!fallback || !isScrapeDoError(err) || !FALLBACK_ERROR_CATEGORIES.has(err.category)) throw err;
     logger.warn(`${tag}: the plain request failed (${err.category}); retrying once with the fallback request`);
-    return client.fetchHtml(request.targetUrl, fallback);
+    return client.fetchHtml(fetchUrl, fallback);
   }
   if (fallback && adapter.isUsablePage && !adapter.isUsablePage(response.html)) {
     logger.warn(`${tag}: the plain page has no menu data; retrying once with the fallback request`);
-    return client.fetchHtml(request.targetUrl, fallback);
+    return client.fetchHtml(fetchUrl, fallback);
   }
   return response;
 }

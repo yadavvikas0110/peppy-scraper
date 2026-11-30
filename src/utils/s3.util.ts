@@ -90,21 +90,40 @@ export const uploadBufferToS3 = async (
  * Keys are content-hashed, so the same image is never stored twice.
  * Throws if the download fails or the response is not an image.
  */
+/** Connection drops, timeouts and CDN 5xx/429 are worth another try; 404/403 or a wrong content type are not. */
+export function isTransientDownloadError(e: any): boolean {
+    const code = String(e?.code ?? "");
+    const status = Number(e?.response?.status);
+    if (["ECONNRESET", "ETIMEDOUT", "ECONNABORTED", "EPIPE", "EAI_AGAIN", "ENOTFOUND", "ECONNREFUSED"].includes(code)) return true;
+    if (/socket hang up|timeout/i.test(String(e?.message ?? ""))) return true;
+    return status === 429 || (status >= 500 && status < 600);
+}
+
 export const uploadImageFromUrl = async (
     imageUrl: string,
     options: UploadImageOptions = {}
 ): Promise<string> => {
-    const res = await axios.get<ArrayBuffer>(imageUrl, {
-        responseType: "arraybuffer",
-        timeout: 30_000,
-        maxContentLength: MAX_IMAGE_BYTES,
-        headers: { "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36", Accept: "image/*" },
-    });
+    const attempts = 3;
+    let res: Awaited<ReturnType<typeof axios.get<ArrayBuffer>>> | undefined;
+    for (let attempt = 1; ; attempt++) {
+        try {
+            res = await axios.get<ArrayBuffer>(imageUrl, {
+                responseType: "arraybuffer",
+                timeout: 30_000,
+                maxContentLength: MAX_IMAGE_BYTES,
+                headers: { "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36", Accept: "image/*" },
+            });
+            break;
+        } catch (e) {
+            if (attempt >= attempts || !isTransientDownloadError(e)) throw e;
+            await new Promise(r => setTimeout(r, 400 * attempt * attempt));
+        }
+    }
 
     const contentType = options.contentType
-        ?? String(res.headers["content-type"] ?? "").split(";")[0].trim().toLowerCase();
+        ?? String(res!.headers["content-type"] ?? "").split(";")[0].trim().toLowerCase();
     if (!contentType.startsWith("image/")) {
         throw new Error(`Not an image (content-type "${contentType}"): ${imageUrl}`);
     }
-    return uploadBufferToS3(Buffer.from(res.data), contentType, options);
+    return uploadBufferToS3(Buffer.from(res!.data), contentType, options);
 };

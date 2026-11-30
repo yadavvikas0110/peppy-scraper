@@ -1,0 +1,31 @@
+# 24/7 scraping — shopping, grocery, dining
+
+The scraper service (`npm run start:scraper`) runs each module in a loop on request: one pass, a pause, the next pass …
+until stopped. Every route needs the `x-api-key` header (`SCRAPER_API_KEY`). The on/off switch of each module is kept
+in `output/<module>.auto.json`, so a deploy or restart resumes the loops that were on.
+
+| Module | Start | Stop | Status | One pass |
+|---|---|---|---|---|
+| Shopping | `POST /api/shopping/bulk/start` | `POST /api/shopping/bulk/stop` | `GET /api/shopping/bulk/status` | every enabled category of `config/shopping-catalog.json` × its platforms (Amazon, Noon, Carrefour, Jumbo, Ounass, Centrepoint, Home Centre), products seen within `SHOPPING_BULK_FRESH_HOURS` skipped |
+| Grocery | `POST /api/grocery/auto/start` | `POST /api/grocery/auto/stop` | `GET /api/grocery/auto/status` | every platform of `GROCERY_JOBS` (src/grocery/grocery-all.ts) in parallel, written to `grocery_products`, same product merged across platforms |
+| Dining | `POST /api/dining/auto/start` | `POST /api/dining/auto/stop` | `GET /api/dining/auto/status` | the next `DINING_AUTO_AREAS_PER_PASS` areas of `config/dining-areas.json`: listings of every platform → new restaurants imported (menus EN+AR, images to S3) → linked across platforms |
+
+`GET /api/auto/status` returns all three at once.
+
+Start bodies (all optional — otherwise the env defaults in `.env.example`):
+
+* shopping: `count`, `categories`, `platforms`, `categoryConcurrency`, `productConcurrency`, `maxPages`, `freshHours`, `intervalHours`
+* grocery: `platforms` (e.g. `["talabat","noon-minutes"]`), `intervalHours`
+* dining: `areas`, `platforms`, `areasPerPass`, `perPlatform`, `pages`, `maxCredits`, `concurrency`, `intervalHours`
+
+Stop never kills work half-way: the pass in progress finishes what is in flight (shopping: pages, dining: restaurants
+being imported, then links them) and exits; no further pass starts.
+
+By hand (same code, one pass): `node dist/src/shopping/shopping-bulk.cli.js`, `node dist/src/grocery/grocery-all.cli.js --push`,
+`node dist/src/dining/bulk/dining-auto.cli.js`. Production writes need `CONFIRM_PRODUCTION_DB=yes`.
+
+Platforms per module (Priority 1):
+
+* Grocery: Talabat Mart, noon Minutes, Deliveroo Hop, Carrefour Now (`carrefour-now`, ~10 credits per listing page of ~60 products; cap with `CARREFOUR_NOW_MAX_REQUESTS`).
+* Dining: Deliveroo, Talabat, Careem (`careem`, 1 credit per menu page), noon Food (`noon-food`, menu from noon's own JSON API by POST, ~10 credits per language).
+* Not possible from the public web (app-only or location-gated): Careem Quik and Amazon Now (grocery), Keeta menus (dining; its listing parser exists for coverage only).

@@ -114,7 +114,9 @@ describe('Talabat adapter — URLs and fetch options', () => {
     assert.equal(talabat.adapter, talabatAdapter);
     assert.equal(talabat.mapper.platform, 'talabat');
     assert.equal(getDiningPlatformModule('deliveroo')!.adapter.platform, 'deliveroo');
-    assert.equal(getDiningPlatformModule('careem'), undefined);
+    assert.equal(getDiningPlatformModule('careem')!.adapter.platform, 'careem');
+    assert.equal(getDiningPlatformModule('noon-food')!.adapter.platform, 'noon-food');
+    assert.equal(getDiningPlatformModule('keeta'), undefined); // app-only menus: no importer
   });
 });
 

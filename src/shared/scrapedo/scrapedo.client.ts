@@ -330,7 +330,8 @@ export function createScrapeDoClient(deps: ScrapeDoClientDeps = {}): ScrapeDoCli
       Math.max(config.timeoutMs, (options.timeout ?? SCRAPE_DO_TIMEOUT.default) + HTTP_TIMEOUT_MARGIN_MS);
 
     const requestConfig: AxiosRequestConfig = {
-      method: 'GET',
+      method: options.method ?? 'GET',
+      ...(options.body !== undefined ? { data: options.body } : {}),
       url: buildScrapeDoUrl(config, targetUrl, options),
       headers: buildTargetHeaders(options.targetHeaders),
       timeout: httpTimeoutMs,

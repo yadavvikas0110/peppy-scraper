@@ -1,5 +1,9 @@
 import type { DiningPlatform } from '../dining.types';
+import { careemAdapter } from './careem/careem.adapter';
+import { careemMapper } from './careem/careem.mapper';
 import { deliverooAdapter } from './deliveroo/deliveroo.adapter';
+import { noonFoodAdapter } from './noon-food/noon-food.adapter';
+import { noonFoodMapper } from './noon-food/noon-food.mapper';
 import { deliverooMapper } from './deliveroo/deliveroo.mapper';
 import type { DiningPlatformMapper } from './platform.mapper';
 import type { DiningPlatformAdapter } from './platform.types';
@@ -18,6 +22,8 @@ export type DiningPlatformRegistry = (platform: string) => DiningPlatformModule 
 const MODULES: Partial<Record<DiningPlatform, DiningPlatformModule<any>>> = {
   deliveroo: { adapter: deliverooAdapter, mapper: deliverooMapper },
   talabat: { adapter: talabatAdapter, mapper: talabatMapper },
+  careem: { adapter: careemAdapter, mapper: careemMapper },
+  'noon-food': { adapter: noonFoodAdapter, mapper: noonFoodMapper },
 };
 
 export const getDiningPlatformModule: DiningPlatformRegistry = platform =>

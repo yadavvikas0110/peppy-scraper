@@ -1,73 +1,98 @@
-import { runGroceryCrawlJob, GroceryCrawlProgress } from './grocery-crawl';
-import { runNoonMinutesJob, NoonRunResult } from './noon-minutes.collector';
-import { runDeliverooGroceryJob, DeliverooRunResult } from './deliveroo-grocery.collector';
+import { runGroceryCrawlJob } from './grocery-crawl';
+import { runNoonMinutesJob } from './noon-minutes.collector';
+import { runDeliverooGroceryJob } from './deliveroo-grocery.collector';
 import { resolveDeliverooStores } from './deliveroo-grocery.config';
 import { resolveNoonCategories } from './noon-minutes.config';
 import { resolveDubaiAreas } from './talabat-grocery.config';
+import { DELIVEROO_STOP_FILE, NOON_STOP_FILE, STOP_FILE } from '../utils/stop-signal';
+import { runCarrefourNowJob } from './carrefour-now.collector';
+import { CARREFOUR_NOW_STOP_FILE, resolveCarrefourNowCategories } from './carrefour-now.config';
 
 export interface AllGroceryOptions {
   /** When false, products are written to grocery_products. Defaults to true (read-only). */
   dryRun?: boolean;
+  /** Only these platforms (keys of GROCERY_JOBS); default all */
+  platforms?: string[];
   logger?: Pick<Console, 'log' | 'warn' | 'error'>;
 }
 
+export interface GroceryJobResult { productsPushed?: number }
+
+/**
+ * One grocery platform: its run function (takes its own lock, collects, pushes to grocery_products unless dryRun) and
+ * the stop file it watches. Adding a platform = one entry here.
+ */
+export interface GroceryJob {
+  key: string;
+  label: string;
+  stopFile: string;
+  describe?: () => string;
+  run: (o: { dryRun: boolean; logger: Pick<Console, 'log' | 'warn' | 'error'> }) => Promise<GroceryJobResult | null>;
+}
+
+export const GROCERY_JOBS: GroceryJob[] = [
+  {
+    key: 'talabat', label: 'Talabat Mart', stopFile: STOP_FILE,
+    describe: () => `${resolveDubaiAreas().length} Dubai area(s) → auto-discover all stores`,
+    run: o => runGroceryCrawlJob(o),
+  },
+  {
+    key: 'noon-minutes', label: 'noon Minutes', stopFile: NOON_STOP_FILE,
+    describe: () => `${resolveNoonCategories().length} categories`,
+    run: o => runNoonMinutesJob(o),
+  },
+  {
+    key: 'deliveroo', label: 'Deliveroo Hop', stopFile: DELIVEROO_STOP_FILE,
+    describe: () => `${resolveDeliverooStores().length} store URL(s)`,
+    run: o => runDeliverooGroceryJob({ ...o, storeUrls: resolveDeliverooStores() }),
+  },
+  {
+    key: 'carrefour-now', label: 'Carrefour Now', stopFile: CARREFOUR_NOW_STOP_FILE,
+    describe: () => `${resolveCarrefourNowCategories().length} categories (~10 credits per listing page of ~60 products)`,
+    run: o => runCarrefourNowJob({ ...o, categories: resolveCarrefourNowCategories() }),
+  },
+];
+
+export const GROCERY_JOB_KEYS = () => GROCERY_JOBS.map(j => j.key);
+
 export interface AllGrocerySummary {
-  talabat: GroceryCrawlProgress | null;
-  noon: NoonRunResult | null;
-  deliveroo: DeliverooRunResult | null;
+  results: Record<string, GroceryJobResult | null>;
   totalPushed: number;
 }
 
 /**
- * Run the full Dubai grocery crawl for ALL three platforms — Talabat Mart, noon Minutes and
- * Deliveroo Hop — CONCURRENTLY, with no per-platform budget cap (client approved full spend).
- *
- * Safe to run in parallel: each platform takes its own process lock (Talabat = global pipeline lock,
- * noon = NOON_LOCK_FILE, Deliveroo = DELIVEROO_LOCK_FILE), so they never clobber each other and a
- * second run of the same platform is still excluded. Politeness delays stay on to avoid rate-limit
- * bans. Each job is independently fault-isolated (Promise.allSettled): one platform failing never
- * aborts the others. Dry-run by default; pass dryRun:false (CLI --push) to write to grocery_products.
+ * Run the grocery platforms CONCURRENTLY (all of GROCERY_JOBS, or `platforms`). Each job takes its own process lock,
+ * so a second run of the same platform is excluded, and is fault-isolated (Promise.allSettled): one platform failing
+ * never aborts the others. Budget caps per platform: GROCERY_MAX_REQUESTS / NOON_MAX_REQUESTS / DELIVEROO_MAX_REQUESTS …
+ * Dry-run by default; pass dryRun:false (CLI --push) to write to grocery_products.
  */
 export async function runAllGroceryJobs(opts: AllGroceryOptions = {}): Promise<AllGrocerySummary> {
   const dryRun = opts.dryRun ?? true;
   const logger = opts.logger ?? console;
-
-  const areas = resolveDubaiAreas();
-  const noonCats = resolveNoonCategories();
-  const deliverooStores = resolveDeliverooStores();
-
-  logger.log(
-    `[grocery-all] launching Talabat + noon + Deliveroo in PARALLEL — dryRun=${dryRun}, NO budget cap\n` +
-      `  • Talabat   : ${areas.length} Dubai area(s) → auto-discover all stores\n` +
-      `  • noon      : ${noonCats.length} categories (single resolved Dubai dark store)\n` +
-      `  • Deliveroo : ${deliverooStores.length} store URL(s)`,
-  );
-
-  const settled = await Promise.allSettled([
-    runGroceryCrawlJob({ dryRun, logger }),
-    runNoonMinutesJob({ dryRun, logger }),
-    runDeliverooGroceryJob({ dryRun, storeUrls: deliverooStores, logger }),
-  ]);
-
-  const pick = <T>(i: number, name: string): T | null => {
-    const r = settled[i];
-    if (r.status === 'fulfilled') return (r.value as T) ?? null;
-    logger.error(`[grocery-all] ${name} job threw: ${(r.reason as any)?.stack ?? r.reason}`);
-    return null;
-  };
-
-  const talabat = pick<GroceryCrawlProgress>(0, 'talabat');
-  const noon = pick<NoonRunResult>(1, 'noon');
-  const deliveroo = pick<DeliverooRunResult>(2, 'deliveroo');
-
-  const totalPushed =
-    (talabat?.productsPushed ?? 0) + (noon?.productsPushed ?? 0) + (deliveroo?.productsPushed ?? 0);
+  const wanted = opts.platforms?.length ? opts.platforms : GROCERY_JOB_KEYS();
+  const unknown = wanted.filter(k => !GROCERY_JOBS.some(j => j.key === k));
+  if (unknown.length) throw new Error(`Unknown grocery platform(s): ${unknown.join(', ')} (known: ${GROCERY_JOB_KEYS().join(', ')})`);
+  const jobs = GROCERY_JOBS.filter(j => wanted.includes(j.key));
 
   logger.log(
-    `[grocery-all] DONE — pushed=${totalPushed} (talabat=${talabat?.productsPushed ?? 'skipped/0'}, ` +
-      `noon=${noon?.productsPushed ?? 'skipped/0'}, deliveroo=${deliveroo?.productsPushed ?? 'skipped/0'})` +
-      (talabat === null ? ' [talabat lock held — skipped]' : ''),
+    `[grocery-all] launching ${jobs.map(j => j.label).join(' + ')} in PARALLEL — dryRun=${dryRun}\n` +
+      jobs.map(j => `  • ${j.label.padEnd(14)}: ${j.describe?.() ?? ''}`).join('\n'),
   );
 
-  return { talabat, noon, deliveroo, totalPushed };
+  const settled = await Promise.allSettled(jobs.map(j => j.run({ dryRun, logger })));
+  const results: Record<string, GroceryJobResult | null> = {};
+  settled.forEach((r, i) => {
+    const job = jobs[i];
+    if (r.status === 'fulfilled') results[job.key] = r.value ?? null;
+    else {
+      logger.error(`[grocery-all] ${job.key} job threw: ${(r.reason as any)?.stack ?? r.reason}`);
+      results[job.key] = null;
+    }
+  });
+  const totalPushed = Object.values(results).reduce((s, r) => s + (r?.productsPushed ?? 0), 0);
+  logger.log(
+    `[grocery-all] DONE — pushed=${totalPushed} (` +
+      jobs.map(j => `${j.key}=${results[j.key] ? results[j.key]!.productsPushed ?? 0 : 'skipped/failed'}`).join(', ') + ')',
+  );
+  return { results, totalPushed };
 }

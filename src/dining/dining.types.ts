@@ -2,7 +2,7 @@ import type { ObjectId } from 'mongodb';
 
 // ─── Shared primitives ───────────────────────────────────────────────────────
 
-export const DINING_PLATFORMS = ['deliveroo', 'talabat', 'careem'] as const;
+export const DINING_PLATFORMS = ['deliveroo', 'talabat', 'careem', 'noon-food', 'keeta'] as const;
 export type DiningPlatform = (typeof DINING_PLATFORMS)[number];
 
 export const DINING_LOCALES = ['en', 'ar'] as const;

@@ -1,0 +1,345 @@
+<!DOCTYPE html><html lang="en-AE" dir="ltr" data-version="v1.0.0" data-commit="dev"><head><meta charSet="utf-8"/><title>noon FOOD: Quick food delivery</title><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"/><style id="marketplace-styles">
+		/* ---------------------------------------- RESET START */
+		html, body, div, span, applet, object, iframe,
+		h1, h2, h3, h4, h5, h6, p, blockquote, pre,
+		a, abbr, acronym, address, big, cite, code,
+		del, dfn, em, img, ins, kbd, q, s, samp,
+		small, strike, strong, sub, sup, tt, var,
+		b, u, i, center,
+		dl, dt, dd, ol, ul, li,
+		fieldset, form, label, legend,
+		table, caption, tbody, tfoot, thead, tr, th, td,
+		article, aside, canvas, details, embed,
+		figure, figcaption, footer, header, hgroup,
+		menu, nav, output, ruby, section, summary,
+		time, mark, audio, video {
+			margin: 0;
+			padding: 0;
+			border: 0;
+			font-size: 100%;
+			font: inherit;
+			vertical-align: baseline;
+			box-sizing: border-box;
+		}
+
+		article, aside, details, figcaption, figure,
+		footer, header, hgroup, menu, nav, section {
+			display: block;
+		}
+
+		ol, ul {
+			list-style: none;
+		}
+
+		blockquote, q {
+			quotes: none;
+		}
+
+		blockquote:before, blockquote:after,
+		q:before, q:after {
+			content: '';
+			content: none;
+		}
+
+		table {
+			border-collapse: collapse;
+			border-spacing: 0;
+		}
+		/* ---------------------------------------- RESET END */
+
+		/* ---------------------------------------- CUSTOM RESETS/DEFAULTS START */
+		* {
+			box-sizing: border-box;
+		}
+
+		* {
+			-webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+		}
+
+		*:focus {
+			outline: none;
+		}
+
+		*:focus-visible {
+			outline: 1px solid #D90368;
+			outline-offset: -1px;
+		}
+
+		strong, b {
+			font-weight: bold;
+		}
+
+		a {
+			text-decoration: none;
+			color: inherit;
+			cursor: pointer;
+		}
+
+		h1, h2, h3, h4, h5 {
+			font-weight: bold;
+		}
+
+		img {
+			max-width: 100%;
+			display: block;
+		}
+
+		input, textarea, select, button {
+			font: inherit;
+			font-size: 16px; /* prevent ios zoom plus who doesnt like user friendly form inputs? */
+			color: inherit;
+			padding: 0;
+			margin: 0;
+		}
+
+		input::-ms-clear {
+			display: none; /* remove IE X - lets provide our own */
+		}
+		input::-webkit-search-cancel-button {
+			-webkit-appearance: none; /* remove webkit X - lets provide our own */
+		}
+
+		input[type="button"],
+		input[type="reset"],
+		input[type="submit"] {
+			border-width: 0;
+			cursor: pointer;
+		}
+
+		input[type="email"],
+		input[type="number"],
+		input[type="password"],
+		input[type="search"],
+		input[type="tel"],
+		input[type="text"],
+		textarea  {
+			appearance: none;
+			border: 1px solid #CCCFDD;
+		}
+
+		textarea {
+			resize: vertical;
+		}
+
+		select {
+			border: 1px solid #CCCFDD;
+			background-color: #FFFFFF;
+		}
+
+		button {
+			appearance: none;
+			border: 0;
+			background-color: transparent;
+			cursor: pointer;
+		}
+
+		button[disabled] {
+			cursor: default;
+		}
+
+		/* ---------------------------------------- CUSTOM RESETS/DEFAULTS END */
+
+		
+        @font-face {
+            font-family: 'noonsymbols';
+            src: url("https://f.nooncdn.com/s/app/com/common/fonts/noonsymbols/noonsymbols.ttf") format('truetype');
+            font-weight: normal;
+			font-style: normal;
+        }
+        @font-face {
+            font-family: 'figtree';
+            src: url("https://f.nooncdn.com/s/app/com/common/fonts/figtree/Figtree-Regular.ttf") format('truetype');
+            font-weight: normal;
+			font-style: normal;
+        }
+        @font-face {
+            font-family: 'figtree';
+            src: url("https://f.nooncdn.com/s/app/com/common/fonts/figtree/Figtree-SemiBold.ttf") format('truetype');
+            font-weight: 600;
+			font-style: normal;
+        }
+        @font-face {
+			font-family: "Proxima Nova";
+			src: url("https://f.nooncdn.com/s/app/com/common/fonts/proxima-v2/Proxima-Nova-Regular.eot?#iefix");
+			src: url("https://f.nooncdn.com/s/app/com/common/fonts/proxima-v2/Proxima-Nova-Regular.eot?#iefix") format("eot"),
+			  url("https://f.nooncdn.com/s/app/com/common/fonts/proxima-v2/Proxima-Nova-Regular.woff2") format("woff2"),
+			  url("https://f.nooncdn.com/s/app/com/common/fonts/proxima-v2/Proxima-Nova-Regular.woff") format("woff"),
+			  url("https://f.nooncdn.com/s/app/com/common/fonts/proxima-v2/Proxima-Nova-Regular.ttf") format("truetype");
+			font-weight: normal;
+			font-style: normal;
+        }
+        @font-face {
+			font-family: "Proxima Nova";
+			src: url("https://f.nooncdn.com/s/app/com/common/fonts/proxima-v2/Proxima-Nova-Semibold.eot?#iefix");
+			src: url("https://f.nooncdn.com/s/app/com/common/fonts/proxima-v2/Proxima-Nova-Semibold.eot?#iefix") format("eot"),
+			  url("https://f.nooncdn.com/s/app/com/common/fonts/proxima-v2/Proxima-Nova-Semibold.woff2") format("woff2"),
+			  url("https://f.nooncdn.com/s/app/com/common/fonts/proxima-v2/Proxima-Nova-Semibold.woff") format("woff"),
+			  url("https://f.nooncdn.com/s/app/com/common/fonts/proxima-v2/Proxima-Nova-Semibold.ttf") format("truetype");
+			font-weight: 600;
+			font-style: normal;
+        }
+      
+    	/* LOADING THIS IN BECAUSE THE LANGUAGE SWITCHER REQUIRES THE OTHER LANGUAGES FONT */
+        @font-face {
+            font-family: 'figtree';
+            src: url("https://f.nooncdn.com/s/app/com/common/fonts/figtree/Figtree-Bold.ttf") format('truetype');
+            font-weight: bold;
+			font-style: normal;
+        }
+        @font-face {
+			font-family: "Proxima Nova";
+			src: url("https://f.nooncdn.com/s/app/com/common/fonts/proxima-v2/Proxima-Nova-Bold.eot?#iefix");
+			src: url("https://f.nooncdn.com/s/app/com/common/fonts/proxima-v2/Proxima-Nova-Bold.eot?#iefix") format("eot"),
+			url("https://f.nooncdn.com/s/app/com/common/fonts/proxima-v2/Proxima-Nova-Bold.woff2") format("woff2"),
+			url("https://f.nooncdn.com/s/app/com/common/fonts/proxima-v2/Proxima-Nova-Bold.woff") format("woff"),
+			url("https://f.nooncdn.com/s/app/com/common/fonts/proxima-v2/Proxima-Nova-Bold.ttf") format("truetype");
+			font-weight: bold;
+			font-style: normal;
+		}
+		/* arabic */
+        @font-face {
+			font-family: 'Cairo';
+			font-style: normal;
+			font-weight: 400;
+			src: local('Cairo'), local('Cairo-Regular'), url(https://fonts.gstatic.com/s/cairo/v2/KHiPzIiPko_Fw3pWntR2CoDGDUGfDkXyfkzVDelzfFk.woff2) format('woff2');
+			unicode-range: U+0600-06FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+E0FF, U+EFFD, U+F000, U+FB50-FDFF, U+FE80-FEFC;
+        }
+        /* latin */
+        @font-face {
+			font-family: 'Cairo';
+			font-style: normal;
+			font-weight: 400;
+			src: local('Cairo'), local('Cairo-Regular'), url(https://fonts.gstatic.com/s/cairo/v2/9AWxzDXz2R7tHfJeCoIOqqCWcynf_cDxXwCLxiixG1c.woff2) format('woff2');
+			unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2212, U+2215;
+        }
+
+		/* -------------------OUR STYLES START HERE */
+		:root {
+
+			/* cli remove this when bigalog is ready */
+			/* bigalog is ready, commenting this out */
+			// --temp-site-max-width: 520px;
+
+			--site-horz-spacing: 16px;
+			--modal-horz-spacing: 16px;
+
+			--desktop-header-height: 73px;
+			--desktop-footer-height: 48px;
+			--mweb-bottom-tabs-height: 60px;
+			--form-element-height: 52px;
+			::-webkit-scrollbar {
+				display: none;
+			}
+
+		}
+
+		/* cli comment this when bigalog is WIP */
+		// @media only screen and (min-width: 768px) {
+		// 	:root {
+		// 		--site-horz-spacing: 24px;
+		// 	}
+		// }
+		// @media only screen and (min-width: 992px) {
+		// 	:root {
+		// 		--site-horz-spacing: 32px;
+		// 		--modal-horz-spacing: 24px;
+		// 	}
+		// }
+		// @media only screen and (min-width: 1200px) {
+		// 	:root {
+		// 		--site-horz-spacing: 40px;
+		// 	}
+		// }
+
+		html {
+			font-size: 16px;
+			line-height: 1.4;
+
+			/* cli remove this when bigalog is ready */
+			@media only screen and (min-width: 520px)  {
+				background-color: #FFFFFF;
+			}
+		}
+
+		body {
+			background-color: #FFFFFF;
+			color: #313131;
+			font-family: 'noonsymbols', 'figtree', 'Proxima Nova', 'Helvetica Neue', Arial, sans-serif !important;
+
+
+			/* cli remove this when bigalog is ready */
+			@media only screen and (min-width: 520px)  {
+				max-width: var(--temp-site-max-width);
+				margin: 0 auto;
+			}
+
+            width: 100%;
+            max-width: 1440px;
+
+            @media screen and (min-width: 1920px) {
+                max-width: 1920px;
+            }
+		}
+
+		html[dir=rtl] body {
+			font-family: 'noonsymbols', Cairo, Tahoma, sans-serif !important;
+		}
+
+		.siteWidthContainer {
+			padding-left: var(--site-horz-spacing);
+			padding-right: var(--site-horz-spacing);
+		}
+
+    </style><link rel="icon" href="/favicon.ico"/><link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"/><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"/><link rel="icon" type="image/png" sizes="192x192" href="/android-chrome-192x192.png"/><link rel="icon" type="image/png" sizes="512x512" href="/android-chrome-512x512.png"/><link rel="manifest" href="/site.webmanifest"/><script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyANWPf72r_A0rSYpmnXJ_1J4MRIhCswK0c&amp;libraries=places"></script><meta name="next-head-count" content="12"/><script>
+                                (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+                                new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+                                j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+                                'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+                                })(window,document,'script','dataLayer','GTM-MNQ68744');
+                                </script><style data-styled="" data-styled-version="5.3.3">.iVVrmn{position:fixed;z-index:300;top:0;left:0;right:0;bottom:0;display:grid;place-items:center;background-color:rgba(255,255,255,0.6);}/*!sc*/
+.iVVrmn img{width:80px;}/*!sc*/
+@media only screen and (min-width:768px){.iVVrmn img{width:120px;}}/*!sc*/
+data-styled.g90[id="sc-fd3516a1-0"]{content:"iVVrmn,"}/*!sc*/
+.kneXJV .Toastify__toast{min-height:0;font-family:inherit;border-radius:0;padding:12px 12px 12px 16px;-webkit-align-items:flex-start;-webkit-box-align:flex-start;-ms-flex-align:flex-start;align-items:flex-start;color:#FFFFFF;}/*!sc*/
+.kneXJV .Toastify__toast-icon{display:none;}/*!sc*/
+.kneXJV .Toastify__toast--error{background-color:#F0353A;}/*!sc*/
+.kneXJV .Toastify__toast--info{background-color:#6A6B6F;}/*!sc*/
+.kneXJV .Toastify__toast--success{background-color:#2DAF32;}/*!sc*/
+.kneXJV .Toastify__toast-body{padding:0;margin:0;margin-right:16px;font-weight:600;}/*!sc*/
+data-styled.g91[id="sc-e7cdb62b-0"]{content:"kneXJV,"}/*!sc*/
+@media only screen and (min-width:768px){.dLvjPz{display:none;}}/*!sc*/
+.dLvjPz .Toastify__toast-container{padding:12px;}/*!sc*/
+.dLvjPz .Toastify__toast{margin-bottom:8px;}/*!sc*/
+data-styled.g92[id="sc-e7cdb62b-1"]{content:"dLvjPz,"}/*!sc*/
+.jISzJy{display:none;}/*!sc*/
+@media only screen and (min-width:768px){.jISzJy{display:block;}}/*!sc*/
+.jISzJy .Toastify__toast-container{padding:0;}/*!sc*/
+.jISzJy .Toastify__toast-container--bottom-left{bottom:24px;left:24px;}/*!sc*/
+.jISzJy .Toastify__toast-container--bottom-right{bottom:24px;right:24px;}/*!sc*/
+.jISzJy .Toastify__toast{margin-bottom:16px;}/*!sc*/
+data-styled.g93[id="sc-e7cdb62b-2"]{content:"jISzJy,"}/*!sc*/
+</style><link rel="preload" href="https://f.nooncdn.com/stas/fd/mp-food-web/bigalog/7fd54ba7fca9236165cded200da665bbf65190a9/_next/static/css/71ab47c45f133781.css" as="style"/><link rel="stylesheet" href="https://f.nooncdn.com/stas/fd/mp-food-web/bigalog/7fd54ba7fca9236165cded200da665bbf65190a9/_next/static/css/71ab47c45f133781.css" data-n-g=""/><noscript data-n-css=""></noscript><script defer="" nomodule="" src="https://f.nooncdn.com/stas/fd/mp-food-web/bigalog/7fd54ba7fca9236165cded200da665bbf65190a9/_next/static/chunks/polyfills-c67a75d1b6f99dc8.js"></script><script src="https://f.nooncdn.com/stas/fd/mp-food-web/bigalog/7fd54ba7fca9236165cded200da665bbf65190a9/_next/static/chunks/webpack-3b42d9c2950c3b94.js" defer=""></script><script src="https://f.nooncdn.com/stas/fd/mp-food-web/bigalog/7fd54ba7fca9236165cded200da665bbf65190a9/_next/static/chunks/framework-d9d8ebc866c83701.js" defer=""></script><script src="https://f.nooncdn.com/stas/fd/mp-food-web/bigalog/7fd54ba7fca9236165cded200da665bbf65190a9/_next/static/chunks/main-5502d1aefc0ea845.js" defer=""></script><script src="https://f.nooncdn.com/stas/fd/mp-food-web/bigalog/7fd54ba7fca9236165cded200da665bbf65190a9/_next/static/chunks/pages/_app-5f6be2f032510d53.js" defer=""></script><script src="https://f.nooncdn.com/stas/fd/mp-food-web/bigalog/7fd54ba7fca9236165cded200da665bbf65190a9/_next/static/chunks/cb643a26-917fa9ce7a3370af.js" defer=""></script><script src="https://f.nooncdn.com/stas/fd/mp-food-web/bigalog/7fd54ba7fca9236165cded200da665bbf65190a9/_next/static/chunks/898-e52e375a07e2aef3.js" defer=""></script><script src="https://f.nooncdn.com/stas/fd/mp-food-web/bigalog/7fd54ba7fca9236165cded200da665bbf65190a9/_next/static/chunks/448-c421fc66fcb6dac1.js" defer=""></script><script src="https://f.nooncdn.com/stas/fd/mp-food-web/bigalog/7fd54ba7fca9236165cded200da665bbf65190a9/_next/static/chunks/847-b10198fcc39bae00.js" defer=""></script><script src="https://f.nooncdn.com/stas/fd/mp-food-web/bigalog/7fd54ba7fca9236165cded200da665bbf65190a9/_next/static/chunks/761-2fb58858c9f86654.js" defer=""></script><script src="https://f.nooncdn.com/stas/fd/mp-food-web/bigalog/7fd54ba7fca9236165cded200da665bbf65190a9/_next/static/chunks/961-9f2cfe37cebed53c.js" defer=""></script><script src="https://f.nooncdn.com/stas/fd/mp-food-web/bigalog/7fd54ba7fca9236165cded200da665bbf65190a9/_next/static/chunks/490-756bf830e9677b42.js" defer=""></script><script src="https://f.nooncdn.com/stas/fd/mp-food-web/bigalog/7fd54ba7fca9236165cded200da665bbf65190a9/_next/static/chunks/pages/outlet/%5Boutlet%5D-4ecc68ab923f823c.js" defer=""></script><script src="https://f.nooncdn.com/stas/fd/mp-food-web/bigalog/7fd54ba7fca9236165cded200da665bbf65190a9/_next/static/niLnPDW3RDwH5NtphtmJF/_buildManifest.js" defer=""></script><script src="https://f.nooncdn.com/stas/fd/mp-food-web/bigalog/7fd54ba7fca9236165cded200da665bbf65190a9/_next/static/niLnPDW3RDwH5NtphtmJF/_ssgManifest.js" defer=""></script><style data-styled="" data-styled-version="5.3.3">.iVVrmn{position:fixed;z-index:300;top:0;left:0;right:0;bottom:0;display:grid;place-items:center;background-color:rgba(255,255,255,0.6);}/*!sc*/
+.iVVrmn img{width:80px;}/*!sc*/
+@media only screen and (min-width:768px){.iVVrmn img{width:120px;}}/*!sc*/
+data-styled.g90[id="sc-fd3516a1-0"]{content:"iVVrmn,"}/*!sc*/
+.kneXJV .Toastify__toast{min-height:0;font-family:inherit;border-radius:0;padding:12px 12px 12px 16px;-webkit-align-items:flex-start;-webkit-box-align:flex-start;-ms-flex-align:flex-start;align-items:flex-start;color:#FFFFFF;}/*!sc*/
+.kneXJV .Toastify__toast-icon{display:none;}/*!sc*/
+.kneXJV .Toastify__toast--error{background-color:#F0353A;}/*!sc*/
+.kneXJV .Toastify__toast--info{background-color:#6A6B6F;}/*!sc*/
+.kneXJV .Toastify__toast--success{background-color:#2DAF32;}/*!sc*/
+.kneXJV .Toastify__toast-body{padding:0;margin:0;margin-right:16px;font-weight:600;}/*!sc*/
+data-styled.g91[id="sc-e7cdb62b-0"]{content:"kneXJV,"}/*!sc*/
+@media only screen and (min-width:768px){.dLvjPz{display:none;}}/*!sc*/
+.dLvjPz .Toastify__toast-container{padding:12px;}/*!sc*/
+.dLvjPz .Toastify__toast{margin-bottom:8px;}/*!sc*/
+data-styled.g92[id="sc-e7cdb62b-1"]{content:"dLvjPz,"}/*!sc*/
+.jISzJy{display:none;}/*!sc*/
+@media only screen and (min-width:768px){.jISzJy{display:block;}}/*!sc*/
+.jISzJy .Toastify__toast-container{padding:0;}/*!sc*/
+.jISzJy .Toastify__toast-container--bottom-left{bottom:24px;left:24px;}/*!sc*/
+.jISzJy .Toastify__toast-container--bottom-right{bottom:24px;right:24px;}/*!sc*/
+.jISzJy .Toastify__toast{margin-bottom:16px;}/*!sc*/
+data-styled.g93[id="sc-e7cdb62b-2"]{content:"jISzJy,"}/*!sc*/
+</style>
+<script>(window.BOOMR_mq=window.BOOMR_mq||[]).push(["addVar",{"rua.upush":"false","rua.cpush":"false","rua.upre":"false","rua.cpre":"false","rua.uprl":"false","rua.cprl":"false","rua.cprf":"false","rua.trans":"","rua.cook":"false","rua.ims":"false","rua.ufprl":"false","rua.cfprl":"false","rua.isuxp":"false","rua.texp":"norulematch","rua.ceh":"false","rua.ueh":"false","rua.ieh.st":"0"}]);</script>
+                                <script>!function(a){var e="https://s.go-mpulse.net/boomerang/",t="addEventListener";if("False"=="True")a.BOOMR_config=a.BOOMR_config||{},a.BOOMR_config.PageParams=a.BOOMR_config.PageParams||{},a.BOOMR_config.PageParams.pci=!0,e="https://s2.go-mpulse.net/boomerang/";if(window.BOOMR_API_key="BBMXM-YSEHP-8STBQ-XZXNZ-PUT3F",function(){function n(e){a.BOOMR_onload=e&&e.timeStamp||(new Date).getTime()}if(!a.BOOMR||!a.BOOMR.version&&!a.BOOMR.snippetExecuted){a.BOOMR=a.BOOMR||{},a.BOOMR.snippetExecuted=!0;var i,_,o,r=document.createElement("iframe");if(a[t])a[t]("load",n,!1);else if(a.attachEvent)a.attachEvent("onload",n);r.src="javascript:void(0)",r.title="",r.role="presentation",(r.frameElement||r).style.cssText="width:0;height:0;border:0;display:none;",o=document.getElementsByTagName("script")[0],o.parentNode.insertBefore(r,o);try{_=r.contentWindow.document}catch(O){i=document.domain,r.src="javascript:var d=document.open();d.domain='"+i+"';void(0);",_=r.contentWindow.document}_.open()._l=function(){var a=this.createElement("script");if(i)this.domain=i;a.id="boomr-if-as",a.src=e+"BBMXM-YSEHP-8STBQ-XZXNZ-PUT3F",BOOMR_lstart=(new Date).getTime(),this.body.appendChild(a)},_.write("<bo"+'dy onload="document._l();">'),_.close()}}(),"".length>0)if(a&&"performance"in a&&a.performance&&"function"==typeof a.performance.setResourceTimingBufferSize)a.performance.setResourceTimingBufferSize();!function(){if(BOOMR=a.BOOMR||{},BOOMR.plugins=BOOMR.plugins||{},!BOOMR.plugins.AK){var e=""=="true"?1:0,t="",n="wdeakhaxg4tiu2yjptxa-f-bfc578336-clientnsv4-s.akamaihd.net",i="false"=="true"?2:1,_={"ak.v":"41","ak.cp":"652853","ak.ai":parseInt("425089",10),"ak.ol":"0","ak.cr":5,"ak.ipv":4,"ak.proto":"h2","ak.rid":"64b265","ak.r":52874,"ak.a2":e,"ak.m":"dsca","ak.n":"essl","ak.cport":40367,"ak.gh":"23.206.214.34","ak.quicv":"","ak.tlsv":"tls1.3","ak.0rtt":"","ak.0rtt.ed":"","ak.csrc":"-","ak.acc":"","ak.t":"1795783918","ak.ak":"hOBiQwZUYzCg5VSAfCLimQ==vPEOMf47vsx727bDnVBGr3nCNuxd0GTYf15sVT4uceP2satAQWJgNcuaLpt/WpJj74oYSBAb/AXoXyOrvO4LpE7ENZHgaGB/k8eGpRvpGjDf6lCYueONsYHwhIWbMn+urzBTA2qGATTk/vJDPDH0TBvYPNmWUqmarPhOSnHSkdbq+ldpnDpAVIRjM+aCv7g4Zcm04AxH1bOl6Hi/NqlM6JkcC+U25COaA6OfK+qsJ+hY/lNAjJUqiFon9kNTkXrAo5a2U4Q/SO2ZBuPhhL07FCEAzsGQ9q/8xys2PNqOdJyaD2YWwZSNJGRhOQA4l8gTKdIQ37nUK0VSq7dGRVODHBVMQifYm05slRX9RxAzc6zHbERd4Yg6Z3se99Vo7/GWmuStthqZmlTZetLu+KD+BUD/+XoNqKDWlGSUuKl3S/s=","ak.pv":"188","ak.dpoabenc":"","ak.tf":i};if(""!==t)_["ak.ruds"]=t;var o={i:!1,av:function(e){var t="http.initiator";if(e&&(!e[t]||"spa_hard"===e[t]))_["ak.feo"]=void 0!==a.aFeoApplied?1:0,BOOMR.addVar(_)},rv:function(){var a=["ak.cport","ak.cr","ak.csrc","ak.gh","ak.ipv","ak.m","ak.n","ak.ol","ak.proto","ak.quicv","ak.tlsv","ak.0rtt","ak.0rtt.ed","ak.r","ak.acc","ak.t","ak.tf"];BOOMR.removeVar(a)}};BOOMR.plugins.AK={akVars:_,akDNSPreFetchDomain:n,init:function(){if(!o.i){var a=BOOMR.subscribe;a("before_beacon",o.av,null,null),a("onbeacon",o.rv,null,null),o.i=!0}return this},is_complete:function(){return!0}}}}()}(window);</script><script >bazadebezolkohpepadr="2038068225"</script><script type="text/javascript" src="https://food.noon.com/akam/13/797a75ce"  defer></script></head><body><noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MNQ68744" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript><div id="__next" data-reactroot=""><div class="sc-e7cdb62b-0 kneXJV"><div class="sc-e7cdb62b-1 dLvjPz"><div class="Toastify"></div></div><div class="sc-e7cdb62b-2 jISzJy"><div class="Toastify"></div></div></div> <div class="sc-fd3516a1-0 iVVrmn"><img src="https://f.nooncdn.com/s/app/com/noon-food/images/logo-loader.gif" alt="Loading"/></div></div><script id="__NEXT_DATA__" type="application/json">{"props":{"pageProps":{"_nextI18Next":{"initialI18nStore":{"uae-en":{"consumer":{"1-unit-sold-by":"1 unit sold by","16-digit-card-number":"16 digit card number","_account-order-status-accepted":"Preparing","_account-order-status-canceled":"Cancelled","_account-order-status-delivered":"Delivered","_account-order-status-delivered_self":"Picked up","_account-order-status-failed":"Failed","_account-order-status-pending":"Payment pending","_account-order-status-pending_acceptance":"Awaiting confirmation","_account-order-status-picked_up":"On its way","_account-order-status-ready_for_pickup":"Preparing","_account-order-status-ready_for_self_pickup":"Ready for pickup","_account-order-status-rejected":"Rejected","_account-order-status-undelivered":"Undelivered","_bogo":"Buy {{x}}, Get {{y}}","_card-ending-in":"ending in {{card}}","_confirmation-message-address-delete":"Are you sure you want to delete this address? This cannot be undone","_confirmation-message-card-delete":"Are you sure you want to delete this card? This cannot be undone","_count-item":"{{count}} item","_count-item_plural":"{{count}} items","_credits-checkout-toggle-label":"Use my credits ({{credits}} available)","_credits-input-placeholder":"Enter gift card / coupon","_credits-mp-helper":"Did you know that our credits can be used across all noon marketplaces?","_empty-state-credits-message":"Credits and cashback you accumulate from any marketplace on noon will display here","_empty-state-credits-title":"No credits available","_empty-state-customer-message":"Please sign in or register to see this content","_empty-state-customer-title":"Account required","_empty_state_error_title":"Oh no!","_empty-state-generic-error-message":"We are very sorry but something has gone wrong, please try again","_empty-state-generic-error-title":"An error has occurred","_empty-state-orders-message":"We have hundreds of delicious dishes available across our wide range of restaurants. Start ordering today!","_empty-state-orders-title":"You have no previous orders","_empty-state-outlet-order-message":"Go back to the restaurant to see their menu and start ordering","_empty-state-outlet-order-title":"Your cart was cleared due to inactivity","_empty-state-payment-cards-message":"Cards saved during the checkout process will display here. We use encrypted methods to store your details securely","_empty-state-payment-cards-title":"No saved cards","_empty-state-status-404-message":"Sorry, this page does not exist","_empty-state-status-404-title":"Page not found","_empty-state-status-429-message":"It looks like too many people are using noon Food right now, please try again later","_empty-state-status-429-title":"Service currently unavailable","_password-reset-form-helper":"We have emailed you instructions to reset your password","_placing-order-desc":"This may take a few moments, please do not refresh or go back","_request-error-delete-card":"Could not delete card, please try again","_request-error-load-address":"Could not load delivery address","_request-error-redeem-credits":"Could not redeem gift card / voucher. Please try again","_request-error-update-card-default":"Could not change default card, please try again","_request-error-update-password":"Could not update password. Please try again","_request-error-update-profile":"Could not update profile. Please try again","_request-success-card-changed-default":"Default card changed successfully","_request-success-card-deleted":"Card deleted successfully","_request-success-credits-redeemed":"Gift card / voucher redeemed successfully","_rider-tip-disclaimer":"100% of your tip will go to the delivery agent","_saved-cards-security-helper":"We use encrypted methods to save your card details securely","_search-generic-no-results":"No results found, please check your spelling or try another search term","_site-search-placeholder":"Search restaurants, dishes \u0026 cuisines","_sort-by-delivery-time":"Delivery time","_sort-by-popularity":"Popularity","_sort-by-price-asc":"Price: low to high","_sort-by-price-desc":"Price: high to low","_track-order-status-canceled":"Order canceled","_track-order-status-delivered":"Delivered","_track-order-status-delivering":"Out for delivery","_track-order-status-failed":"Order failed","_track-order-status-pending_payment":"Pending","_track-order-status-placed":"Order placed","_track-order-status-preparing":"Preparing","_track-order-status-rejected":"Order rejected","_track-order-status-scheduled":"Order scheduled","_validation-email-invalid":"Please enter a valid email address","_validation-email-required":"Please enter an email address","_validation-first-name-required":"Please enter your first name","_validation-last-name-required":"Please enter your last name","_validation-password-min-length":"Passwords should be a minimum of {{length}} characters","_validation-password-mismatch":"Passwords must match","_validation-password-required":"Please enter a password","_landing-content-offers":"Discover unbeatable discounts and exclusive offers on a diverse range of cuisines and dishes.","_landing-content-fast-delivery":"Swift and efficient delivery to bring your favorites to your doorstep as soon as you crave them.","_landing-content-low-commissions":"Delivering your dishes with the lowest guaranteed commission rates in the region.","account":"Account","add":"Add","add-a-new-debit-credit-card":"Add a new debit / credit card","add-item":"Add item","add-more":"Add more","add-new-address":"Add new address","add-new-address-(1/2)":"Add new address (1/2)","add-new-address-(2/2)":"Add new address (2/2)","add-new-card":"Add new card","add-new-customisation":"Add new customisation","add-order-notes":"Add order notes","add-rider-notes":"Add rider notes","add-to-cart":"Add to cart","address-book":"Address book","address-error":"Address error","addresses":"Addresses","already-have-an-account?":"Already have an account?","amount":"Amount","anything-in-particular":"Anything in particular?","applied":"Applied","apply":"Apply","are-you-sure-you-want-to-delete-this-address-this-cannot-be-undone":"Are you sure you want to delete this address? This cannot be undone","arrival-time-updated":"Arrival time updated","arrives-at":"Arrives at","at":"at","auto-applied":"Auto applied","available-balance":"Available balance","average":"Average","back-to-sign-in":"Back to sign in","back":"Back","bad":"Bad","balance":"Balance","become-a-restaurant-partner":"Become a restaurant partner","call-restaurant":"Call restaurant","cancel":"Cancel","card-number":"Card number","cash-on-delivery":"Cash on delivery","cash-on-pickup":"Cash on pickup","change":"Change","change-country":"Change country","change-password":"Change password","choose":"Choose","clear":"Clear","closed":"Closed","closes-at":"Closes at","code-copied":"Code copied","coming-soon-to-your-area":"Coming soon to your area","confirm":"Confirm","confirm-location":"Confirm Location","congrats-you-save":"Congrats, you save","congrats-you-saved":"Congrats, you saved","copy-code":"Copy Code","could-not-apply-payment-coupon-please-try-again":"Could not apply coupon. Please try again","could-not-copy-code-please-try-again":"Could not copy code, please try again","could-not-load-maps-please-try-again":"Could not load maps. Please try again","could-not-set-payment-method-please-try-again":"Could not set payment method. Please try again","could-not-submit-rating-please-try-again":"Could not submit rating, please try again","country":"Country","coupon-code":"Coupon code","credits-used":"Credits used","current-balance":"Current balance","currently-not-accepting-orders":"Currently not accepting orders","custom":"Custom","customisable":"Customisable","date":"Date","debit/credit-card":"Debit / Credit card","default-address":"Default address","default-card":"Default card","delete-address":"Delete address","delete-card":"Delete card","deliver-to":"Deliver to","delivering-to":"Delivering to","delivery":"Delivery","delivery-address":"Delivery address","delivery-agent":"Delivery agent","delivery-fee":"Delivery fee","delivery-instructions":"Delivery Instructions","delivery-options":"Delivery options","details":"Details","directions":"Directions","discount":"Discount","discount-details":"Discount Details","dismiss":"Dismiss","dont-have-an-account?":"Don’t have an account?","edit":"Edit","edit-address":"Edit address","edit-address-(1/2)":"Edit address (1/2)","edit-address-(2/2)":"Edit address (2/2)","edit-rating":"Edit rating","eg-level-7-boulevard-plaza":"e.g. Level 7, Boulevard Plaza","eg-please-call-when-outside":"e.g. please call when outside","eg-please-do-not-include-cutlery":"e.g. please do not include cutlery","email":"Email","email-address":"Email Address","ending-in":"Ending in","enter-code":"Enter code","enter-coupon-code":"Enter coupon code","excellent":"Excellent","expiry":"Expiry","expiry-date":"Expiry date","faqs":"FAQs","far-away-fee":"Far Away Fee","fast-delivery":"Fast Delivery","first-name":"First name","food-zendesk-initial-message":"Hi, I'd like help with order #","for-your-recent-addresses":"for your recent addresses","forgot-your-password?":"Forgot your password?","FREE":"FREE","free-delivery":"Free delivery","from-this-order":"from this order","full-address":"Full address","general-info":"General Info","go-to-checkout":"Go to checkout","go-to-homepage":"Go to homepage","go-to-restaurant":"Go to restaurant","good":"Good","hala-nice-to-meet-you":"Hala! Nice to meet you","help-center":"Help Center","hi":"Hi","home":"Home","how-did-we-do":"How did we do?","in":"in","it-happens-to-the-best-of-us":"It happens to the best of us","item-subtotal":"Item subtotal","item-total":"Item total","label":"Label","language":"Language","last-name":"Last name","limited-tracking":"Limited tracking","live-chat":"Live chat","log-in":"Log In","low-commissions":"Low Commissions","min-order":"Min order","minimum-order-value":"Minimum order value","mins":"mins","mobile-number":"Mobile number","more-info":"More Info","most-tipped":"Most Tipped","my-account":"My Account","need-help":"Need help?","new-password":"New password","next-page":"Next page","no-min-order":"No min order","no-results-available":"No results available","no-results-found-please-try-again":"No results found. Please try again","noon-all-rights-reserved":"noon. All Rights Reserved","noon-credits":"noon credits","not-verified":"Not verified","note-for-delivery-agent":"note for delivery agent","note-for-restaurant":"note for restaurant","of":"of","offers":"Offers","oh-no-something-has-gone-really-wrong":"Oh no, something has gone really wrong {{ type }}","on-time":"On time","open-app":"Open App","open-in-google-maps":"Open In Google Maps","open-now":"Open now","opens-at":"Opens at","optional":"Optional","or":"or","order":"Order","order-again":"Order again","order-id":"Order ID:","order-notes":"Order notes","order-summary":"Order Summary","ordered-on":"Ordered on","orders":"Orders","other":"Other","packaging":"Packaging","password":"Password","payment":"Payment","payment-cards":"Payment Cards","payment-method":"Payment method","pickup":"Pickup","pickup-at-restaurant":"Pickup at restaurant","pickup-time":"Pickup time","place-order":"Place order","place-your-order":"Place your order","placing-your-order":"Placing your order","please-include-a-reason-for-the-rating":"Please include a reason for the rating","popular-locations-saudi":"Popular locations in Saudi Arabia","popular-locations-uae":"Popular locations in UAE","preferred-language":"Preferred language","previous-page":"Previous page","privacy-policy":"Privacy Policy","profile":"Profile","quality":"Quality","rate-order":"Rate order","rate-this-order":"Rate this order","ready-to-bring-your-favourite-restaurant-home":"Ready to bring your favourite restaurant home?","recent-searches":"Recent searches","redeem":"Redeem","refunds":"Refunds","register":"Register","register-for-food":"Register for Food","register-here":"Register here","remove-all":"Remove all","remove-image":"Remove image","repeat-new-password":"Repeat new password","required":"Required","reset-password":"Reset password","restaurant":"Restaurant","retry":"Retry","rider-tip":"Rider tip","saudi-arabia":"Saudi Arabia","save":"Save","save-address":"Save Address","save-card":"Save card","save-this-card-securely":"Save this card securely","saved-cards":"Saveds cards","search-menu":"Search menu","search-results":"Search results","search-your-location":"Search your location","security":"Security","see-less":"See less","select-location":"Select Location","service-fee":"Service fee","set-as-default":"Set as default","settings":"Settings","sign-in":"Sign in","sign-in-here":"Sign in here","sign-in-or-register":"Sign in or register","sign-out":"Sign out","sign-up":" Sign Up","small-order-fee":"Small order fee","sold-out":"Sold Out","sort-by":"Sort by","submit-rating":"Submit rating","subtotal":"Subtotal","tell-us-what-happened-with-your-order":"Tell us what happened with your order","terms-of-use":"Terms of Use","thank-your-delivery-agent":"Thank your delivery agent","top-brands-on-noon-food":"Top brands on noon Food","total":"Total","track":"Track","track-order":"Track order","try-again":"Try again","type":"Type","united-arab-emirates":"United Arab Emirates","update-info":"Update info","update-item":"Update item","update-password":"Update password","update-rating":"Update rating","use-noon-credit":"Use noon credit","verified":"Verified","very-bad":"Very bad","view-breakdown":"View breakdown","view-cart":"View Cart","view-details":"View details","view-offers":" View offers","view-order-details":"View order details","view-orders-from":"View orders from","view-restaurants":"View Restaurants","viewing":"Viewing","welcome-back":"Welcome back","why-noon-food":"Why noon Food?","you-rated-this-order":"You rated this order","your-cart":"Your cart","your-order":"Your order","your-rating":"Your Rating","your-rider":"Your rider","select-a-saved-card":"Select a saved card","add-a-new-card":"Add a New card","we-accept":"We accept","set-up-your-primary-phone-number":"Set up your primary phone number","add-phone-number":"Add phone number","verify-now":"Verify now","please-enter-the-pin-sent-to-your-phone":"Please enter the PIN sent to your phone","savings-details":"Savings details","manage-membership":"Manage membership","update-payment":"Update payment","update-membership":"Update membership","continue-shopping":"Continue Shopping","cancel-membership":"Cancel membership","view-invoice":"View invoice","confirm-cancellation":"Confirm Cancellation","write-your-comments-here":"Write your comments here","please-verify-your-mobile-number":"Please verify your mobile number","change-phone-number":"Change phone number","enter-your-new-mobile-number-to-receive-a-new-pin":"Enter your new mobile number to receive a new pin","_otp-resend-countdown-message":"Didn't receive the PIN?","resend-code":"Resend code","resubscribe":"Resubscribe","add_cutlery":"Add cutlery","cutlery_off":"Only if you need it. Help reduce waste ♻️","cutlery_on":"Cutlery included if the restaurant provides it","special_requests":"Special requests","special_request":"Special request","order_preferences":"Order preferences","cutlery":"Cutlery: ","cutlery_yes":"Yes","cutlery_no":"No","restaurant_label":"Restaurant: ","delivery_label":"Delivery: ","otp_continue_button":"CONTINUE","otp_form_resend_code":"Resend OTP","otp-verification":"OTP verification protects your account from unauthorized access.","sign-up-placeholder":"Please enter email address","continue":"Continue","sign-in-placeholder":"Please enter email or mobile number","phone-number":"Phone Number","login-with-otp":"Log in with OTP","login-with-password":"Log in with password","enter-otp-6-digit":"Enter the 6-digit OTP sent to","via":"via","whatsapp":"WhatsApp","sms":"SMS","missing-otp":"Didn't get the OTP?","resend-via":"Resend via","resend-otp-on-email-in-seconds":"Resend OTP on email in","seconds":"s","signup-with-password":"Sign up using password","sign-in-greeting":"Hala! Let's get started","select-country-code":"Select country code","search_location_short_address":"Search for your location or short address","frequently_used":"Frequently used","other_countries":"Other countries","login_tnc_verification_toast":"This email address is not registered.\nPlease sign up to proceed.","confirm-new-password":"Confirm new password","signup-validation-title":"Your Password must have at least:","error-password-mismatch":"Passwords don't match","confirm-email":"Confirm your Email","email-change-warning":"All account details will be linked to this email and cannot be changed later","otp-resent-successfully":"OTP sent successfully","out-go-back":"Go back","out-close":"Close","out-continue":"Continue","out-try-again":"Try again","out-apply":"Apply","out-remove":"Remove","out-applied":"Applied","out-applied-status":"applied","out-done":"Done","out-custom":"Custom","out-menu":"Menu","out-bill-amount":"Bill amount","out-to-be-paid":"To be paid","out-table-no":"Table no.","out-terms-and-conditions":"Terms \u0026 Conditions","out-page-title-landing":"Out — Pay your bill","out-page-title-checkout":"Out — Checkout","out-page-title-payment":"Out — Payment","out-page-title-terms":"Terms \u0026 Conditions — noonOUT","out-processing-payment":"Processing payment","out-payment-processing-to":"Processing payment to","out-waiting-for-the-bill-to-update":"Waiting for the bill to update","out-payment-in-progress":"Payment in progress","out-table-payment-pending-message-line-1":"One of your fellow diners is settling the bill.","out-table-payment-pending-message-line-2":"We'll update your bill shortly","out-redirecting-you-to-complete":"Redirecting you to complete","out-your-payment-at":"your payment at","out-secure-page-notice":"You'll be taken to a secure page, come back here once done","out-bill-is-settled-for-the-table":"Bill is settled for the table","out-amount-paid":"Amount paid","out-view-menu":"View menu","out-by-using-noonout-you-accept-our":"By using noonOUT you accept our","out-close-menu":"Close menu","out-menu-sections":"Menu sections","out-previous":"Previous","out-next":"Next","out-menu-image-alt":"{{venue}} {{album}} menu, image {{index}} of {{total}}","out-menu-images":"{{album}} menu images","out-view-menu-image":"View {{album}} menu image {{index}} of {{total}}","out-no-images":"No images","out-bill-paid-successfully":"Bill paid successfully","out-amount-paid-by-you":"{{amount}} paid by you","out-amount-paid-by-you-label":"Amount paid by you","out-split-bill-summary":"Split bill summary","out-let-everyone-pay-their-share":"Let everyone pay their share","out-bill-summary":"Bill summary","out-more-information-about":"More information about {{label}}","out-order-summary":"Order summary","out-view-bill-breakdown":"View bill breakdown. Amount {{amount}}","out-view-breakdown":"View breakdown","out-another-payment-initiated":"Another payment initiated","out-another-payment-initiated-description":"The split has changed because another payment was initiated on this bill. Please review the updated split and continue","out-bill-amount-updated":"Bill amount updated","out-bill-amount-updated-description":"The split has changed because the bill amount was updated. Please review the updated split and continue","out-total-changed-title":"Your total changed","out-total-changed-description":"The service fee is now {{fee}}. Total to pay {{total}}.","out-total-changed-confirm":"Confirm \u0026 pay","out-your-bill-amount":"Your bill amount","out-base":"Base","out-view-all-add-ons":"View all add-ons","out-item-in-your-order":"{{count}} item in your order","out-items-in-your-order":"{{count}} items in your order","out-view-less":"View less","out-view-all-items":"View all items","out-additional-offers":"Additional offers","out-view-all":"View all","out-additional-savings":"Additional savings","out-enter-coupon-code":"Enter coupon code","out-apply-coupon-code":"Apply coupon code","out-coupon-table-disclaimer":"The offer you select will be applied to the entire table","out-remove-offer":"Remove {{title}}","out-view-offer-details":"View {{title}} details","out-apply-offer":"Apply {{title}}","out-applied-offer":"Applied {{title}}","out-max-tip-is":"Max tip is {{amount}}","out-min-tip-is":"Min tip is {{amount}}","out-add-tip":"Add {{percentage}}% tip","out-remove-tip":"Remove {{percentage}}% tip","out-remove-custom-tip":"Remove custom tip","out-enter-custom-tip":"Enter custom tip","out-enter-tip-amount":"Enter tip amount","out-apply-custom-tip":"Apply custom tip","out-split-settings":"Split settings","out-split-type":"Split type","out-edit-your-split-amount":"Edit your split amount","out-edit-amount":"Edit Amount","out-split-bill-added":"Split bill added","out-pay-your-share":"Pay your share","out-add-your-split":"Add your split","out-splitting-by-item":"Splitting by item","out-pay-your-items":"Pay your items","out-add-your-items":"Add your items","out-split-your-bill":"Split your bill","out-split-methods-one":"Split {{first}}","out-split-methods-two":"Split {{first}} and {{second}}","out-split-methods-three":"Split {{first}}, {{second}} and {{third}}","out-split-summary-custom-amount":"custom amount","out-split-summary-equal":"equal","out-split-summary-by-item":"by item","out-split-bill":"Split bill","out-close-split-options":"Close split options","out-split-options":"Split options","out-custom-amount":"Custom amount","out-custom-amount-subtitle":"Enter any amount you'd like to pay","out-divide-bill-equally":"Divide bill equally","out-divide-bill-equally-subtitle":"Split the bill equally among your group","out-pay-for-your-items":"Pay for your items","out-pay-for-your-items-subtitle":"Select items you ordered and pay","out-remove-your-split":"Remove your split","out-remove-split":"Remove split","out-change-split-type":"Change split type","out-entire-bill-will-be-settled":"Entire bill will be settled! 🎉","out-entire-bill-is-settled":"Entire bill is settled! 🎉","out-my-share":"My share","out-tip":"Tip","out-paid-already":"Paid already","out-remaining-amount":"Remaining amount","out-bill-amount-uppercase":"BILL AMOUNT:","out-enter-custom-amount-hint":"Enter custom amount you're paying","out-divide-equally":"Divide equally","out-split-bill-equally":"Split bill equally","out-decrease":"Decrease {{label}}","out-increase":"Increase {{label}}","out-people-at-table":"People at table","out-you-pay-for":"You pay for","out-equal-table-summary":"{{total}} people at the table. {{paid}} paid. You pay for {{yours}}. Your share is {{share}}.","out-your-share":"Your share","out-paid":"Paid","out-pay-for-item":"Pay for item","out-your-total-share":"Your total share","out-your-total-share-is":"Your total share is {{amount}}.","out-add-item":"Add item","out-add-item-uppercase":"ADD ITEM","out-pay-equally":"PAY EQUALLY","out-pay-custom":"PAY CUSTOM","out-pay-split":"PAY SPLIT","out-split-left":"Split left:","out-equal-uppercase":"EQUAL","out-custom-uppercase":"CUSTOM","out-edit-item-split":"Edit item split","out-remove-item-split":"Remove item split","out-item-is-paid":"Item is paid","out-item-was-removed":"Item was removed","out-item-unavailable":"Item unavailable","out-split-options-uppercase":"SPLIT OPTIONS","out-confirm-split":"Confirm split","out-view-add-ons":"View add-ons","out-split-options-equal-summary":"{{people}} people. You pay for {{payFor}}. Your share {{share}}.","out-split-options-custom-summary":"Your custom share is {{share}}.","out-equally":"Equally","out-number-of-people":"Number of people","out-number-of-splits-for-the-item":"Number of splits for the item","out-select-number-of-people-to-split-item":"Select number of people to split item","out-decrease-people-sharing":"Decrease people sharing","out-increase-people-sharing":"Increase people sharing","out-item-amount":"Item amount","out-back-to-checkout":"Back to checkout","out-all-offers":"All offers","out-offers-for-you":"Offers for you","out-offer-type":"Offer type","out-general-offers":"General offers","out-search-offers":"Search offers","out-search-for-coupons":"Search for coupons","out-apply-coupon":"Apply coupon","out-apply-discount":"Apply Discount","out-checkout-discount-how-it-works":"How it works in 2 easy steps","out-checkout-discount-step-1":"Apply this discount","out-checkout-discount-step-2":"Complete your payment with noon out","out-offer-up-to":"Up to {{amount}}","out-offer-valid-above":"Valid above {{amount}}","out-offer-position":"Offer {{position}} of {{total}}: {{title}}","out-okay-got-it":"Okay, got it","out-download-app-title":"How to avail the offer","out-download-app-step-1":"Install the noon app","out-download-app-step-2":"Sign in/Sign up to your account","out-download-app-step-3":"Scan the QR code on the table again \u0026 apply the offer","out-download-app-cta":"Download app now","out-offer-requires-app-subtitle":"Get the Noon App to avail this offer","out-no-offers-match-your-search":"No offers match your search.","out-view-details":"View details","out-checkout-pay-bill":"Pay bill","out-checkout-pay-remaining":"Pay remaining","out-checkout-pay-split":"Pay split","out-checkout-pay-using":"Pay with","out-payment-card":"Debit/Credit card","out-payment-apple-pay":"Apple Pay","out-payment-google-pay":"Google Pay","out-payment-noon-credits":"noon Credits","out-checkout-noon-credits-available":"{{balance}} available","out-payment-link":"Payment link","out-invalid-card-number":"Please enter a valid card number","out-invalid-expiry-date":"Please enter a valid expiry date","out-invalid-cvv":"Please enter a valid CVV","out-add-card-failed":"Could not add card. Please try again.","out-payment-failed":"Payment failed. Please try again.","out-retry-with-a-different-payment-method":"Retry with a different payment method","out-after-split":"After split","out-removed-item":"Removed item","out-unavailable-item":"Unavailable item","out-scan-the-qr-code-at-your-table":"Scan the QR code at your table","out-use-your-camera-to-open-the-payment-page":"Use your camera to open the payment page.","out-we-couldnt-process-this-qr-code":"We couldn’t process this QR code","out-please-ask-your-server-for-assistance":"Please ask your server for assistance.","out-we-couldnt-load-your-table":"We couldn’t load your table","out-please-try-again-in-a-moment":"Please try again in a moment.","out-live-sync-error":"Live bill updates paused. Your bill may be out of date.","out-live-sync-retry":"Reconnect","out-digital-menu-title":"Menu","out-digital-menu-best-sellers":"Best sellers","out-digital-menu-picks-for-you":"Picks for you","out-digital-menu-item-count-one":"{{count}} item","out-digital-menu-item-count-many":"{{count}} items","out-digital-menu-search-placeholder":"Search items in {{venueName}}","out-digital-menu-search":"Search","out-digital-menu-back":"Back","out-digital-menu-close":"Close","out-digital-menu-choose-menu":"Choose menu","out-digital-menu-filters":"Filters","out-digital-menu-dietary":"Dietary preferences","out-digital-menu-tags":"Tags","out-digital-menu-apply-filters":"Apply filters","out-digital-menu-clear-filters":"Clear filters","out-digital-menu-no-results-title":"No dishes found","out-digital-menu-no-results-message":"Try another search or clear your filters.","out-digital-menu-empty":"This menu has no dishes yet","out-digital-menu-kcal":"{{value}} Kcal","out-digital-menu-protein":"{{value}}g P","out-digital-menu-carbs":"{{value}}g C","out-digital-menu-fats":"{{value}}g F","out-digital-menu-pay-bill":"Pay bill","out-digital-menu-addon-price":"+ {{price}}","out-digital-menu-search-no-results-title":"No results for “{{query}}”","out-digital-menu-search-no-results-message":"Try a different dish name","out-receipt-row-title":"Get receipt \u0026 tax invoice","out-receipt-row-subtitle":"Get your transaction documents","out-receipt-sheet-title":"Get the receipt","out-receipt-channel-email":"Email","out-receipt-channel-whatsapp":"Whatsapp","out-receipt-delivery-channels":"Receipt delivery method","out-receipt-email-label":"Email","out-receipt-email-placeholder":"Enter your email","out-receipt-phone-label":"Phone number","out-receipt-phone-placeholder":"000 000 0000","out-receipt-send":"Send","out-receipt-invalid-email":"Please enter a valid email address","out-receipt-invalid-phone":"Please enter a valid phone number","out-receipt-send-failed":"We couldn’t send your receipt. Please try again.","out-receipt-send-unavailable":"We couldn’t send your receipt for this order. Please contact support.","out-receipt-sent-to":"Receipt sent to {{recipient}}","out-receipt-dial-code-label":"Country code: {{country}} {{dialCode}}","out-country-picker-title":"Select country","out-country-picker-search-placeholder":"Search by country or code","out-country-picker-frequent":"Frequently used","out-country-picker-other":"All countries","out-country-picker-clear-search":"Clear search","out-country-picker-empty":"No matching countries","out-pay":"Pay","out-billing-will-be-ready-shortly":"Billing will be ready shortly, till then check out the menu \u0026 offers","out-billing-will-be-ready-shortly-subtitle":"Your bill will appear here once it’s ready","out-enjoy-your-meal":"Enjoy your meal","out-refresh":"Refresh"}}},"userConfig":{"i18n":{"locales":["uae-en","uae-ar","saudi-en","saudi-ar","egypt-en","egypt-ar"],"defaultLocale":"uae-en","supportedLngs":["uae-en","uae-ar","saudi-en","saudi-ar","egypt-en","egypt-ar"],"localeSubpaths":["uae-en","uae-ar","saudi-en","saudi-ar","egypt-en","egypt-ar"],"lowerCaseLng":true,"debug":false},"default":{"i18n":{"locales":["uae-en","uae-ar","saudi-en","saudi-ar","egypt-en","egypt-ar"],"defaultLocale":"uae-en","supportedLngs":["uae-en","uae-ar","saudi-en","saudi-ar","egypt-en","egypt-ar"],"localeSubpaths":["uae-en","uae-ar","saudi-en","saudi-ar","egypt-en","egypt-ar"],"lowerCaseLng":true,"debug":false}}}}},"__N_SSP":true},"page":"/outlet/[outlet]","query":{"outlet":"TMTCRSYYA2"},"buildId":"niLnPDW3RDwH5NtphtmJF","assetPrefix":"https://f.nooncdn.com/stas/fd/mp-food-web/bigalog/7fd54ba7fca9236165cded200da665bbf65190a9","isFallback":false,"gssp":true,"locale":"uae-en","locales":["uae-en","uae-ar","saudi-en","saudi-ar","egypt-en","egypt-ar"],"defaultLocale":"uae-en","scriptLoader":[]}</script><noscript><img src="https://food.noon.com/akam/13/pixel_797a75ce?a=dD1kYzMwMzY3MzlmZTMxMGY2MmMwNmNiYTAyNTg4OWE4OTdkYmYwMmM2JmpzPW9mZg==" style="visibility: hidden; position: absolute; left: -999px; top: -999px;" /></noscript></body></html>

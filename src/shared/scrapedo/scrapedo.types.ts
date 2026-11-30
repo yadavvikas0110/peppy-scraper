@@ -71,6 +71,9 @@ export interface ScrapeDoRequestOptions {
   playWithBrowser?: ScrapeDoBrowserAction[];
   setCookies?: string;
   targetHeaders?: ScrapeDoTargetHeaders;
+  // HTTP method/body Scrape.do forwards to the target (default GET, no body) — e.g. a site's own JSON API.
+  method?: 'GET' | 'POST';
+  body?: string;
   client?: ScrapeDoClientOverrides;
 }
 

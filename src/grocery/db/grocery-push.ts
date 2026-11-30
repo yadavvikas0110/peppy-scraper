@@ -9,8 +9,10 @@ import {
   type MongoProduct,
 } from '../../cron/push-pipeline';
 import { GROCERY_COLLECTIONS, ensureGroceryIndexes } from './grocery.collections';
-import { isS3Configured, uploadImageFromUrl } from '../../utils/s3.util';
+import { isOwnS3Url, isS3Configured } from '../../utils/s3.util';
 import { uploadGroceryImages } from '../grocery.images';
+import { createImageUploader, createMongoImageMap, type ImageMapStore } from '../../services/shopping-images';
+import { getMongoDb } from '../../shared/db/mongo';
 
 export interface GroceryPushResult {
   mongoInserted: number;
@@ -37,7 +39,7 @@ let indexesEnsured = false;
  */
 export async function pushGroceryToDatabase(
   rawBundles: BundledProduct[],
-  opts: { collection?: ProductsCollection; now?: Date } = {},
+  opts: { collection?: ProductsCollection; now?: Date; imageMap?: ImageMapStore | null; upload?: (url: string, folder: string) => Promise<string> } = {},
 ): Promise<GroceryPushResult> {
   const errors: string[] = [];
   const now = opts.now ?? new Date();
@@ -47,9 +49,9 @@ export async function pushGroceryToDatabase(
   // Re-host every scraped platform image on our own S3/CDN before persisting (mirrors dining).
   // Gated on S3 config so local/dev runs without S3 creds still work (they keep platform URLs).
   if (isS3Configured()) {
-    const imgStats = await uploadGroceryImages(bundles, (url, folder) => uploadImageFromUrl(url, { folder }));
+    const img = await rehostGroceryImages(bundles, opts.imageMap === undefined ? await defaultImageMap() : opts.imageMap, opts.upload);
     console.log(
-      `[grocery-push] images → S3: ${imgStats.uploaded} uploaded, ${imgStats.skipped} already-ours, ${imgStats.failed} failed`,
+      `[grocery-push] images → S3: ${img.uploaded} uploaded, ${img.reused} reused from S3, ${img.skipped} already-ours, ${img.failed} failed`,
     );
   } else {
     console.warn('[grocery-push] S3 not configured — keeping platform image URLs (set S3_* env to re-host on our bucket)');
@@ -106,4 +108,40 @@ async function withGroceryCollection<T>(fn: (col: Collection) => Promise<T>): Pr
   } finally {
     await client.close().catch(() => {});
   }
+}
+
+// Retailer image CDNs that refuse direct downloads (Carrefour: cdn.mafrservices.com) go through Scrape.do, as in shopping.
+const groceryUploader = createImageUploader();
+
+async function defaultImageMap(): Promise<ImageMapStore | null> {
+  try { return createMongoImageMap(await getMongoDb()); } catch { return null; }
+}
+
+/**
+ * Re-host grocery images on S3, reusing the copies earlier passes uploaded (shared shopping_image_map: retailer URL →
+ * S3 URL), so a pass that refreshes prices does not download and upload every image again.
+ */
+export async function rehostGroceryImages(
+  bundles: BundledProduct[],
+  imageMap: ImageMapStore | null,
+  upload: (url: string, folder: string) => Promise<string> = groceryUploader,
+): Promise<{ uploaded: number; reused: number; skipped: number; failed: number }> {
+  const sources = [...new Set(bundles.flatMap(b => [...(b.images ?? []), ...b.retailers.map(r => r.imageUrl ?? '')]).filter(u => !!u && !isOwnS3Url(u)))];
+  let known = new Map<string, string>();
+  if (imageMap && sources.length) {
+    try { known = await imageMap.lookup(sources); } catch (e: any) { console.warn(`[grocery-push] image map lookup failed, uploading as usual: ${e?.message ?? e}`); }
+  }
+  const fresh: Array<[string, string]> = [];
+  let reused = 0;
+  const stats = await uploadGroceryImages(bundles, async (url, folder) => {
+    const hit = known.get(url);
+    if (hit) { reused++; return hit; }
+    const ours = await upload(url, folder);
+    fresh.push([url, ours]);
+    return ours;
+  });
+  if (imageMap && fresh.length) {
+    try { await imageMap.save(fresh); } catch (e: any) { console.warn(`[grocery-push] image map not saved: ${e?.message ?? e}`); }
+  }
+  return { uploaded: stats.uploaded - reused, reused, skipped: stats.skipped, failed: stats.failed };
 }

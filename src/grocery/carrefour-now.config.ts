@@ -1,0 +1,100 @@
+import * as path from 'path';
+
+// Carrefour Now — Carrefour UAE's grocery catalogue on carrefouruae.com (the "NOW" 60-min tab and the
+// scheduled tab share the same /mafuae/en/c/<code> category listings). Listing pages are Next.js App
+// Router pages: every product card (id, name, selling + marked price, stock, images, product URL) is
+// embedded in the self.__next_f flight data, so ONE request yields a full page of ~60 products.
+//
+// Verified live 2026-11-27 via Scrape.do (super=true&geoCode=ae — plain data-centre IPs get 502):
+//   /mafuae/en/c/F1650000?currentPage=1 → 60 cards, pagination {pageSize:60,totalPages:3,totalResults:142}
+//   /mafuae/en/c/F1650000?currentPage=2 → 22 cards (last page)   ⇒ currentPage is 0-BASED
+//   /mafuae/en/c/F1650000?currentPage=3 → "No results found"      (past the end)
+//   /mafuae/en/c/F6000000?currentPage=1 → 72 cards (60 + sponsored), totalPages 20, totalResults 1160
+// An anonymous session resolves the Dubai Festival City store in "Scheduled" mode (cards carry
+// shippingIndicator "SLOTTED"); the NOW tab is client-side state, not a URL parameter.
+
+export const CARREFOUR_NOW_RETAILER_ID = 'carrefour-now';
+export const CARREFOUR_NOW_RETAILER_NAME = 'Carrefour Now';
+export const CARREFOUR_NOW_ORIGIN = 'https://www.carrefouruae.com';
+export const CARREFOUR_NOW_LOCALE_PATH = '/mafuae/en';
+
+export const CARREFOUR_NOW_LOCK_FILE = path.join(process.cwd(), 'output', 'cron.grocery.carrefour-now.lock');
+export const CARREFOUR_NOW_STOP_FILE = path.join(process.cwd(), 'output', 'stop.grocery.carrefour-now.signal');
+
+/** A Carrefour category listing: its /c/<code> path segment + the Peppy "Groceries" subcategory. */
+export interface CarrefourNowCategory {
+  code: string;
+  subCategory: string;
+  /** Human label (logs only). */
+  name?: string;
+}
+
+// Subcategories use the Groceries taxonomy in src/config/taxonomy.ts (frozen → Pantry & Staples, as noon).
+// Default crawl targets. Codes come from the live NOW (homepage-express) "Top categories" tiles and the
+// listing pages' breadcrumbs/category tree. Parent categories (Fresh Food, Food Cupboard, Frozen Food,
+// Beverages) cover their children (meat, dairy, bakery, pantry…); overlap is deduped by product id.
+// Household / cleaning / beauty on the NOW tab are CMS landing pages (/n/c/clp_…), not paginated
+// listings — add listing codes for them via CARREFOUR_NOW_CATEGORIES when known.
+// Order matters: the first category that yields a product sets its subCategory, so specific
+// categories come before the broad parents that also contain them.
+export const CARREFOUR_NOW_CATEGORIES: CarrefourNowCategory[] = [
+  { code: 'F11660100', subCategory: 'Fruits & Vegetables', name: 'Fruit' },
+  { code: 'F11660500', subCategory: 'Fruits & Vegetables', name: 'Vegetables' },
+  { code: 'F21630400', subCategory: 'Dairy & Eggs', name: 'Eggs' },
+  { code: 'dairy-breakfast-cheese', subCategory: 'Dairy & Eggs', name: 'Cheese' },
+  { code: 'F1650000', subCategory: 'Bakery', name: 'Food To Go / Ready to Eat' },
+  { code: 'F1570000', subCategory: 'Beverages', name: 'Water' },
+  { code: 'juice-soft-drink-express', subCategory: 'Beverages', name: 'Soft Drinks & Juices' },
+  { code: 'tea-coffee-express', subCategory: 'Beverages', name: 'Tea & Coffee' },
+  { code: 'F1500000', subCategory: 'Beverages', name: 'Beverages' },
+  { code: 'F1600000', subCategory: 'General', name: 'Fresh Food (meat, dairy, bakery, deli)' },
+  { code: 'F1700000', subCategory: 'Pantry & Staples', name: 'Food Cupboard (pantry, snacks, sweets)' },
+  { code: 'F6000000', subCategory: 'Pantry & Staples', name: 'Frozen Food' },
+  { code: 'F1000000', subCategory: 'Baby', name: 'Baby Products' },
+  { code: 'NF3030000', subCategory: 'Household', name: 'Disposables' },
+];
+
+/**
+ * Resolve the categories to crawl. Default = CARREFOUR_NOW_CATEGORIES. Override with
+ * CARREFOUR_NOW_CATEGORIES: a JSON array of {code,subCategory} or a comma-separated list of codes
+ * (each mapped to "General").
+ */
+export function resolveCarrefourNowCategories(env: NodeJS.ProcessEnv = process.env): CarrefourNowCategory[] {
+  const raw = env.CARREFOUR_NOW_CATEGORIES?.trim();
+  if (!raw) return CARREFOUR_NOW_CATEGORIES;
+  try {
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed) && parsed.every(c => c && typeof c.code === 'string')) {
+      return parsed.map((c: any) => ({ code: c.code, subCategory: c.subCategory || 'General', name: c.name }));
+    }
+  } catch {
+    return raw.split(',').map(s => s.trim()).filter(Boolean).map(code => ({ code, subCategory: 'General' }));
+  }
+  return CARREFOUR_NOW_CATEGORIES;
+}
+
+/** Listing URL for a category page. `page` is 0-based, exactly as Carrefour's currentPage. */
+export function carrefourNowCategoryUrl(code: string, page = 0): string {
+  return `${CARREFOUR_NOW_ORIGIN}${CARREFOUR_NOW_LOCALE_PATH}/c/${encodeURIComponent(code)}?currentPage=${page}`;
+}
+
+/** Absolute product URL from a card's relative productUrl ("/mafuae/en/<slug>/p/<id>"). */
+export function carrefourNowProductUrl(productUrl: string | undefined, productId: string): string {
+  if (productUrl && /^https?:\/\//.test(productUrl)) return productUrl.split('?')[0];
+  if (productUrl && productUrl.startsWith('/')) return `${CARREFOUR_NOW_ORIGIN}${productUrl.split('?')[0]}`;
+  return `${CARREFOUR_NOW_ORIGIN}${CARREFOUR_NOW_LOCALE_PATH}/p/${encodeURIComponent(productId)}`;
+}
+
+const num = (v: string | undefined, fallback: number) => (v && Number.isFinite(Number(v)) ? Number(v) : fallback);
+
+export const CARREFOUR_NOW_CRAWL_DEFAULTS = {
+  /**
+   * Budget guard on listing-page requests per run (each ≈ 10 Scrape.do credits: residential UAE is
+   * the rung that works; the plain rung usually 502s at 0 credits). NO CAP by default.
+   */
+  maxRequests: process.env.CARREFOUR_NOW_MAX_REQUESTS ? Number(process.env.CARREFOUR_NOW_MAX_REQUESTS) : Infinity,
+  /** Safety cap on pages per category (Frozen Food alone is 20 pages of 60). */
+  maxPagesPerCategory: num(process.env.CARREFOUR_NOW_MAX_PAGES, 100),
+  /** Polite delay between page requests (ms). */
+  requestDelayMs: num(process.env.GROCERY_REQUEST_DELAY_MS, 400),
+};
