@@ -90,7 +90,7 @@ async function main(): Promise<number> {
   const onSignal = () => {
     interrupted++;
     console.warn('[dining-auto] stop requested — finishing the restaurants in flight, then linking what was imported');
-    if (interrupted > 1) process.exit(130);
+    if (interrupted > 1) { releaseLock(DINING_AUTO_LOCK_FILE); process.exit(130); }
   };
   process.on('SIGINT', onSignal);
   process.on('SIGTERM', onSignal);

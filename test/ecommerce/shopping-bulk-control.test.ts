@@ -190,3 +190,21 @@ describe('24/7 loop back-off', () => {
     assert.match(h.logs.join('\n'), /back-off 15 min/);
   });
 });
+
+import { isLockHeld } from '../../src/utils/stop-signal';
+
+describe('pipeline locks after a restart', () => {
+  test('a lock written on another host (previous container) is stale even if the PID exists', () => {
+    assert.equal(isLockHeld({ pid: process.pid + 0, startedAt: 'x', mode: 'dining-auto', host: 'old-container' }), false);
+  });
+  test('this host + live PID holds; dead PID does not; no lock does not', () => {
+    assert.equal(isLockHeld({ pid: process.pid, startedAt: 'x', host: os.hostname() }), true);
+    assert.equal(isLockHeld({ pid: 999999, startedAt: 'x', host: os.hostname() }), false);
+    assert.equal(isLockHeld(null), false);
+  });
+  test('the 24/7 loop ignores a stale lock from another host', () => {
+    const h = harness();
+    fs.writeFileSync(path.join(h.dir, 'bulk.lock'), JSON.stringify({ pid: process.pid, startedAt: '2026-11-30T09:48:31Z', mode: 'shopping-bulk', host: 'previous-container' }));
+    assert.equal(h.ctl.start({}).started, true);
+  });
+});

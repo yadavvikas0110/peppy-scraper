@@ -1,7 +1,7 @@
 import { spawn as nodeSpawn, ChildProcess } from 'child_process';
 import * as fs from 'fs';
 import * as path from 'path';
-import { readLock } from './stop-signal';
+import { isLockHeld, readLock } from './stop-signal';
 
 /**
  * 24/7 loop for a pipeline CLI, controlled over HTTP (start / stop / status). Used by shopping, grocery and dining.
@@ -200,8 +200,7 @@ export function createAutoLoopController<O extends { intervalHours?: number }>(c
     if (child) return null;
     for (const f of config.lockFiles) {
       const lock = readLock(f);
-      if (!lock) continue;
-      try { process.kill(lock.pid, 0); return { pid: lock.pid, startedAt: lock.startedAt }; } catch { /* stale */ }
+      if (isLockHeld(lock)) return { pid: lock!.pid, startedAt: lock!.startedAt };
     }
     return null;
   }

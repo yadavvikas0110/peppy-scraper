@@ -215,7 +215,7 @@ async function main(): Promise<number> {
   let interrupted = 0;
   const onSignal = () => {
     interrupted++;
-    if (interrupted > 1) { console.warn('[bulk] Second signal — exiting now (checkpoints were saved after every page).'); process.exit(130); }
+    if (interrupted > 1) { console.warn('[bulk] Second signal — exiting now (checkpoints were saved after every page).'); releaseLock(SHOPPING_BULK_LOCK_FILE); process.exit(130); }
     console.warn('[bulk] Stopping after the pages in flight; checkpoints are kept. Press Ctrl+C again to force.');
   };
   process.on('SIGINT', onSignal);
