@@ -14,7 +14,9 @@ import { extractJsonLdProduct } from './jsonld';
  * The variant is the one whose SKU is in the URL (`/p/<sku>`); each variant carries an EAN (`externalId`).
  */
 
-const PRODUCT_ID_RE = /\/p\/(\d{5,})(?:[/?#]|$)/;
+// Product code in the URL: digits (167407908) or a style-colour code for fashion/footwear (150662-BBKBLACK, NKCZ7836-001)
+export const LANDMARK_PRODUCT_ID_RE = /\/p\/([A-Za-z0-9]{4,}(?:-[A-Za-z0-9]+)*)(?:[/?#]|$)/;
+const PRODUCT_ID_RE = LANDMARK_PRODUCT_ID_RE;
 
 /** Decoded Redux state, or null when the page carries none (block page, different template). */
 export function landmarkState(html: string): any | null {
@@ -114,7 +116,7 @@ export function parseLandmarkSearch(html: string, baseUrl: string): string[] {
     links.add(h.url.startsWith('http') ? h.url.split('?')[0] : `${origin}${h.url.startsWith(prefix) ? '' : prefix}${h.url.split('?')[0]}`);
   }
   if (links.size === 0) {
-    for (const m of html.matchAll(/href=["']((?:https?:\/\/[^"']+)?\/[a-z]{2}\/[a-z]{2}\/buy-[^"'?#]+\/p\/\d{5,})/gi)) {
+    for (const m of html.matchAll(/href=["']((?:https?:\/\/[^"']+)?\/[a-z]{2}\/[a-z]{2}\/buy-[^"'?#]+\/p\/[A-Za-z0-9]{4,}(?:-[A-Za-z0-9]+)*)(?=["'?#/])/gi)) {
       links.add(m[1].startsWith('http') ? m[1] : `${origin}${m[1]}`);
     }
   }

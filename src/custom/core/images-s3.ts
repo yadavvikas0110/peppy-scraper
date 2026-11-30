@@ -14,12 +14,14 @@ export const PRODUCT_IMAGE_FOLDER = 'products/images';
 
 export type ImageUploader = (sourceUrl: string, folder: string) => Promise<string>;
 
-export interface RehostStats { uploaded: number; reused: number; failed: number; alreadyOwn: number }
+export interface RehostStats { uploaded: number; reused: number; failed: number; alreadyOwn: number; known?: number }
 
 export class ImageRehoster {
   private cache = new Map<string, Promise<string | null>>();
   private sem: Semaphore;
   readonly stats: RehostStats = { uploaded: 0, reused: 0, failed: 0, alreadyOwn: 0 };
+  /** Source URLs whose S3 copy was known before this run (persistent image map) */
+  private knownSources = new Set<string>();
   /** source URL → our URL, for every successful upload this run */
   readonly mapping = new Map<string, string>();
   /** Retailer URLs that can never be uploaded (404/410, or the response is not an image) */
@@ -44,7 +46,11 @@ export class ImageRehoster {
     if (!url) return Promise.resolve(null);
     if (this.isOwn(url)) { this.stats.alreadyOwn++; return Promise.resolve(url); }
     const cached = this.cache.get(url);
-    if (cached) { this.stats.reused++; return cached; }
+    if (cached) {
+      if (this.knownSources.has(url)) this.stats.known = (this.stats.known ?? 0) + 1;
+      else this.stats.reused++;
+      return cached;
+    }
     const p = this.sem.wrap(() => this.upload(url, PRODUCT_IMAGE_FOLDER))
       .then(next => { this.stats.uploaded++; this.mapping.set(url, next); return next; })
       .catch(e => {
@@ -56,6 +62,18 @@ export class ImageRehoster {
       });
     this.cache.set(url, p);
     return p;
+  }
+
+  /** Registers an S3 copy uploaded by an earlier run: that source URL is never downloaded or uploaded again. */
+  seed(sourceUrl: string, ownUrl: string): void {
+    if (!sourceUrl || !ownUrl || this.cache.has(sourceUrl)) return;
+    this.cache.set(sourceUrl, Promise.resolve(ownUrl));
+    this.knownSources.add(sourceUrl);
+  }
+
+  /** Whether this source URL already has an S3 copy (seeded or uploaded this run). */
+  isKnown(sourceUrl: string): boolean {
+    return this.knownSources.has(sourceUrl) || this.mapping.has(sourceUrl);
   }
 
   /** Uploaded URLs in the original order; failed images are left out, duplicates removed. */

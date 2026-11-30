@@ -12,7 +12,8 @@ const ASIN_RE = /\/(?:dp|gp\/product|gp\/aw\/d|product)\/([A-Z0-9]{10})(?:[/?#]|
 const NOON_SKU_RE = /\/([A-Z0-9]{6,})\/p\/?(?:[?#]|$)/i;
 const CARREFOUR_ID_RE = /\/p\/(\d{5,})(?:[/?#]|$)/;
 // Landmark (Centrepoint, Home Centre): /ae/en/buy-<slug>/p/<sku> — same shape as Carrefour
-const LANDMARK_ID_RE = CARREFOUR_ID_RE;
+// Landmark codes are digits or style-colour codes (150662-BBKBLACK) — the whole code identifies the product
+const LANDMARK_ID_RE = /\/p\/([A-Za-z0-9]{4,}(?:-[A-Za-z0-9]+)*)(?:[/?#]|$)/;
 // Ounass: /shop-<slug>-<styleColorId>.html, styleColorId = <style>_<colour>
 const OUNASS_ID_RE = /-([a-z0-9]+_\d+)\.html$/i;
 

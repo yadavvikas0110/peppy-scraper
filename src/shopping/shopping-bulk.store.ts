@@ -66,6 +66,7 @@ export function dailyIncrements(report: BulkRunReport): DailyIncrements {
     merged: t.matchedExisting,
     imagesUploaded: t.imagesUploaded,
     imagesFailed: t.imagesFailed,
+    imagesAlreadyOnS3: t.imagesAlreadyOnS3 ?? 0,
     imagesViaScrapeDo: Number(sd.images?.images) || 0,
     credits: (Number(sd.credits) || 0) + imageCredits,
   };

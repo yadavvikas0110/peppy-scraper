@@ -21,8 +21,51 @@ export interface BundleImageStats extends RehostStats {
   bundlesWithoutImages: number;
 }
 
-export async function rehostBundleImages(bundles: BundledProduct[], rehoster: ImageRehoster): Promise<BundleImageStats> {
+/**
+ * Persistent "retailer image URL → our S3 URL" map (collection shopping_image_map). A product refreshed by a later
+ * pass reuses its S3 images instead of downloading and uploading every image again.
+ */
+export interface ImageMapStore {
+  lookup(sourceUrls: string[]): Promise<Map<string, string>>;
+  save(entries: Array<[string, string]>): Promise<void>;
+}
+
+export const IMAGE_MAP_COLLECTION = 'shopping_image_map';
+
+export function createMongoImageMap(db: { collection(name: string): any }): ImageMapStore {
+  const col = db.collection(IMAGE_MAP_COLLECTION);
+  return {
+    async lookup(sourceUrls) {
+      const out = new Map<string, string>();
+      for (let i = 0; i < sourceUrls.length; i += 1000) {
+        const docs = await col.find({ _id: { $in: sourceUrls.slice(i, i + 1000) } }, { projection: { url: 1 } }).toArray();
+        for (const d of docs) if (d?.url) out.set(String(d._id), String(d.url));
+      }
+      return out;
+    },
+    async save(entries) {
+      for (let i = 0; i < entries.length; i += 1000) {
+        const ops = entries.slice(i, i + 1000).map(([source, url]) => ({
+          updateOne: { filter: { _id: source }, update: { $set: { url, at: new Date() } }, upsert: true },
+        }));
+        if (ops.length) await col.bulkWrite(ops, { ordered: false });
+      }
+    },
+  };
+}
+
+export async function rehostBundleImages(bundles: BundledProduct[], rehoster: ImageRehoster, imageMap?: ImageMapStore | null): Promise<BundleImageStats> {
   let bundlesWithoutImages = 0;
+  // Images uploaded by earlier passes: reuse their S3 copies (a failed lookup only means uploading again)
+  const sources = [...new Set(bundles.flatMap(b => [...(b.images ?? []), ...b.retailers.map(r => r.imageUrl ?? '')]).filter(u => !!u && !rehoster.isOwnUrl(u) && !rehoster.isKnown(u)))];
+  if (imageMap && sources.length) {
+    try {
+      for (const [source, url] of await imageMap.lookup(sources)) rehoster.seed(source, url);
+    } catch (e: any) {
+      console.warn(`[images] image map lookup failed, uploading as usual: ${e?.message ?? e}`);
+    }
+  }
+  const before = new Set(rehoster.mapping.keys());
   await Promise.all(bundles.map(async bundle => {
     const gallery = (bundle.images ?? []).filter(Boolean);
     bundle.images = gallery.length ? await rehoster.rehostAll(gallery) : [];
@@ -37,6 +80,10 @@ export async function rehostBundleImages(bundles: BundledProduct[], rehoster: Im
     }
     if (!bundle.images.length) bundlesWithoutImages++;
   }));
+  if (imageMap) {
+    const fresh = [...rehoster.mapping.entries()].filter(([source]) => !before.has(source));
+    try { await imageMap.save(fresh); } catch (e: any) { console.warn(`[images] image map not saved: ${e?.message ?? e}`); }
+  }
   return { ...rehoster.stats, bundlesWithoutImages };
 }
 

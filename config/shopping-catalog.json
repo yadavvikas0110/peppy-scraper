@@ -2529,6 +2529,8308 @@
         "noon",
         "amazon"
       ]
+    },
+    {
+      "key": "iphones",
+      "label": "iPhones",
+      "category": "apple iphone",
+      "broadCategory": "Electronics",
+      "subCategory": "Smartphones",
+      "count": 40,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "samsung-phones",
+      "label": "Samsung Galaxy Phones",
+      "category": "samsung galaxy phone",
+      "broadCategory": "Electronics",
+      "subCategory": "Smartphones",
+      "count": 40,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "foldable-phones",
+      "label": "Foldable Phones",
+      "category": "foldable phone",
+      "broadCategory": "Electronics",
+      "subCategory": "Smartphones",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "ipads",
+      "label": "iPads",
+      "category": "apple ipad",
+      "broadCategory": "Electronics",
+      "subCategory": "Tablets",
+      "count": 30,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "kids-tablets",
+      "label": "Kids Tablets",
+      "category": "kids tablet",
+      "broadCategory": "Electronics",
+      "subCategory": "Tablets",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "macbooks",
+      "label": "MacBooks",
+      "category": "apple macbook",
+      "broadCategory": "Electronics",
+      "subCategory": "Laptops",
+      "count": 30,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "2-in-1-laptops",
+      "label": "2-in-1 Laptops",
+      "category": "2 in 1 laptop",
+      "broadCategory": "Electronics",
+      "subCategory": "Laptops",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "desktop-computers",
+      "label": "Desktop Computers",
+      "category": "desktop computer",
+      "broadCategory": "Electronics",
+      "subCategory": "Laptops",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "oled-tvs",
+      "label": "OLED TVs",
+      "category": "oled tv",
+      "broadCategory": "Electronics",
+      "subCategory": "Televisions",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "4k-tvs",
+      "label": "4K TVs",
+      "category": "4k smart tv 55 inch",
+      "broadCategory": "Electronics",
+      "subCategory": "Televisions",
+      "count": 30,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "tv-wall-mounts",
+      "label": "TV Wall Mounts",
+      "category": "tv wall mount",
+      "broadCategory": "Electronics",
+      "subCategory": "Televisions",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "home-theatre",
+      "label": "Home Theatre Systems",
+      "category": "home theatre system",
+      "broadCategory": "Electronics",
+      "subCategory": "Audio & Headphones",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "over-ear-headphones",
+      "label": "Over-Ear Headphones",
+      "category": "noise cancelling headphones",
+      "broadCategory": "Electronics",
+      "subCategory": "Audio & Headphones",
+      "count": 30,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "party-speakers",
+      "label": "Party Speakers",
+      "category": "party speaker",
+      "broadCategory": "Electronics",
+      "subCategory": "Audio & Headphones",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "microphones",
+      "label": "Microphones",
+      "category": "usb microphone",
+      "broadCategory": "Electronics",
+      "subCategory": "Audio & Headphones",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "apple-watches",
+      "label": "Apple Watch",
+      "category": "apple watch",
+      "broadCategory": "Electronics",
+      "subCategory": "Wearables",
+      "count": 30,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "samsung-watches",
+      "label": "Samsung Galaxy Watch",
+      "category": "samsung galaxy watch",
+      "broadCategory": "Electronics",
+      "subCategory": "Wearables",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "smart-rings",
+      "label": "Smart Rings",
+      "category": "smart ring",
+      "broadCategory": "Electronics",
+      "subCategory": "Wearables",
+      "count": 10,
+      "platforms": [
+        "amazon",
+        "noon"
+      ]
+    },
+    {
+      "key": "vr-headsets",
+      "label": "VR Headsets",
+      "category": "vr headset",
+      "broadCategory": "Electronics",
+      "subCategory": "Gaming",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "nintendo-switch",
+      "label": "Nintendo Switch",
+      "category": "nintendo switch",
+      "broadCategory": "Electronics",
+      "subCategory": "Gaming",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "xbox",
+      "label": "Xbox",
+      "category": "xbox series",
+      "broadCategory": "Electronics",
+      "subCategory": "Gaming",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "gaming-keyboards",
+      "label": "Gaming Keyboards",
+      "category": "gaming keyboard",
+      "broadCategory": "Electronics",
+      "subCategory": "Gaming",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "gaming-mice",
+      "label": "Gaming Mice",
+      "category": "gaming mouse",
+      "broadCategory": "Electronics",
+      "subCategory": "Gaming",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "mirrorless-cameras",
+      "label": "Mirrorless Cameras",
+      "category": "mirrorless camera",
+      "broadCategory": "Electronics",
+      "subCategory": "Cameras",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "camera-lenses",
+      "label": "Camera Lenses",
+      "category": "camera lens",
+      "broadCategory": "Electronics",
+      "subCategory": "Cameras",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "tripods",
+      "label": "Tripods & Gimbals",
+      "category": "phone gimbal",
+      "broadCategory": "Electronics",
+      "subCategory": "Cameras",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "ring-lights",
+      "label": "Ring Lights",
+      "category": "ring light",
+      "broadCategory": "Electronics",
+      "subCategory": "Cameras",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "security-cameras",
+      "label": "Security Cameras",
+      "category": "wifi security camera",
+      "broadCategory": "Electronics",
+      "subCategory": "Smart Home",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "smart-locks",
+      "label": "Smart Locks",
+      "category": "smart door lock",
+      "broadCategory": "Electronics",
+      "subCategory": "Smart Home",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "mesh-wifi",
+      "label": "Mesh WiFi",
+      "category": "mesh wifi system",
+      "broadCategory": "Office",
+      "subCategory": "Peripherals",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "monitor-arms",
+      "label": "Monitor Arms",
+      "category": "monitor arm",
+      "broadCategory": "Electronics",
+      "subCategory": "Computer Accessories",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "graphics-tablets",
+      "label": "Graphics Tablets",
+      "category": "drawing tablet",
+      "broadCategory": "Electronics",
+      "subCategory": "Computer Accessories",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "mechanical-keyboards",
+      "label": "Mechanical Keyboards",
+      "category": "mechanical keyboard",
+      "broadCategory": "Electronics",
+      "subCategory": "Computer Accessories",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "hdmi-cables",
+      "label": "HDMI Cables",
+      "category": "hdmi cable",
+      "broadCategory": "Electronics",
+      "subCategory": "Computer Accessories",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "power-strips",
+      "label": "Power Strips",
+      "category": "extension power strip",
+      "broadCategory": "Electronics",
+      "subCategory": "Computer Accessories",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "ups-backup",
+      "label": "UPS Battery Backup",
+      "category": "ups battery backup",
+      "broadCategory": "Office",
+      "subCategory": "Peripherals",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "batteries",
+      "label": "Batteries",
+      "category": "aa batteries",
+      "broadCategory": "Electronics",
+      "subCategory": "Computer Accessories",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "car-phone-holders",
+      "label": "Car Phone Holders",
+      "category": "car phone holder",
+      "broadCategory": "Electronics",
+      "subCategory": "Computer Accessories",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "3d-printers",
+      "label": "3D Printers",
+      "category": "3d printer",
+      "broadCategory": "Office",
+      "subCategory": "Printers",
+      "count": 10,
+      "platforms": [
+        "amazon",
+        "noon"
+      ]
+    },
+    {
+      "key": "laser-printers",
+      "label": "Laser Printers",
+      "category": "laser printer",
+      "broadCategory": "Office",
+      "subCategory": "Printers",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "label-makers",
+      "label": "Label Makers",
+      "category": "label maker",
+      "broadCategory": "Office",
+      "subCategory": "Printers",
+      "count": 10,
+      "platforms": [
+        "amazon",
+        "noon"
+      ]
+    },
+    {
+      "key": "stationery",
+      "label": "Stationery",
+      "category": "stationery set",
+      "broadCategory": "Office",
+      "subCategory": "Peripherals",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "notebooks-paper",
+      "label": "Notebooks",
+      "category": "notebook a5",
+      "broadCategory": "Office",
+      "subCategory": "Peripherals",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "calculators",
+      "label": "Calculators",
+      "category": "scientific calculator",
+      "broadCategory": "Office",
+      "subCategory": "Peripherals",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "espresso-machines",
+      "label": "Espresso Machines",
+      "category": "espresso machine",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Kitchen Appliances",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "homecentre"
+      ]
+    },
+    {
+      "key": "capsule-coffee-machines",
+      "label": "Capsule Coffee Machines",
+      "category": "nespresso machine",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Kitchen Appliances",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "homecentre"
+      ]
+    },
+    {
+      "key": "milk-frothers",
+      "label": "Milk Frothers",
+      "category": "milk frother",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Kitchen Appliances",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "slow-cookers",
+      "label": "Slow Cookers",
+      "category": "slow cooker",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Kitchen Appliances",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "deep-fryers",
+      "label": "Deep Fryers",
+      "category": "deep fryer",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Kitchen Appliances",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "bread-makers",
+      "label": "Bread Makers",
+      "category": "bread maker",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Kitchen Appliances",
+      "count": 10,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "ice-makers",
+      "label": "Ice Makers",
+      "category": "ice maker machine",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Kitchen Appliances",
+      "count": 10,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "kitchen-scales",
+      "label": "Kitchen Scales",
+      "category": "kitchen scale",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Kitchen Appliances",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "homecentre"
+      ]
+    },
+    {
+      "key": "water-filters",
+      "label": "Water Filters",
+      "category": "water filter jug",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Kitchen Appliances",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "frying-pans",
+      "label": "Frying Pans",
+      "category": "non stick frying pan",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Kitchen Appliances",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "homecentre",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "bakeware",
+      "label": "Bakeware",
+      "category": "baking tray set",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Kitchen Appliances",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "cutlery-sets",
+      "label": "Cutlery Sets",
+      "category": "cutlery set",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Home Decor",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "mugs",
+      "label": "Mugs & Cups",
+      "category": "coffee mug",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Home Decor",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "glassware",
+      "label": "Glassware",
+      "category": "drinking glasses set",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Home Decor",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "dining-chairs",
+      "label": "Dining Chairs",
+      "category": "dining chair",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Furniture & Bedding",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre"
+      ]
+    },
+    {
+      "key": "dining-tables",
+      "label": "Dining Tables",
+      "category": "dining table",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Furniture & Bedding",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre"
+      ]
+    },
+    {
+      "key": "bookshelves",
+      "label": "Bookshelves",
+      "category": "bookshelf",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Furniture & Bedding",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre"
+      ]
+    },
+    {
+      "key": "tv-stands",
+      "label": "TV Stands",
+      "category": "tv stand",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Furniture & Bedding",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre"
+      ]
+    },
+    {
+      "key": "wardrobes",
+      "label": "Wardrobes",
+      "category": "wardrobe",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Furniture & Bedding",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre"
+      ]
+    },
+    {
+      "key": "shoe-racks",
+      "label": "Shoe Racks",
+      "category": "shoe rack",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Furniture & Bedding",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre"
+      ]
+    },
+    {
+      "key": "bean-bags",
+      "label": "Bean Bags",
+      "category": "bean bag",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Furniture & Bedding",
+      "count": 10,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre"
+      ]
+    },
+    {
+      "key": "bed-frames",
+      "label": "Bed Frames",
+      "category": "bed frame",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Furniture & Bedding",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre"
+      ]
+    },
+    {
+      "key": "outdoor-furniture",
+      "label": "Outdoor Furniture",
+      "category": "outdoor furniture set",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Furniture & Bedding",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre"
+      ]
+    },
+    {
+      "key": "duvets",
+      "label": "Duvets & Comforters",
+      "category": "duvet",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Furniture & Bedding",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "blankets",
+      "label": "Blankets",
+      "category": "blanket",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Furniture & Bedding",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "mattress-protectors",
+      "label": "Mattress Protectors",
+      "category": "mattress protector",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Furniture & Bedding",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre"
+      ]
+    },
+    {
+      "key": "bath-mats",
+      "label": "Bath Mats",
+      "category": "bath mat",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Home Decor",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "mirrors",
+      "label": "Mirrors",
+      "category": "wall mirror",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Home Decor",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre"
+      ]
+    },
+    {
+      "key": "wall-clocks",
+      "label": "Wall Clocks",
+      "category": "wall clock",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Home Decor",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre"
+      ]
+    },
+    {
+      "key": "photo-frames",
+      "label": "Photo Frames",
+      "category": "photo frame",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Home Decor",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "home-fragrance",
+      "label": "Home Fragrance",
+      "category": "aroma diffuser",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Home Decor",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "artificial-plants",
+      "label": "Artificial Plants",
+      "category": "artificial plant",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Home Decor",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre"
+      ]
+    },
+    {
+      "key": "table-lamps",
+      "label": "Table & Floor Lamps",
+      "category": "floor lamp",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Home Decor",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre"
+      ]
+    },
+    {
+      "key": "led-strip-lights",
+      "label": "LED Strip Lights",
+      "category": "led strip light",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Home Decor",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "laundry-baskets",
+      "label": "Laundry Baskets",
+      "category": "laundry basket",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Home Decor",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "ironing-boards",
+      "label": "Ironing Boards",
+      "category": "ironing board",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Home Decor",
+      "count": 10,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "homecentre"
+      ]
+    },
+    {
+      "key": "drying-racks",
+      "label": "Clothes Drying Racks",
+      "category": "clothes drying rack",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Home Decor",
+      "count": 10,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "homecentre"
+      ]
+    },
+    {
+      "key": "trash-bins",
+      "label": "Trash Bins",
+      "category": "trash bin",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Home Decor",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "homecentre"
+      ]
+    },
+    {
+      "key": "bbq-grills",
+      "label": "BBQ Grills",
+      "category": "bbq grill",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Kitchen Appliances",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "homecentre"
+      ]
+    },
+    {
+      "key": "ceiling-fans",
+      "label": "Ceiling Fans",
+      "category": "ceiling fan",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Air Treatment",
+      "count": 10,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "garment-steamers",
+      "label": "Garment Steamers",
+      "category": "garment steamer",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Cleaning Appliances",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "homecentre"
+      ]
+    },
+    {
+      "key": "handheld-vacuums",
+      "label": "Handheld Vacuums",
+      "category": "handheld vacuum",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Cleaning Appliances",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "power-drills",
+      "label": "Power Drills",
+      "category": "cordless drill",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Home Decor",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "tool-kits",
+      "label": "Tool Kits",
+      "category": "tool kit set",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Home Decor",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "hair-straightening-brushes",
+      "label": "Hair Straightening Brushes",
+      "category": "hair straightening brush",
+      "broadCategory": "Personal Care",
+      "subCategory": "Hair Care",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "hair-oil",
+      "label": "Hair Oil",
+      "category": "hair oil",
+      "broadCategory": "Personal Care",
+      "subCategory": "Hair Care",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "conditioner",
+      "label": "Conditioner",
+      "category": "hair conditioner",
+      "broadCategory": "Personal Care",
+      "subCategory": "Hair Care",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "face-wash",
+      "label": "Face Wash",
+      "category": "face wash",
+      "broadCategory": "Personal Care",
+      "subCategory": "Skincare",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "body-wash",
+      "label": "Body Wash",
+      "category": "body wash",
+      "broadCategory": "Personal Care",
+      "subCategory": "Skincare",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "men-skincare",
+      "label": "Men's Skincare",
+      "category": "men face moisturizer",
+      "broadCategory": "Personal Care",
+      "subCategory": "Skincare",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "mascara",
+      "label": "Mascara",
+      "category": "mascara",
+      "broadCategory": "Personal Care",
+      "subCategory": "Makeup",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "centrepoint",
+        "ounass"
+      ]
+    },
+    {
+      "key": "eyeshadow",
+      "label": "Eyeshadow Palettes",
+      "category": "eyeshadow palette",
+      "broadCategory": "Personal Care",
+      "subCategory": "Makeup",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "centrepoint",
+        "ounass"
+      ]
+    },
+    {
+      "key": "makeup-brushes",
+      "label": "Makeup Brushes",
+      "category": "makeup brush set",
+      "broadCategory": "Personal Care",
+      "subCategory": "Makeup",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "nail-polish",
+      "label": "Nail Polish",
+      "category": "nail polish",
+      "broadCategory": "Personal Care",
+      "subCategory": "Makeup",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "perfume-gift-sets",
+      "label": "Perfume Gift Sets",
+      "category": "perfume gift set",
+      "broadCategory": "Personal Care",
+      "subCategory": "Fragrance",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "oud-perfume",
+      "label": "Oud & Arabic Perfume",
+      "category": "oud perfume",
+      "broadCategory": "Personal Care",
+      "subCategory": "Fragrance",
+      "count": 30,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "beard-care",
+      "label": "Beard Care",
+      "category": "beard oil",
+      "broadCategory": "Personal Care",
+      "subCategory": "Grooming",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "teeth-whitening",
+      "label": "Teeth Whitening",
+      "category": "teeth whitening kit",
+      "broadCategory": "Personal Care",
+      "subCategory": "Oral Care",
+      "count": 10,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "bathroom-scales",
+      "label": "Bathroom Scales",
+      "category": "digital bathroom scale",
+      "broadCategory": "Fitness & Sports",
+      "subCategory": "Sports Accessories",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "rowing-machines",
+      "label": "Rowing Machines",
+      "category": "rowing machine",
+      "broadCategory": "Fitness & Sports",
+      "subCategory": "Cardio Equipment",
+      "count": 10,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "ellipticals",
+      "label": "Elliptical Trainers",
+      "category": "elliptical trainer",
+      "broadCategory": "Fitness & Sports",
+      "subCategory": "Cardio Equipment",
+      "count": 10,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "weight-benches",
+      "label": "Weight Benches",
+      "category": "weight bench",
+      "broadCategory": "Fitness & Sports",
+      "subCategory": "Strength Training",
+      "count": 10,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "pull-up-bars",
+      "label": "Pull-Up Bars",
+      "category": "pull up bar",
+      "broadCategory": "Fitness & Sports",
+      "subCategory": "Strength Training",
+      "count": 10,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "foam-rollers",
+      "label": "Foam Rollers",
+      "category": "foam roller",
+      "broadCategory": "Fitness & Sports",
+      "subCategory": "Yoga",
+      "count": 10,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "skipping-ropes",
+      "label": "Skipping Ropes",
+      "category": "skipping rope",
+      "broadCategory": "Fitness & Sports",
+      "subCategory": "Sports Accessories",
+      "count": 10,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "boxing-gloves",
+      "label": "Boxing Gloves",
+      "category": "boxing gloves",
+      "broadCategory": "Fitness & Sports",
+      "subCategory": "Sports Accessories",
+      "count": 10,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "tennis-rackets",
+      "label": "Tennis & Padel Rackets",
+      "category": "padel racket",
+      "broadCategory": "Fitness & Sports",
+      "subCategory": "Sports Accessories",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "badminton",
+      "label": "Badminton",
+      "category": "badminton racket",
+      "broadCategory": "Fitness & Sports",
+      "subCategory": "Sports Accessories",
+      "count": 10,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "footballs",
+      "label": "Footballs",
+      "category": "football ball",
+      "broadCategory": "Fitness & Sports",
+      "subCategory": "Sports Accessories",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "basketballs",
+      "label": "Basketballs",
+      "category": "basketball",
+      "broadCategory": "Fitness & Sports",
+      "subCategory": "Sports Accessories",
+      "count": 10,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "cycling-helmets",
+      "label": "Cycling Helmets",
+      "category": "cycling helmet",
+      "broadCategory": "Fitness & Sports",
+      "subCategory": "Sports Accessories",
+      "count": 10,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "swimming-goggles",
+      "label": "Swimming Goggles",
+      "category": "swimming goggles",
+      "broadCategory": "Fitness & Sports",
+      "subCategory": "Sports Accessories",
+      "count": 10,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "gym-bags",
+      "label": "Gym Bags",
+      "category": "gym bag",
+      "broadCategory": "Fitness & Sports",
+      "subCategory": "Sports Accessories",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "protein-shakers",
+      "label": "Protein Shakers",
+      "category": "protein shaker",
+      "broadCategory": "Fitness & Sports",
+      "subCategory": "Supplements & Nutrition",
+      "count": 10,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "pre-workout",
+      "label": "Pre-Workout",
+      "category": "pre workout",
+      "broadCategory": "Fitness & Sports",
+      "subCategory": "Supplements & Nutrition",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "mass-gainer",
+      "label": "Mass Gainer",
+      "category": "mass gainer",
+      "broadCategory": "Fitness & Sports",
+      "subCategory": "Supplements & Nutrition",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "baby-carriers",
+      "label": "Baby Carriers",
+      "category": "baby carrier",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Baby Gear",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "baby-bouncers",
+      "label": "Baby Bouncers",
+      "category": "baby bouncer",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Baby Gear",
+      "count": 10,
+      "platforms": [
+        "amazon",
+        "noon",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "playpens",
+      "label": "Playpens",
+      "category": "baby playpen",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Baby Gear",
+      "count": 10,
+      "platforms": [
+        "amazon",
+        "noon",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "baby-bath",
+      "label": "Baby Bath",
+      "category": "baby bath tub",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Baby Care",
+      "count": 10,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "breast-pumps",
+      "label": "Breast Pumps",
+      "category": "breast pump",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Feeding",
+      "count": 10,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "bottle-sterilizers",
+      "label": "Bottle Sterilizers",
+      "category": "bottle sterilizer",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Feeding",
+      "count": 10,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "diaper-bags",
+      "label": "Diaper Bags",
+      "category": "diaper bag",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Baby Gear",
+      "count": 10,
+      "platforms": [
+        "amazon",
+        "noon",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "kids-scooters",
+      "label": "Kids Scooters",
+      "category": "kids scooter",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Toys & Games",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "ride-on-cars",
+      "label": "Ride-On Cars",
+      "category": "kids ride on car",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Toys & Games",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "puzzles",
+      "label": "Puzzles",
+      "category": "jigsaw puzzle",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Toys & Games",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "building-blocks",
+      "label": "Building Blocks",
+      "category": "building blocks toy",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Toys & Games",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "action-figures",
+      "label": "Action Figures",
+      "category": "action figure",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Toys & Games",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "stuffed-toys",
+      "label": "Soft Toys",
+      "category": "stuffed animal toy",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Toys & Games",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "educational-toys",
+      "label": "Educational Toys",
+      "category": "educational toys",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Toys & Games",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "arts-crafts",
+      "label": "Arts & Crafts",
+      "category": "kids art set",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Toys & Games",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "baby-clothes",
+      "label": "Baby Clothes",
+      "category": "baby clothes",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Clothing",
+      "count": 20,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "girls-clothing",
+      "label": "Girls' Clothing",
+      "category": "girls dress",
+      "broadCategory": "Fashion",
+      "subCategory": "Kids",
+      "count": 20,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "boys-clothing",
+      "label": "Boys' Clothing",
+      "category": "boys t-shirt",
+      "broadCategory": "Fashion",
+      "subCategory": "Kids",
+      "count": 20,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "men-polo-shirts",
+      "label": "Men's Polo Shirts",
+      "category": "men polo shirt",
+      "broadCategory": "Fashion",
+      "subCategory": "Men Clothing",
+      "count": 20,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "men-shorts",
+      "label": "Men's Shorts",
+      "category": "men shorts",
+      "broadCategory": "Fashion",
+      "subCategory": "Men Clothing",
+      "count": 20,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "men-trousers",
+      "label": "Men's Trousers",
+      "category": "men chinos",
+      "broadCategory": "Fashion",
+      "subCategory": "Men Clothing",
+      "count": 20,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "men-jackets",
+      "label": "Men's Jackets",
+      "category": "men jacket",
+      "broadCategory": "Fashion",
+      "subCategory": "Men Clothing",
+      "count": 20,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "hoodies",
+      "label": "Hoodies & Sweatshirts",
+      "category": "hoodie",
+      "broadCategory": "Fashion",
+      "subCategory": "Clothing",
+      "count": 20,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "women-skirts",
+      "label": "Women's Skirts",
+      "category": "women skirt",
+      "broadCategory": "Fashion",
+      "subCategory": "Women Clothing",
+      "count": 20,
+      "platforms": [
+        "ounass",
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "women-jumpsuits",
+      "label": "Women's Jumpsuits",
+      "category": "women jumpsuit",
+      "broadCategory": "Fashion",
+      "subCategory": "Women Clothing",
+      "count": 15,
+      "platforms": [
+        "ounass",
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "women-activewear",
+      "label": "Women's Activewear",
+      "category": "women leggings",
+      "broadCategory": "Fashion",
+      "subCategory": "Women Clothing",
+      "count": 20,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "nightwear",
+      "label": "Nightwear",
+      "category": "women pyjama set",
+      "broadCategory": "Fashion",
+      "subCategory": "Women Clothing",
+      "count": 15,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "kandura",
+      "label": "Kandura",
+      "category": "kandura",
+      "broadCategory": "Fashion",
+      "subCategory": "Modest Wear",
+      "count": 15,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "jalabiya",
+      "label": "Jalabiya",
+      "category": "jalabiya",
+      "broadCategory": "Fashion",
+      "subCategory": "Modest Wear",
+      "count": 15,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "women-sneakers",
+      "label": "Women's Sneakers",
+      "category": "women sneakers",
+      "broadCategory": "Fashion",
+      "subCategory": "Footwear",
+      "count": 20,
+      "platforms": [
+        "ounass",
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "women-flats",
+      "label": "Women's Flats",
+      "category": "women flat shoes",
+      "broadCategory": "Fashion",
+      "subCategory": "Footwear",
+      "count": 15,
+      "platforms": [
+        "ounass",
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "women-boots",
+      "label": "Women's Boots",
+      "category": "women boots",
+      "broadCategory": "Fashion",
+      "subCategory": "Footwear",
+      "count": 15,
+      "platforms": [
+        "ounass",
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "men-formal-shoes",
+      "label": "Men's Formal Shoes",
+      "category": "men formal shoes",
+      "broadCategory": "Fashion",
+      "subCategory": "Footwear",
+      "count": 15,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "men-loafers",
+      "label": "Men's Loafers",
+      "category": "men loafers",
+      "broadCategory": "Fashion",
+      "subCategory": "Footwear",
+      "count": 15,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "slippers",
+      "label": "Slippers & Flip Flops",
+      "category": "flip flops",
+      "broadCategory": "Fashion",
+      "subCategory": "Footwear",
+      "count": 15,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "crossbody-bags",
+      "label": "Crossbody Bags",
+      "category": "crossbody bag",
+      "broadCategory": "Fashion",
+      "subCategory": "Accessories",
+      "count": 20,
+      "platforms": [
+        "ounass",
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "tote-bags",
+      "label": "Tote Bags",
+      "category": "tote bag",
+      "broadCategory": "Fashion",
+      "subCategory": "Accessories",
+      "count": 15,
+      "platforms": [
+        "ounass",
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "travel-bags",
+      "label": "Travel & Duffel Bags",
+      "category": "duffel bag",
+      "broadCategory": "Fashion",
+      "subCategory": "Accessories",
+      "count": 15,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "belts",
+      "label": "Belts",
+      "category": "men leather belt",
+      "broadCategory": "Fashion",
+      "subCategory": "Accessories",
+      "count": 15,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "earrings",
+      "label": "Earrings",
+      "category": "women earrings",
+      "broadCategory": "Fashion",
+      "subCategory": "Accessories",
+      "count": 15,
+      "platforms": [
+        "ounass",
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "necklaces",
+      "label": "Necklaces",
+      "category": "women necklace",
+      "broadCategory": "Fashion",
+      "subCategory": "Accessories",
+      "count": 15,
+      "platforms": [
+        "ounass",
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "bracelets",
+      "label": "Bracelets",
+      "category": "bracelet",
+      "broadCategory": "Fashion",
+      "subCategory": "Accessories",
+      "count": 15,
+      "platforms": [
+        "ounass",
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "hair-accessories",
+      "label": "Hair Accessories",
+      "category": "hair clips",
+      "broadCategory": "Fashion",
+      "subCategory": "Accessories",
+      "count": 10,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "smart-luggage",
+      "label": "Cabin Luggage",
+      "category": "cabin luggage",
+      "broadCategory": "Fashion",
+      "subCategory": "Accessories",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "designer-watches",
+      "label": "Designer Watches",
+      "category": "luxury watch",
+      "broadCategory": "Luxury",
+      "subCategory": "Watches",
+      "count": 15,
+      "platforms": [
+        "ounass",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "designer-shoes",
+      "label": "Designer Shoes",
+      "category": "designer women shoes",
+      "broadCategory": "Luxury",
+      "subCategory": "Designer Fashion",
+      "count": 15,
+      "platforms": [
+        "ounass",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "designer-dresses",
+      "label": "Designer Dresses",
+      "category": "designer dress",
+      "broadCategory": "Luxury",
+      "subCategory": "Designer Fashion",
+      "count": 15,
+      "platforms": [
+        "ounass",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "designer-menswear",
+      "label": "Designer Menswear",
+      "category": "designer men shirt",
+      "broadCategory": "Luxury",
+      "subCategory": "Designer Fashion",
+      "count": 15,
+      "platforms": [
+        "ounass",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "fine-jewellery",
+      "label": "Fine Jewellery",
+      "category": "gold necklace",
+      "broadCategory": "Luxury",
+      "subCategory": "Designer Fashion",
+      "count": 15,
+      "platforms": [
+        "ounass",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "niche-perfume",
+      "label": "Niche Perfume",
+      "category": "niche perfume",
+      "broadCategory": "Luxury",
+      "subCategory": "Fragrances",
+      "count": 15,
+      "platforms": [
+        "ounass",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "designer-wallets",
+      "label": "Designer Wallets",
+      "category": "designer wallet",
+      "broadCategory": "Luxury",
+      "subCategory": "Bags",
+      "count": 10,
+      "platforms": [
+        "ounass",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "car-vacuums",
+      "label": "Car Vacuum Cleaners",
+      "category": "car vacuum cleaner",
+      "broadCategory": "General",
+      "subCategory": "Automotive",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "car-chargers-fm",
+      "label": "Car FM Transmitters",
+      "category": "car fm transmitter",
+      "broadCategory": "General",
+      "subCategory": "Automotive",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "car-seat-covers",
+      "label": "Car Seat Covers",
+      "category": "car seat cover",
+      "broadCategory": "General",
+      "subCategory": "Automotive",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "car-air-fresheners",
+      "label": "Car Air Fresheners",
+      "category": "car air freshener",
+      "broadCategory": "General",
+      "subCategory": "Automotive",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "tyre-inflators",
+      "label": "Tyre Inflators",
+      "category": "tyre inflator",
+      "broadCategory": "General",
+      "subCategory": "Automotive",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "jump-starters",
+      "label": "Car Jump Starters",
+      "category": "car jump starter",
+      "broadCategory": "General",
+      "subCategory": "Automotive",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "car-mounts",
+      "label": "Car Phone Mounts",
+      "category": "car mount magnetic",
+      "broadCategory": "General",
+      "subCategory": "Automotive",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "car-care",
+      "label": "Car Care & Polish",
+      "category": "car polish",
+      "broadCategory": "General",
+      "subCategory": "Automotive",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "car-organizers",
+      "label": "Car Organizers",
+      "category": "car organizer",
+      "broadCategory": "General",
+      "subCategory": "Automotive",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "motorcycle-helmets",
+      "label": "Motorcycle Helmets",
+      "category": "motorcycle helmet",
+      "broadCategory": "General",
+      "subCategory": "Automotive",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "car-sunshades",
+      "label": "Car Sunshades",
+      "category": "car windshield sunshade",
+      "broadCategory": "General",
+      "subCategory": "Automotive",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "car-floor-mats",
+      "label": "Car Floor Mats",
+      "category": "car floor mats",
+      "broadCategory": "General",
+      "subCategory": "Automotive",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "car-pressure-washers",
+      "label": "Car Washers",
+      "category": "car washer gun",
+      "broadCategory": "General",
+      "subCategory": "Automotive",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "car-batteries",
+      "label": "Car Batteries",
+      "category": "car battery",
+      "broadCategory": "General",
+      "subCategory": "Automotive",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "dog-food",
+      "label": "Dog Food",
+      "category": "dog food",
+      "broadCategory": "General",
+      "subCategory": "Pet Supplies",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "cat-food",
+      "label": "Cat Food",
+      "category": "cat food",
+      "broadCategory": "General",
+      "subCategory": "Pet Supplies",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "cat-litter",
+      "label": "Cat Litter",
+      "category": "cat litter",
+      "broadCategory": "General",
+      "subCategory": "Pet Supplies",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "pet-beds",
+      "label": "Pet Beds",
+      "category": "pet bed",
+      "broadCategory": "General",
+      "subCategory": "Pet Supplies",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "pet-carriers",
+      "label": "Pet Carriers",
+      "category": "pet carrier",
+      "broadCategory": "General",
+      "subCategory": "Pet Supplies",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "dog-toys",
+      "label": "Dog Toys",
+      "category": "dog toy",
+      "broadCategory": "General",
+      "subCategory": "Pet Supplies",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "cat-trees",
+      "label": "Cat Trees",
+      "category": "cat tree",
+      "broadCategory": "General",
+      "subCategory": "Pet Supplies",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "pet-grooming",
+      "label": "Pet Grooming",
+      "category": "pet grooming brush",
+      "broadCategory": "General",
+      "subCategory": "Pet Supplies",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "aquariums",
+      "label": "Aquariums",
+      "category": "fish aquarium",
+      "broadCategory": "General",
+      "subCategory": "Pet Supplies",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "bird-supplies",
+      "label": "Bird Supplies",
+      "category": "bird cage",
+      "broadCategory": "General",
+      "subCategory": "Pet Supplies",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "dog-leashes",
+      "label": "Dog Leashes & Collars",
+      "category": "dog leash",
+      "broadCategory": "General",
+      "subCategory": "Pet Supplies",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "pet-feeders",
+      "label": "Pet Feeders",
+      "category": "automatic pet feeder",
+      "broadCategory": "General",
+      "subCategory": "Pet Supplies",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "plant-pots",
+      "label": "Plant Pots",
+      "category": "plant pot",
+      "broadCategory": "General",
+      "subCategory": "Garden & Outdoor",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "garden-hoses",
+      "label": "Garden Hoses",
+      "category": "garden hose",
+      "broadCategory": "General",
+      "subCategory": "Garden & Outdoor",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "garden-tools",
+      "label": "Garden Tools",
+      "category": "garden tool set",
+      "broadCategory": "General",
+      "subCategory": "Garden & Outdoor",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "lawn-mowers",
+      "label": "Lawn Mowers",
+      "category": "lawn mower",
+      "broadCategory": "General",
+      "subCategory": "Garden & Outdoor",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "outdoor-lights",
+      "label": "Outdoor Solar Lights",
+      "category": "solar garden light",
+      "broadCategory": "General",
+      "subCategory": "Garden & Outdoor",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "camping-chairs",
+      "label": "Camping Chairs",
+      "category": "camping chair",
+      "broadCategory": "General",
+      "subCategory": "Garden & Outdoor",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "coolers",
+      "label": "Cooler Boxes",
+      "category": "cooler box",
+      "broadCategory": "General",
+      "subCategory": "Garden & Outdoor",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "hammocks",
+      "label": "Hammocks",
+      "category": "hammock",
+      "broadCategory": "General",
+      "subCategory": "Garden & Outdoor",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "umbrellas",
+      "label": "Umbrellas",
+      "category": "umbrella",
+      "broadCategory": "General",
+      "subCategory": "Garden & Outdoor",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "picnic-gear",
+      "label": "Picnic Gear",
+      "category": "picnic basket",
+      "broadCategory": "General",
+      "subCategory": "Garden & Outdoor",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "books-fiction",
+      "label": "Fiction Books",
+      "category": "fiction novel",
+      "broadCategory": "General",
+      "subCategory": "Books & Media",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon"
+      ]
+    },
+    {
+      "key": "books-children",
+      "label": "Children's Books",
+      "category": "children books",
+      "broadCategory": "General",
+      "subCategory": "Books & Media",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon"
+      ]
+    },
+    {
+      "key": "books-business",
+      "label": "Business Books",
+      "category": "business book",
+      "broadCategory": "General",
+      "subCategory": "Books & Media",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon"
+      ]
+    },
+    {
+      "key": "books-self-help",
+      "label": "Self-Help Books",
+      "category": "self help book",
+      "broadCategory": "General",
+      "subCategory": "Books & Media",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon"
+      ]
+    },
+    {
+      "key": "books-arabic",
+      "label": "Arabic Books",
+      "category": "arabic book",
+      "broadCategory": "General",
+      "subCategory": "Books & Media",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon"
+      ]
+    },
+    {
+      "key": "books-cookbooks",
+      "label": "Cookbooks",
+      "category": "cookbook",
+      "broadCategory": "General",
+      "subCategory": "Books & Media",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon"
+      ]
+    },
+    {
+      "key": "books-quran",
+      "label": "Quran & Islamic Books",
+      "category": "quran",
+      "broadCategory": "General",
+      "subCategory": "Books & Media",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon"
+      ]
+    },
+    {
+      "key": "comics-manga",
+      "label": "Comics & Manga",
+      "category": "manga",
+      "broadCategory": "General",
+      "subCategory": "Books & Media",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon"
+      ]
+    },
+    {
+      "key": "ebooks-readers",
+      "label": "E-Book Covers",
+      "category": "kindle case",
+      "broadCategory": "General",
+      "subCategory": "Books & Media",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon"
+      ]
+    },
+    {
+      "key": "travel-adapters",
+      "label": "Travel Adapters",
+      "category": "universal travel adapter",
+      "broadCategory": "General",
+      "subCategory": "Travel",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "neck-pillows",
+      "label": "Neck Pillows",
+      "category": "travel neck pillow",
+      "broadCategory": "General",
+      "subCategory": "Travel",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "packing-cubes",
+      "label": "Packing Cubes",
+      "category": "packing cubes",
+      "broadCategory": "General",
+      "subCategory": "Travel",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "luggage-scales",
+      "label": "Luggage Scales",
+      "category": "luggage scale",
+      "broadCategory": "General",
+      "subCategory": "Travel",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "passport-holders",
+      "label": "Passport Holders",
+      "category": "passport holder",
+      "broadCategory": "General",
+      "subCategory": "Travel",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "luggage-sets",
+      "label": "Luggage Sets",
+      "category": "luggage set 3 pieces",
+      "broadCategory": "General",
+      "subCategory": "Travel",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "travel-toiletry-bags",
+      "label": "Toiletry Bags",
+      "category": "toiletry bag",
+      "broadCategory": "General",
+      "subCategory": "Travel",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "party-supplies",
+      "label": "Party Supplies",
+      "category": "birthday party decorations",
+      "broadCategory": "General",
+      "subCategory": "Party & Gifts",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon"
+      ]
+    },
+    {
+      "key": "balloons",
+      "label": "Balloons",
+      "category": "balloons",
+      "broadCategory": "General",
+      "subCategory": "Party & Gifts",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon"
+      ]
+    },
+    {
+      "key": "gift-boxes",
+      "label": "Gift Boxes",
+      "category": "gift box",
+      "broadCategory": "General",
+      "subCategory": "Party & Gifts",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon"
+      ]
+    },
+    {
+      "key": "gift-cards-wrap",
+      "label": "Gift Wrap",
+      "category": "gift wrapping paper",
+      "broadCategory": "General",
+      "subCategory": "Party & Gifts",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon"
+      ]
+    },
+    {
+      "key": "ramadan-decor",
+      "label": "Ramadan & Eid Decor",
+      "category": "ramadan decoration",
+      "broadCategory": "General",
+      "subCategory": "Party & Gifts",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon"
+      ]
+    },
+    {
+      "key": "christmas-decor",
+      "label": "Festive Decor",
+      "category": "christmas decorations",
+      "broadCategory": "General",
+      "subCategory": "Party & Gifts",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon"
+      ]
+    },
+    {
+      "key": "candles",
+      "label": "Candles",
+      "category": "scented candle",
+      "broadCategory": "General",
+      "subCategory": "Party & Gifts",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon"
+      ]
+    },
+    {
+      "key": "guitars",
+      "label": "Guitars",
+      "category": "acoustic guitar",
+      "broadCategory": "General",
+      "subCategory": "Musical Instruments",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon"
+      ]
+    },
+    {
+      "key": "keyboards-piano",
+      "label": "Digital Pianos & Keyboards",
+      "category": "digital piano keyboard",
+      "broadCategory": "General",
+      "subCategory": "Musical Instruments",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon"
+      ]
+    },
+    {
+      "key": "ukuleles",
+      "label": "Ukuleles",
+      "category": "ukulele",
+      "broadCategory": "General",
+      "subCategory": "Musical Instruments",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon"
+      ]
+    },
+    {
+      "key": "drums",
+      "label": "Drums",
+      "category": "electronic drum kit",
+      "broadCategory": "General",
+      "subCategory": "Musical Instruments",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon"
+      ]
+    },
+    {
+      "key": "studio-monitors",
+      "label": "Studio Monitors",
+      "category": "studio monitor speakers",
+      "broadCategory": "General",
+      "subCategory": "Musical Instruments",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon"
+      ]
+    },
+    {
+      "key": "audio-interfaces",
+      "label": "Audio Interfaces",
+      "category": "audio interface",
+      "broadCategory": "General",
+      "subCategory": "Musical Instruments",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon"
+      ]
+    },
+    {
+      "key": "violins",
+      "label": "Violins",
+      "category": "violin",
+      "broadCategory": "General",
+      "subCategory": "Musical Instruments",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon"
+      ]
+    },
+    {
+      "key": "dj-controllers",
+      "label": "DJ Controllers",
+      "category": "dj controller",
+      "broadCategory": "General",
+      "subCategory": "Musical Instruments",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon"
+      ]
+    },
+    {
+      "key": "art-supplies",
+      "label": "Art Supplies",
+      "category": "art supplies set",
+      "broadCategory": "General",
+      "subCategory": "Stationery & Art",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "colouring",
+      "label": "Colouring Pencils",
+      "category": "colored pencils",
+      "broadCategory": "General",
+      "subCategory": "Stationery & Art",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "paints",
+      "label": "Paints & Brushes",
+      "category": "acrylic paint set",
+      "broadCategory": "General",
+      "subCategory": "Stationery & Art",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "school-supplies",
+      "label": "School Supplies",
+      "category": "school supplies",
+      "broadCategory": "General",
+      "subCategory": "Stationery & Art",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "planners",
+      "label": "Planners & Diaries",
+      "category": "planner 2026",
+      "broadCategory": "General",
+      "subCategory": "Stationery & Art",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "markers",
+      "label": "Markers & Highlighters",
+      "category": "highlighter pens",
+      "broadCategory": "General",
+      "subCategory": "Stationery & Art",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "sketchbooks",
+      "label": "Sketchbooks",
+      "category": "sketchbook",
+      "broadCategory": "General",
+      "subCategory": "Stationery & Art",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "fountain-pens",
+      "label": "Pens",
+      "category": "ballpoint pen",
+      "broadCategory": "General",
+      "subCategory": "Stationery & Art",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "blood-pressure-monitors",
+      "label": "Blood Pressure Monitors",
+      "category": "blood pressure monitor",
+      "broadCategory": "Pharmacy",
+      "subCategory": "Health Devices",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "thermometers",
+      "label": "Thermometers",
+      "category": "digital thermometer",
+      "broadCategory": "Pharmacy",
+      "subCategory": "Health Devices",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "pulse-oximeters",
+      "label": "Pulse Oximeters",
+      "category": "pulse oximeter",
+      "broadCategory": "Pharmacy",
+      "subCategory": "Health Devices",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "glucose-monitors",
+      "label": "Glucose Monitors",
+      "category": "blood glucose monitor",
+      "broadCategory": "Pharmacy",
+      "subCategory": "Health Devices",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "nebulizers",
+      "label": "Nebulizers",
+      "category": "nebulizer",
+      "broadCategory": "Pharmacy",
+      "subCategory": "Health Devices",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "massagers",
+      "label": "Massagers",
+      "category": "neck massager",
+      "broadCategory": "Pharmacy",
+      "subCategory": "Health Devices",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "heating-pads",
+      "label": "Heating Pads",
+      "category": "heating pad",
+      "broadCategory": "Pharmacy",
+      "subCategory": "Health Devices",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "tens-machines",
+      "label": "TENS Machines",
+      "category": "tens machine",
+      "broadCategory": "Pharmacy",
+      "subCategory": "Health Devices",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "vitamin-c",
+      "label": "Vitamin C",
+      "category": "vitamin c",
+      "broadCategory": "Pharmacy",
+      "subCategory": "Vitamins & Supplements",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "vitamin-d",
+      "label": "Vitamin D",
+      "category": "vitamin d3",
+      "broadCategory": "Pharmacy",
+      "subCategory": "Vitamins & Supplements",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "omega-3",
+      "label": "Omega 3 Fish Oil",
+      "category": "omega 3 fish oil",
+      "broadCategory": "Pharmacy",
+      "subCategory": "Vitamins & Supplements",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "collagen",
+      "label": "Collagen",
+      "category": "collagen supplement",
+      "broadCategory": "Pharmacy",
+      "subCategory": "Vitamins & Supplements",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "probiotics",
+      "label": "Probiotics",
+      "category": "probiotics",
+      "broadCategory": "Pharmacy",
+      "subCategory": "Vitamins & Supplements",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "magnesium",
+      "label": "Magnesium",
+      "category": "magnesium supplement",
+      "broadCategory": "Pharmacy",
+      "subCategory": "Vitamins & Supplements",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "biotin",
+      "label": "Biotin & Hair Vitamins",
+      "category": "biotin",
+      "broadCategory": "Pharmacy",
+      "subCategory": "Vitamins & Supplements",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "kids-vitamins",
+      "label": "Kids Vitamins",
+      "category": "kids multivitamin gummies",
+      "broadCategory": "Pharmacy",
+      "subCategory": "Vitamins & Supplements",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "iron-supplements",
+      "label": "Iron Supplements",
+      "category": "iron supplement",
+      "broadCategory": "Pharmacy",
+      "subCategory": "Vitamins & Supplements",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "zinc",
+      "label": "Zinc",
+      "category": "zinc supplement",
+      "broadCategory": "Pharmacy",
+      "subCategory": "Vitamins & Supplements",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "first-aid-kits",
+      "label": "First Aid Kits",
+      "category": "first aid kit",
+      "broadCategory": "Pharmacy",
+      "subCategory": "First Aid & Care",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "face-masks",
+      "label": "Face Masks",
+      "category": "face mask",
+      "broadCategory": "Pharmacy",
+      "subCategory": "First Aid & Care",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "hand-sanitizer",
+      "label": "Hand Sanitizer",
+      "category": "hand sanitizer",
+      "broadCategory": "Pharmacy",
+      "subCategory": "First Aid & Care",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "knee-supports",
+      "label": "Braces & Supports",
+      "category": "knee support brace",
+      "broadCategory": "Pharmacy",
+      "subCategory": "First Aid & Care",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "contact-lens-solution",
+      "label": "Eye Care",
+      "category": "eye drops",
+      "broadCategory": "Pharmacy",
+      "subCategory": "First Aid & Care",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "pain-relief-patches",
+      "label": "Pain Relief Patches",
+      "category": "pain relief patch",
+      "broadCategory": "Pharmacy",
+      "subCategory": "First Aid & Care",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "mobility-aids",
+      "label": "Mobility Aids",
+      "category": "walking stick",
+      "broadCategory": "Pharmacy",
+      "subCategory": "First Aid & Care",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "webcam-lights",
+      "label": "Laptop Cooling Pads",
+      "category": "laptop cooling pad",
+      "broadCategory": "Electronics",
+      "subCategory": "Computer Accessories",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "docking-stations",
+      "label": "Docking Stations",
+      "category": "docking station",
+      "broadCategory": "Electronics",
+      "subCategory": "Computer Accessories",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "keyboard-mouse-combo",
+      "label": "Keyboard & Mouse Combos",
+      "category": "wireless keyboard mouse combo",
+      "broadCategory": "Electronics",
+      "subCategory": "Computer Accessories",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "mouse-pads",
+      "label": "Mouse Pads",
+      "category": "mouse pad",
+      "broadCategory": "Electronics",
+      "subCategory": "Computer Accessories",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "phone-stands",
+      "label": "Phone Stands",
+      "category": "phone stand",
+      "broadCategory": "Electronics",
+      "subCategory": "Computer Accessories",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "magsafe",
+      "label": "MagSafe Accessories",
+      "category": "magsafe charger",
+      "broadCategory": "Electronics",
+      "subCategory": "Computer Accessories",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "tablet-cases",
+      "label": "Tablet Cases",
+      "category": "ipad case",
+      "broadCategory": "Electronics",
+      "subCategory": "Computer Accessories",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "styluses",
+      "label": "Styluses",
+      "category": "apple pencil",
+      "broadCategory": "Electronics",
+      "subCategory": "Computer Accessories",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "airpods-cases",
+      "label": "Earbud Cases",
+      "category": "airpods case",
+      "broadCategory": "Electronics",
+      "subCategory": "Computer Accessories",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "watch-bands",
+      "label": "Watch Bands",
+      "category": "apple watch band",
+      "broadCategory": "Electronics",
+      "subCategory": "Computer Accessories",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "charging-stations",
+      "label": "Charging Stations",
+      "category": "charging station",
+      "broadCategory": "Electronics",
+      "subCategory": "Computer Accessories",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "wifi-extenders",
+      "label": "WiFi Extenders",
+      "category": "wifi extender",
+      "broadCategory": "Electronics",
+      "subCategory": "Computer Accessories",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "network-cables",
+      "label": "Network Cables",
+      "category": "ethernet cable",
+      "broadCategory": "Electronics",
+      "subCategory": "Computer Accessories",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "laptop-chargers",
+      "label": "Laptop Chargers",
+      "category": "laptop charger",
+      "broadCategory": "Electronics",
+      "subCategory": "Computer Accessories",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "gaming-desks",
+      "label": "Gaming Desks",
+      "category": "gaming desk",
+      "broadCategory": "Electronics",
+      "subCategory": "Computer Accessories",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "airpods",
+      "label": "AirPods",
+      "category": "apple airpods",
+      "broadCategory": "Electronics",
+      "subCategory": "Audio & Headphones",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "galaxy-buds",
+      "label": "Galaxy Buds",
+      "category": "samsung galaxy buds",
+      "broadCategory": "Electronics",
+      "subCategory": "Audio & Headphones",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "sports-earphones",
+      "label": "Sports Earphones",
+      "category": "sports earphones",
+      "broadCategory": "Electronics",
+      "subCategory": "Audio & Headphones",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "wired-earphones",
+      "label": "Wired Earphones",
+      "category": "wired earphones",
+      "broadCategory": "Electronics",
+      "subCategory": "Audio & Headphones",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "kids-headphones",
+      "label": "Kids Headphones",
+      "category": "kids headphones",
+      "broadCategory": "Electronics",
+      "subCategory": "Audio & Headphones",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "portable-radios",
+      "label": "Radios",
+      "category": "portable radio",
+      "broadCategory": "Electronics",
+      "subCategory": "Audio & Headphones",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "turntables",
+      "label": "Turntables",
+      "category": "turntable vinyl player",
+      "broadCategory": "Electronics",
+      "subCategory": "Audio & Headphones",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "bookshelf-speakers",
+      "label": "Bookshelf Speakers",
+      "category": "bookshelf speakers",
+      "broadCategory": "Electronics",
+      "subCategory": "Audio & Headphones",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "xiaomi-phones",
+      "label": "Xiaomi Phones",
+      "category": "xiaomi redmi phone",
+      "broadCategory": "Electronics",
+      "subCategory": "Smartphones",
+      "count": 30,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "honor-phones",
+      "label": "Honor Phones",
+      "category": "honor phone",
+      "broadCategory": "Electronics",
+      "subCategory": "Smartphones",
+      "count": 30,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "huawei-phones",
+      "label": "Huawei Phones",
+      "category": "huawei phone",
+      "broadCategory": "Electronics",
+      "subCategory": "Smartphones",
+      "count": 30,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "oppo-phones",
+      "label": "Oppo Phones",
+      "category": "oppo phone",
+      "broadCategory": "Electronics",
+      "subCategory": "Smartphones",
+      "count": 30,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "google-pixel",
+      "label": "Google Pixel",
+      "category": "google pixel",
+      "broadCategory": "Electronics",
+      "subCategory": "Smartphones",
+      "count": 30,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "oneplus-phones",
+      "label": "OnePlus Phones",
+      "category": "oneplus phone",
+      "broadCategory": "Electronics",
+      "subCategory": "Smartphones",
+      "count": 30,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "feature-phones",
+      "label": "Feature Phones",
+      "category": "nokia feature phone",
+      "broadCategory": "Electronics",
+      "subCategory": "Smartphones",
+      "count": 30,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "vivo-phones",
+      "label": "Vivo Phones",
+      "category": "vivo phone",
+      "broadCategory": "Electronics",
+      "subCategory": "Smartphones",
+      "count": 30,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "realme-phones",
+      "label": "Realme Phones",
+      "category": "realme phone",
+      "broadCategory": "Electronics",
+      "subCategory": "Smartphones",
+      "count": 30,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "infinix-tecno",
+      "label": "Infinix & Tecno Phones",
+      "category": "infinix phone",
+      "broadCategory": "Electronics",
+      "subCategory": "Smartphones",
+      "count": 30,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "lenovo-laptops",
+      "label": "Lenovo Laptops",
+      "category": "lenovo laptop",
+      "broadCategory": "Electronics",
+      "subCategory": "Laptops",
+      "count": 25,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "hp-laptops",
+      "label": "HP Laptops",
+      "category": "hp laptop",
+      "broadCategory": "Electronics",
+      "subCategory": "Laptops",
+      "count": 25,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "dell-laptops",
+      "label": "Dell Laptops",
+      "category": "dell laptop",
+      "broadCategory": "Electronics",
+      "subCategory": "Laptops",
+      "count": 25,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "asus-laptops",
+      "label": "Asus Laptops",
+      "category": "asus laptop",
+      "broadCategory": "Electronics",
+      "subCategory": "Laptops",
+      "count": 25,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "acer-laptops",
+      "label": "Acer Laptops",
+      "category": "acer laptop",
+      "broadCategory": "Electronics",
+      "subCategory": "Laptops",
+      "count": 25,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "msi-laptops",
+      "label": "MSI Laptops",
+      "category": "msi laptop",
+      "broadCategory": "Electronics",
+      "subCategory": "Laptops",
+      "count": 25,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "chromebooks",
+      "label": "Chromebooks",
+      "category": "chromebook",
+      "broadCategory": "Electronics",
+      "subCategory": "Laptops",
+      "count": 25,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "all-in-one-pcs",
+      "label": "All-in-One PCs",
+      "category": "all in one pc",
+      "broadCategory": "Electronics",
+      "subCategory": "Laptops",
+      "count": 25,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "mini-pcs",
+      "label": "Mini PCs",
+      "category": "mini pc",
+      "broadCategory": "Electronics",
+      "subCategory": "Laptops",
+      "count": 25,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "samsung-tvs",
+      "label": "Samsung TVs",
+      "category": "samsung smart tv",
+      "broadCategory": "Electronics",
+      "subCategory": "Televisions",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "lg-tvs",
+      "label": "LG TVs",
+      "category": "lg smart tv",
+      "broadCategory": "Electronics",
+      "subCategory": "Televisions",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "sony-tvs",
+      "label": "Sony TVs",
+      "category": "sony bravia tv",
+      "broadCategory": "Electronics",
+      "subCategory": "Televisions",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "tcl-hisense-tvs",
+      "label": "TCL & Hisense TVs",
+      "category": "tcl smart tv",
+      "broadCategory": "Electronics",
+      "subCategory": "Televisions",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "small-tvs",
+      "label": "32-43 inch TVs",
+      "category": "32 inch smart tv",
+      "broadCategory": "Electronics",
+      "subCategory": "Televisions",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "big-tvs",
+      "label": "75 inch+ TVs",
+      "category": "75 inch tv",
+      "broadCategory": "Electronics",
+      "subCategory": "Televisions",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "ps5-consoles",
+      "label": "PS5 Consoles",
+      "category": "playstation 5 console",
+      "broadCategory": "Electronics",
+      "subCategory": "Gaming",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "ps5-controllers",
+      "label": "PS5 Controllers",
+      "category": "dualsense controller",
+      "broadCategory": "Electronics",
+      "subCategory": "Gaming",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "gaming-handhelds",
+      "label": "Gaming Handhelds",
+      "category": "handheld gaming console",
+      "broadCategory": "Electronics",
+      "subCategory": "Gaming",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "xbox-games",
+      "label": "Xbox Games",
+      "category": "xbox game",
+      "broadCategory": "Electronics",
+      "subCategory": "Gaming",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "switch-games",
+      "label": "Switch Games",
+      "category": "nintendo switch game",
+      "broadCategory": "Electronics",
+      "subCategory": "Gaming",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "pc-games-gift",
+      "label": "Gaming Gift Cards",
+      "category": "playstation gift card",
+      "broadCategory": "Electronics",
+      "subCategory": "Gaming",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "racing-wheels",
+      "label": "Racing Wheels",
+      "category": "racing wheel",
+      "broadCategory": "Electronics",
+      "subCategory": "Gaming",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "gaming-routers",
+      "label": "Capture Cards",
+      "category": "capture card",
+      "broadCategory": "Electronics",
+      "subCategory": "Gaming",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "dslr-cameras",
+      "label": "DSLR Cameras",
+      "category": "dslr camera",
+      "broadCategory": "Electronics",
+      "subCategory": "Cameras",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "gopro",
+      "label": "GoPro",
+      "category": "gopro",
+      "broadCategory": "Electronics",
+      "subCategory": "Cameras",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "camera-bags",
+      "label": "Camera Bags",
+      "category": "camera bag",
+      "broadCategory": "Electronics",
+      "subCategory": "Cameras",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "memory-sd",
+      "label": "SD Cards",
+      "category": "sd card 128gb",
+      "broadCategory": "Electronics",
+      "subCategory": "Cameras",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "kids-cameras",
+      "label": "Kids Cameras",
+      "category": "kids camera",
+      "broadCategory": "Electronics",
+      "subCategory": "Cameras",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "binoculars",
+      "label": "Binoculars",
+      "category": "binoculars",
+      "broadCategory": "Electronics",
+      "subCategory": "Cameras",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "telescopes",
+      "label": "Telescopes",
+      "category": "telescope",
+      "broadCategory": "Electronics",
+      "subCategory": "Cameras",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "robot-mops",
+      "label": "Robot Mops",
+      "category": "robot mop",
+      "broadCategory": "Electronics",
+      "subCategory": "Smart Home",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "smart-displays",
+      "label": "Smart Displays",
+      "category": "smart display",
+      "broadCategory": "Electronics",
+      "subCategory": "Smart Home",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "smart-sensors",
+      "label": "Smart Sensors",
+      "category": "smart motion sensor",
+      "broadCategory": "Electronics",
+      "subCategory": "Smart Home",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "smart-switches",
+      "label": "Smart Switches",
+      "category": "smart switch",
+      "broadCategory": "Electronics",
+      "subCategory": "Smart Home",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "baby-cams",
+      "label": "Indoor Cameras",
+      "category": "indoor camera",
+      "broadCategory": "Electronics",
+      "subCategory": "Smart Home",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "huawei-watches",
+      "label": "Huawei Watches",
+      "category": "huawei watch",
+      "broadCategory": "Electronics",
+      "subCategory": "Wearables",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "garmin",
+      "label": "Garmin Watches",
+      "category": "garmin watch",
+      "broadCategory": "Electronics",
+      "subCategory": "Wearables",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "xiaomi-bands",
+      "label": "Xiaomi Smart Bands",
+      "category": "xiaomi smart band",
+      "broadCategory": "Electronics",
+      "subCategory": "Wearables",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "amazfit",
+      "label": "Amazfit Watches",
+      "category": "amazfit watch",
+      "broadCategory": "Electronics",
+      "subCategory": "Wearables",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "air-fryer-ovens",
+      "label": "Air Fryer Ovens",
+      "category": "air fryer oven",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Kitchen Appliances",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "homecentre"
+      ]
+    },
+    {
+      "key": "electric-kettles-glass",
+      "label": "Glass Kettles",
+      "category": "glass kettle",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Kitchen Appliances",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "homecentre"
+      ]
+    },
+    {
+      "key": "choppers",
+      "label": "Food Choppers",
+      "category": "food chopper",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Kitchen Appliances",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "homecentre"
+      ]
+    },
+    {
+      "key": "egg-cookers",
+      "label": "Egg Cookers",
+      "category": "egg cooker",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Kitchen Appliances",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "homecentre"
+      ]
+    },
+    {
+      "key": "popcorn-makers",
+      "label": "Popcorn Makers",
+      "category": "popcorn maker",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Kitchen Appliances",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "homecentre"
+      ]
+    },
+    {
+      "key": "waffle-makers",
+      "label": "Waffle Makers",
+      "category": "waffle maker",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Kitchen Appliances",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "homecentre"
+      ]
+    },
+    {
+      "key": "citrus-juicers",
+      "label": "Citrus Juicers",
+      "category": "citrus juicer",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Kitchen Appliances",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "homecentre"
+      ]
+    },
+    {
+      "key": "soup-makers",
+      "label": "Soup Makers",
+      "category": "soup maker",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Kitchen Appliances",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "homecentre"
+      ]
+    },
+    {
+      "key": "hot-plates",
+      "label": "Hot Plates",
+      "category": "electric hot plate",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Kitchen Appliances",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "homecentre"
+      ]
+    },
+    {
+      "key": "dough-mixers",
+      "label": "Dough Mixers",
+      "category": "dough mixer",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Kitchen Appliances",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "homecentre"
+      ]
+    },
+    {
+      "key": "vacuum-sealers",
+      "label": "Vacuum Sealers",
+      "category": "vacuum sealer",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Kitchen Appliances",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "homecentre"
+      ]
+    },
+    {
+      "key": "tea-makers",
+      "label": "Tea Makers",
+      "category": "karak tea maker",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Kitchen Appliances",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "homecentre"
+      ]
+    },
+    {
+      "key": "arabic-coffee-makers",
+      "label": "Arabic Coffee Makers",
+      "category": "arabic coffee maker",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Kitchen Appliances",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "homecentre"
+      ]
+    },
+    {
+      "key": "chocolate-fountains",
+      "label": "Dessert Makers",
+      "category": "ice cream maker",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Kitchen Appliances",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "homecentre"
+      ]
+    },
+    {
+      "key": "cushions",
+      "label": "Cushions",
+      "category": "cushion cover",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Home Decor",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "vases",
+      "label": "Vases",
+      "category": "flower vase",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Home Decor",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "wall-stickers",
+      "label": "Wall Stickers",
+      "category": "wall sticker",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Home Decor",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "canvas-art",
+      "label": "Canvas Art",
+      "category": "canvas wall art",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Home Decor",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "tablecloths",
+      "label": "Tablecloths",
+      "category": "tablecloth",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Home Decor",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "door-mats",
+      "label": "Door Mats",
+      "category": "door mat",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Home Decor",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "shower-curtains",
+      "label": "Shower Curtains",
+      "category": "shower curtain",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Home Decor",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "bathroom-accessories",
+      "label": "Bathroom Accessories",
+      "category": "bathroom accessories set",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Home Decor",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "kitchen-storage",
+      "label": "Kitchen Storage",
+      "category": "kitchen organizer",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Home Decor",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "spice-racks",
+      "label": "Spice Racks",
+      "category": "spice rack",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Home Decor",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "hangers",
+      "label": "Clothes Hangers",
+      "category": "clothes hangers",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Home Decor",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "lunch-bags",
+      "label": "Lunch Bags",
+      "category": "lunch bag",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Home Decor",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "serving-trays",
+      "label": "Serving Trays",
+      "category": "serving tray",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Home Decor",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "incense-burners",
+      "label": "Incense Burners",
+      "category": "incense burner bakhoor",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Home Decor",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "sofa-beds",
+      "label": "Sofa Beds",
+      "category": "sofa bed",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Furniture & Bedding",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre"
+      ]
+    },
+    {
+      "key": "recliners",
+      "label": "Recliners",
+      "category": "recliner chair",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Furniture & Bedding",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre"
+      ]
+    },
+    {
+      "key": "coffee-tables",
+      "label": "Coffee Tables",
+      "category": "coffee table",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Furniture & Bedding",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre"
+      ]
+    },
+    {
+      "key": "side-tables",
+      "label": "Side Tables",
+      "category": "side table",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Furniture & Bedding",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre"
+      ]
+    },
+    {
+      "key": "dressers",
+      "label": "Dressers",
+      "category": "dresser",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Furniture & Bedding",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre"
+      ]
+    },
+    {
+      "key": "kids-beds",
+      "label": "Kids Beds",
+      "category": "kids bed",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Furniture & Bedding",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre"
+      ]
+    },
+    {
+      "key": "study-tables",
+      "label": "Study Tables",
+      "category": "study table",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Furniture & Bedding",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre"
+      ]
+    },
+    {
+      "key": "bar-stools",
+      "label": "Bar Stools",
+      "category": "bar stool",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Furniture & Bedding",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre"
+      ]
+    },
+    {
+      "key": "bed-sheets",
+      "label": "Bed Sheets",
+      "category": "bed sheet set",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Furniture & Bedding",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre"
+      ]
+    },
+    {
+      "key": "memory-foam-pillows",
+      "label": "Memory Foam Pillows",
+      "category": "memory foam pillow",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Furniture & Bedding",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre"
+      ]
+    },
+    {
+      "key": "mattress-toppers",
+      "label": "Mattress Toppers",
+      "category": "mattress topper",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Furniture & Bedding",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre"
+      ]
+    },
+    {
+      "key": "bedside-tables",
+      "label": "Bedside Tables",
+      "category": "bedside table",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Furniture & Bedding",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "homecentre"
+      ]
+    },
+    {
+      "key": "side-by-side-fridges",
+      "label": "Side-by-Side Refrigerators",
+      "category": "side by side refrigerator",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Large Appliances",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "mini-fridges",
+      "label": "Mini Fridges",
+      "category": "mini fridge",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Large Appliances",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "front-load-washers",
+      "label": "Front Load Washers",
+      "category": "front load washing machine",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Large Appliances",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "washer-dryers",
+      "label": "Washer Dryers",
+      "category": "washer dryer",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Large Appliances",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "built-in-ovens",
+      "label": "Built-in Ovens",
+      "category": "built in oven",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Large Appliances",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "range-hoods",
+      "label": "Cooker Hoods",
+      "category": "cooker hood",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Large Appliances",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "window-acs",
+      "label": "Window ACs",
+      "category": "window air conditioner",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Large Appliances",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "portable-acs",
+      "label": "Portable ACs",
+      "category": "portable air conditioner",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Large Appliances",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "water-coolers",
+      "label": "Water Coolers",
+      "category": "water cooler dispenser",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Large Appliances",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "wet-dry-vacuums",
+      "label": "Wet & Dry Vacuums",
+      "category": "wet and dry vacuum",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Cleaning Appliances",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "window-cleaners",
+      "label": "Window Cleaning Robots",
+      "category": "window cleaning robot",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Cleaning Appliances",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "carpet-cleaners",
+      "label": "Carpet Cleaners",
+      "category": "carpet cleaner machine",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Cleaning Appliances",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "steam-cleaners",
+      "label": "Steam Cleaners",
+      "category": "steam cleaner",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Cleaning Appliances",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "vacuum-accessories",
+      "label": "Vacuum Accessories",
+      "category": "vacuum filter",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Cleaning Appliances",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "tower-fans",
+      "label": "Tower Fans",
+      "category": "tower fan",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Air Treatment",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "pedestal-fans",
+      "label": "Pedestal Fans",
+      "category": "pedestal fan",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Air Treatment",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "table-fans",
+      "label": "Table Fans",
+      "category": "table fan",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Air Treatment",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "air-purifier-filters",
+      "label": "Air Purifier Filters",
+      "category": "air purifier filter",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Air Treatment",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "aroma-humidifiers",
+      "label": "Aroma Humidifiers",
+      "category": "ultrasonic humidifier",
+      "broadCategory": "Home & Kitchen",
+      "subCategory": "Air Treatment",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "retinol",
+      "label": "Retinol",
+      "category": "retinol serum",
+      "broadCategory": "Personal Care",
+      "subCategory": "Skincare",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "vitamin-c-serum",
+      "label": "Vitamin C Serum",
+      "category": "vitamin c serum",
+      "broadCategory": "Personal Care",
+      "subCategory": "Skincare",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "toners",
+      "label": "Toners",
+      "category": "face toner",
+      "broadCategory": "Personal Care",
+      "subCategory": "Skincare",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "eye-creams",
+      "label": "Eye Creams",
+      "category": "eye cream",
+      "broadCategory": "Personal Care",
+      "subCategory": "Skincare",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "face-masks-beauty",
+      "label": "Sheet Masks",
+      "category": "sheet mask",
+      "broadCategory": "Personal Care",
+      "subCategory": "Skincare",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "korean-skincare",
+      "label": "Korean Skincare",
+      "category": "korean skincare",
+      "broadCategory": "Personal Care",
+      "subCategory": "Skincare",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "acne-care",
+      "label": "Acne Care",
+      "category": "acne treatment",
+      "broadCategory": "Personal Care",
+      "subCategory": "Skincare",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "lip-care",
+      "label": "Lip Care",
+      "category": "lip balm",
+      "broadCategory": "Personal Care",
+      "subCategory": "Skincare",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "hand-cream",
+      "label": "Hand Cream",
+      "category": "hand cream",
+      "broadCategory": "Personal Care",
+      "subCategory": "Skincare",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "self-tan",
+      "label": "Self Tanner",
+      "category": "self tanner",
+      "broadCategory": "Personal Care",
+      "subCategory": "Skincare",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "micellar-water",
+      "label": "Micellar Water",
+      "category": "micellar water",
+      "broadCategory": "Personal Care",
+      "subCategory": "Skincare",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "cleansing-devices",
+      "label": "Face Cleansing Devices",
+      "category": "face cleansing brush",
+      "broadCategory": "Personal Care",
+      "subCategory": "Skincare",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "concealer",
+      "label": "Concealer",
+      "category": "concealer",
+      "broadCategory": "Personal Care",
+      "subCategory": "Makeup",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "centrepoint",
+        "ounass"
+      ]
+    },
+    {
+      "key": "blush",
+      "label": "Blush",
+      "category": "blush",
+      "broadCategory": "Personal Care",
+      "subCategory": "Makeup",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "centrepoint",
+        "ounass"
+      ]
+    },
+    {
+      "key": "highlighter",
+      "label": "Highlighter",
+      "category": "highlighter makeup",
+      "broadCategory": "Personal Care",
+      "subCategory": "Makeup",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "centrepoint",
+        "ounass"
+      ]
+    },
+    {
+      "key": "eyeliner",
+      "label": "Eyeliner",
+      "category": "eyeliner",
+      "broadCategory": "Personal Care",
+      "subCategory": "Makeup",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "centrepoint",
+        "ounass"
+      ]
+    },
+    {
+      "key": "lip-gloss",
+      "label": "Lip Gloss",
+      "category": "lip gloss",
+      "broadCategory": "Personal Care",
+      "subCategory": "Makeup",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "centrepoint",
+        "ounass"
+      ]
+    },
+    {
+      "key": "primer",
+      "label": "Primer",
+      "category": "makeup primer",
+      "broadCategory": "Personal Care",
+      "subCategory": "Makeup",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "centrepoint",
+        "ounass"
+      ]
+    },
+    {
+      "key": "setting-spray",
+      "label": "Setting Spray",
+      "category": "setting spray",
+      "broadCategory": "Personal Care",
+      "subCategory": "Makeup",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "centrepoint",
+        "ounass"
+      ]
+    },
+    {
+      "key": "brow-products",
+      "label": "Brow Products",
+      "category": "eyebrow pencil",
+      "broadCategory": "Personal Care",
+      "subCategory": "Makeup",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "centrepoint",
+        "ounass"
+      ]
+    },
+    {
+      "key": "false-lashes",
+      "label": "False Lashes",
+      "category": "false eyelashes",
+      "broadCategory": "Personal Care",
+      "subCategory": "Makeup",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "centrepoint",
+        "ounass"
+      ]
+    },
+    {
+      "key": "makeup-removers",
+      "label": "Makeup Removers",
+      "category": "makeup remover",
+      "broadCategory": "Personal Care",
+      "subCategory": "Makeup",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "centrepoint",
+        "ounass"
+      ]
+    },
+    {
+      "key": "bb-cc-cream",
+      "label": "BB & CC Creams",
+      "category": "bb cream",
+      "broadCategory": "Personal Care",
+      "subCategory": "Makeup",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "centrepoint",
+        "ounass"
+      ]
+    },
+    {
+      "key": "compact-powder",
+      "label": "Face Powder",
+      "category": "compact powder",
+      "broadCategory": "Personal Care",
+      "subCategory": "Makeup",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "centrepoint",
+        "ounass"
+      ]
+    },
+    {
+      "key": "hair-serums",
+      "label": "Hair Serums",
+      "category": "hair serum",
+      "broadCategory": "Personal Care",
+      "subCategory": "Hair Care",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "hair-masks",
+      "label": "Hair Masks",
+      "category": "hair mask",
+      "broadCategory": "Personal Care",
+      "subCategory": "Hair Care",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "hair-colour",
+      "label": "Hair Colour",
+      "category": "hair color dye",
+      "broadCategory": "Personal Care",
+      "subCategory": "Hair Care",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "dry-shampoo",
+      "label": "Dry Shampoo",
+      "category": "dry shampoo",
+      "broadCategory": "Personal Care",
+      "subCategory": "Hair Care",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "anti-dandruff",
+      "label": "Anti-Dandruff",
+      "category": "anti dandruff shampoo",
+      "broadCategory": "Personal Care",
+      "subCategory": "Hair Care",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "hair-growth",
+      "label": "Hair Growth",
+      "category": "hair growth serum",
+      "broadCategory": "Personal Care",
+      "subCategory": "Hair Care",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "hair-brushes",
+      "label": "Hair Brushes",
+      "category": "hair brush",
+      "broadCategory": "Personal Care",
+      "subCategory": "Hair Care",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "hot-air-brushes",
+      "label": "Hot Air Brushes",
+      "category": "hot air brush",
+      "broadCategory": "Personal Care",
+      "subCategory": "Hair Care",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "hair-styling",
+      "label": "Hair Styling",
+      "category": "hair gel wax",
+      "broadCategory": "Personal Care",
+      "subCategory": "Hair Care",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "body-groomers",
+      "label": "Body Groomers",
+      "category": "body groomer",
+      "broadCategory": "Personal Care",
+      "subCategory": "Grooming",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "nose-trimmers",
+      "label": "Nose Trimmers",
+      "category": "nose trimmer",
+      "broadCategory": "Personal Care",
+      "subCategory": "Grooming",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "ipl-hair-removal",
+      "label": "IPL Hair Removal",
+      "category": "ipl hair removal",
+      "broadCategory": "Personal Care",
+      "subCategory": "Grooming",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "razors",
+      "label": "Razors & Blades",
+      "category": "razor blades",
+      "broadCategory": "Personal Care",
+      "subCategory": "Grooming",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "shaving-cream",
+      "label": "Shaving Cream",
+      "category": "shaving foam",
+      "broadCategory": "Personal Care",
+      "subCategory": "Grooming",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "nail-care-kits",
+      "label": "Manicure Kits",
+      "category": "manicure set",
+      "broadCategory": "Personal Care",
+      "subCategory": "Grooming",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "wax-kits",
+      "label": "Wax Kits",
+      "category": "wax kit",
+      "broadCategory": "Personal Care",
+      "subCategory": "Grooming",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "aftershave",
+      "label": "Aftershave",
+      "category": "aftershave",
+      "broadCategory": "Personal Care",
+      "subCategory": "Grooming",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "body-mists",
+      "label": "Body Mists",
+      "category": "body mist",
+      "broadCategory": "Personal Care",
+      "subCategory": "Fragrance",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "unisex-perfume",
+      "label": "Unisex Perfume",
+      "category": "unisex perfume",
+      "broadCategory": "Personal Care",
+      "subCategory": "Fragrance",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "attar",
+      "label": "Attar & Perfume Oils",
+      "category": "attar perfume oil",
+      "broadCategory": "Personal Care",
+      "subCategory": "Fragrance",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "bakhoor",
+      "label": "Bakhoor",
+      "category": "bakhoor",
+      "broadCategory": "Personal Care",
+      "subCategory": "Fragrance",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "mini-perfumes",
+      "label": "Travel Perfumes",
+      "category": "travel size perfume",
+      "broadCategory": "Personal Care",
+      "subCategory": "Fragrance",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "hair-mist",
+      "label": "Hair Mist",
+      "category": "hair mist",
+      "broadCategory": "Personal Care",
+      "subCategory": "Fragrance",
+      "count": 20,
+      "platforms": [
+        "amazon",
+        "noon",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "toothpaste",
+      "label": "Toothpaste",
+      "category": "toothpaste",
+      "broadCategory": "Personal Care",
+      "subCategory": "Oral Care",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "toothbrush-heads",
+      "label": "Toothbrush Heads",
+      "category": "toothbrush replacement heads",
+      "broadCategory": "Personal Care",
+      "subCategory": "Oral Care",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "mouthwash",
+      "label": "Mouthwash",
+      "category": "mouthwash",
+      "broadCategory": "Personal Care",
+      "subCategory": "Oral Care",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "kids-toothbrushes",
+      "label": "Kids Toothbrushes",
+      "category": "kids electric toothbrush",
+      "broadCategory": "Personal Care",
+      "subCategory": "Oral Care",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "smart-scales",
+      "label": "Smart Scales",
+      "category": "smart body scale",
+      "broadCategory": "Fitness & Sports",
+      "subCategory": "Sports Accessories",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "sports-bottles",
+      "label": "Sports Bottles",
+      "category": "sports water bottle",
+      "broadCategory": "Fitness & Sports",
+      "subCategory": "Sports Accessories",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "hiking-backpacks",
+      "label": "Hiking Backpacks",
+      "category": "hiking backpack",
+      "broadCategory": "Fitness & Sports",
+      "subCategory": "Sports Accessories",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "sleeping-bags",
+      "label": "Sleeping Bags",
+      "category": "sleeping bag",
+      "broadCategory": "Fitness & Sports",
+      "subCategory": "Sports Accessories",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "fishing-gear",
+      "label": "Fishing Gear",
+      "category": "fishing rod",
+      "broadCategory": "Fitness & Sports",
+      "subCategory": "Sports Accessories",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "golf",
+      "label": "Golf",
+      "category": "golf balls",
+      "broadCategory": "Fitness & Sports",
+      "subCategory": "Sports Accessories",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "table-tennis",
+      "label": "Table Tennis",
+      "category": "table tennis racket",
+      "broadCategory": "Fitness & Sports",
+      "subCategory": "Sports Accessories",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "volleyball",
+      "label": "Volleyballs",
+      "category": "volleyball",
+      "broadCategory": "Fitness & Sports",
+      "subCategory": "Sports Accessories",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "sports-socks",
+      "label": "Sports Socks",
+      "category": "sports socks",
+      "broadCategory": "Fitness & Sports",
+      "subCategory": "Sports Accessories",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "inline-skates",
+      "label": "Skates",
+      "category": "roller skates",
+      "broadCategory": "Fitness & Sports",
+      "subCategory": "Sports Accessories",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "skateboards",
+      "label": "Skateboards",
+      "category": "skateboard",
+      "broadCategory": "Fitness & Sports",
+      "subCategory": "Sports Accessories",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "trampolines",
+      "label": "Trampolines",
+      "category": "trampoline",
+      "broadCategory": "Fitness & Sports",
+      "subCategory": "Sports Accessories",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "swimming-gear",
+      "label": "Swimwear Gear",
+      "category": "swimming cap",
+      "broadCategory": "Fitness & Sports",
+      "subCategory": "Sports Accessories",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "cycling-gear",
+      "label": "Cycling Accessories",
+      "category": "bike light",
+      "broadCategory": "Fitness & Sports",
+      "subCategory": "Sports Accessories",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "e-bikes",
+      "label": "E-Bikes",
+      "category": "electric bike",
+      "broadCategory": "Fitness & Sports",
+      "subCategory": "Sports Accessories",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "adjustable-dumbbells",
+      "label": "Adjustable Dumbbells",
+      "category": "adjustable dumbbells",
+      "broadCategory": "Fitness & Sports",
+      "subCategory": "Strength Training",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "weight-plates",
+      "label": "Weight Plates",
+      "category": "weight plates",
+      "broadCategory": "Fitness & Sports",
+      "subCategory": "Strength Training",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "barbells",
+      "label": "Barbells",
+      "category": "barbell",
+      "broadCategory": "Fitness & Sports",
+      "subCategory": "Strength Training",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "ab-rollers",
+      "label": "Ab Rollers",
+      "category": "ab roller",
+      "broadCategory": "Fitness & Sports",
+      "subCategory": "Strength Training",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "home-gyms",
+      "label": "Home Gyms",
+      "category": "home gym machine",
+      "broadCategory": "Fitness & Sports",
+      "subCategory": "Strength Training",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "ankle-weights",
+      "label": "Ankle Weights",
+      "category": "ankle weights",
+      "broadCategory": "Fitness & Sports",
+      "subCategory": "Strength Training",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "gym-gloves",
+      "label": "Gym Gloves",
+      "category": "gym gloves",
+      "broadCategory": "Fitness & Sports",
+      "subCategory": "Strength Training",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "yoga-blocks",
+      "label": "Yoga Blocks",
+      "category": "yoga block",
+      "broadCategory": "Fitness & Sports",
+      "subCategory": "Yoga",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "yoga-wear",
+      "label": "Yoga Wear",
+      "category": "yoga pants",
+      "broadCategory": "Fitness & Sports",
+      "subCategory": "Yoga",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "pilates",
+      "label": "Pilates Equipment",
+      "category": "pilates ring",
+      "broadCategory": "Fitness & Sports",
+      "subCategory": "Yoga",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "meditation",
+      "label": "Meditation Cushions",
+      "category": "meditation cushion",
+      "broadCategory": "Fitness & Sports",
+      "subCategory": "Yoga",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "protein-bars",
+      "label": "Protein Bars",
+      "category": "protein bar",
+      "broadCategory": "Fitness & Sports",
+      "subCategory": "Supplements & Nutrition",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "bcaa",
+      "label": "BCAA",
+      "category": "bcaa",
+      "broadCategory": "Fitness & Sports",
+      "subCategory": "Supplements & Nutrition",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "electrolytes",
+      "label": "Electrolytes",
+      "category": "electrolyte powder",
+      "broadCategory": "Fitness & Sports",
+      "subCategory": "Supplements & Nutrition",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "vegan-protein",
+      "label": "Plant Protein",
+      "category": "vegan protein powder",
+      "broadCategory": "Fitness & Sports",
+      "subCategory": "Supplements & Nutrition",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "fat-burners",
+      "label": "Weight Management",
+      "category": "l carnitine",
+      "broadCategory": "Fitness & Sports",
+      "subCategory": "Supplements & Nutrition",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "isolate-protein",
+      "label": "Whey Isolate",
+      "category": "whey isolate",
+      "broadCategory": "Fitness & Sports",
+      "subCategory": "Supplements & Nutrition",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "barbie",
+      "label": "Barbie",
+      "category": "barbie",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Toys & Games",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "hot-wheels",
+      "label": "Hot Wheels",
+      "category": "hot wheels",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Toys & Games",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "play-doh",
+      "label": "Play-Doh",
+      "category": "play doh",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Toys & Games",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "nerf",
+      "label": "Nerf",
+      "category": "nerf gun",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Toys & Games",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "magnetic-tiles",
+      "label": "Magnetic Tiles",
+      "category": "magnetic tiles",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Toys & Games",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "toy-kitchens",
+      "label": "Play Kitchens",
+      "category": "kids play kitchen",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Toys & Games",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "dollhouses",
+      "label": "Dollhouses",
+      "category": "dollhouse",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Toys & Games",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "train-sets",
+      "label": "Train Sets",
+      "category": "toy train set",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Toys & Games",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "science-kits",
+      "label": "Science Kits",
+      "category": "science kit for kids",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Toys & Games",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "card-games",
+      "label": "Card Games",
+      "category": "card game",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Toys & Games",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "baby-toys",
+      "label": "Baby Toys",
+      "category": "baby toys 0-12 months",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Toys & Games",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "outdoor-toys",
+      "label": "Outdoor Toys",
+      "category": "outdoor toys kids",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Toys & Games",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "bubble-machines",
+      "label": "Bubble Toys",
+      "category": "bubble machine",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Toys & Games",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "kids-drones",
+      "label": "Kids Drones",
+      "category": "drone for kids",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Toys & Games",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "robot-toys",
+      "label": "Robot Toys",
+      "category": "robot toy",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Toys & Games",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "musical-toys",
+      "label": "Musical Toys",
+      "category": "musical toys",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Toys & Games",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "plush-squishmallows",
+      "label": "Squishmallows",
+      "category": "squishmallow",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Toys & Games",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "pokemon",
+      "label": "Pokemon",
+      "category": "pokemon cards",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Toys & Games",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "rubiks-cubes",
+      "label": "Puzzle Cubes",
+      "category": "rubiks cube",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Toys & Games",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "travel-systems",
+      "label": "Travel Systems",
+      "category": "stroller travel system",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Baby Gear",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "baby-swings",
+      "label": "Baby Swings",
+      "category": "baby swing",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Baby Gear",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "baby-walkers",
+      "label": "Baby Walkers",
+      "category": "baby walker",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Baby Gear",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "booster-seats",
+      "label": "Booster Seats",
+      "category": "booster seat",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Baby Gear",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "baby-gates",
+      "label": "Baby Gates",
+      "category": "baby safety gate",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Baby Gear",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "play-mats",
+      "label": "Play Mats",
+      "category": "baby play mat",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Baby Gear",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "kids-bikes",
+      "label": "Kids Bikes",
+      "category": "kids bicycle",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Baby Gear",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "balance-bikes",
+      "label": "Balance Bikes",
+      "category": "balance bike",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Baby Gear",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "baby-formula",
+      "label": "Baby Formula",
+      "category": "infant formula",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Feeding",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "sippy-cups",
+      "label": "Sippy Cups",
+      "category": "sippy cup",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Feeding",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "baby-food-makers",
+      "label": "Baby Food Makers",
+      "category": "baby food maker",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Feeding",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "bibs",
+      "label": "Bibs",
+      "category": "baby bib",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Feeding",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "bottle-warmers",
+      "label": "Bottle Warmers",
+      "category": "bottle warmer",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Feeding",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "kids-tableware",
+      "label": "Kids Tableware",
+      "category": "kids plate set",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Feeding",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "pacifiers",
+      "label": "Pacifiers",
+      "category": "pacifier",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Feeding",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "baby-lotion",
+      "label": "Baby Lotion & Oil",
+      "category": "baby lotion",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Baby Care",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "baby-shampoo",
+      "label": "Baby Shampoo",
+      "category": "baby shampoo",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Baby Care",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "nappy-cream",
+      "label": "Nappy Cream",
+      "category": "diaper rash cream",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Baby Care",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "baby-nail-care",
+      "label": "Baby Grooming",
+      "category": "baby nail clipper",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Baby Care",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "potty-training",
+      "label": "Potty Training",
+      "category": "potty training seat",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Baby Care",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "pull-ups",
+      "label": "Pull-Ups",
+      "category": "pull ups diapers",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Baby Care",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "swim-diapers",
+      "label": "Swim Diapers",
+      "category": "swim diapers",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Baby Care",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "baby-bedding",
+      "label": "Baby Bedding",
+      "category": "baby bedding set",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Nursery",
+      "count": 10,
+      "platforms": [
+        "amazon",
+        "noon",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "swaddles",
+      "label": "Swaddles",
+      "category": "swaddle",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Nursery",
+      "count": 10,
+      "platforms": [
+        "amazon",
+        "noon",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "baby-monitors-video",
+      "label": "Video Baby Monitors",
+      "category": "video baby monitor",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Nursery",
+      "count": 10,
+      "platforms": [
+        "amazon",
+        "noon",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "night-lights",
+      "label": "Night Lights",
+      "category": "kids night light",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Nursery",
+      "count": 10,
+      "platforms": [
+        "amazon",
+        "noon",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "changing-tables",
+      "label": "Changing Tables",
+      "category": "baby changing table",
+      "broadCategory": "Baby & Kids",
+      "subCategory": "Nursery",
+      "count": 10,
+      "platforms": [
+        "amazon",
+        "noon",
+        "centrepoint"
+      ]
+    },
+    {
+      "key": "women-blouses",
+      "label": "Women's Blouses",
+      "category": "women blouse",
+      "broadCategory": "Fashion",
+      "subCategory": "Women Clothing",
+      "count": 20,
+      "platforms": [
+        "ounass",
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "women-tshirts",
+      "label": "Women's T-Shirts",
+      "category": "women t-shirt",
+      "broadCategory": "Fashion",
+      "subCategory": "Women Clothing",
+      "count": 20,
+      "platforms": [
+        "ounass",
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "women-trousers",
+      "label": "Women's Trousers",
+      "category": "women trousers",
+      "broadCategory": "Fashion",
+      "subCategory": "Women Clothing",
+      "count": 20,
+      "platforms": [
+        "ounass",
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "women-jackets",
+      "label": "Women's Jackets",
+      "category": "women jacket",
+      "broadCategory": "Fashion",
+      "subCategory": "Women Clothing",
+      "count": 20,
+      "platforms": [
+        "ounass",
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "women-cardigans",
+      "label": "Women's Knitwear",
+      "category": "women cardigan",
+      "broadCategory": "Fashion",
+      "subCategory": "Women Clothing",
+      "count": 20,
+      "platforms": [
+        "ounass",
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "maxi-dresses",
+      "label": "Maxi Dresses",
+      "category": "maxi dress",
+      "broadCategory": "Fashion",
+      "subCategory": "Women Clothing",
+      "count": 20,
+      "platforms": [
+        "ounass",
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "party-dresses",
+      "label": "Party Dresses",
+      "category": "party dress",
+      "broadCategory": "Fashion",
+      "subCategory": "Women Clothing",
+      "count": 20,
+      "platforms": [
+        "ounass",
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "women-shorts",
+      "label": "Women's Shorts",
+      "category": "women shorts",
+      "broadCategory": "Fashion",
+      "subCategory": "Women Clothing",
+      "count": 20,
+      "platforms": [
+        "ounass",
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "women-swimwear",
+      "label": "Women's Swimwear",
+      "category": "women swimsuit",
+      "broadCategory": "Fashion",
+      "subCategory": "Women Clothing",
+      "count": 20,
+      "platforms": [
+        "ounass",
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "women-coord-sets",
+      "label": "Co-ord Sets",
+      "category": "women co-ord set",
+      "broadCategory": "Fashion",
+      "subCategory": "Women Clothing",
+      "count": 20,
+      "platforms": [
+        "ounass",
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "maternity",
+      "label": "Maternity Wear",
+      "category": "maternity dress",
+      "broadCategory": "Fashion",
+      "subCategory": "Women Clothing",
+      "count": 20,
+      "platforms": [
+        "ounass",
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "plus-size",
+      "label": "Plus Size",
+      "category": "plus size women dress",
+      "broadCategory": "Fashion",
+      "subCategory": "Women Clothing",
+      "count": 20,
+      "platforms": [
+        "ounass",
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "men-suits",
+      "label": "Men's Suits",
+      "category": "men suit",
+      "broadCategory": "Fashion",
+      "subCategory": "Men Clothing",
+      "count": 20,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "men-blazers",
+      "label": "Men's Blazers",
+      "category": "men blazer",
+      "broadCategory": "Fashion",
+      "subCategory": "Men Clothing",
+      "count": 20,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "men-sweaters",
+      "label": "Men's Sweaters",
+      "category": "men sweater",
+      "broadCategory": "Fashion",
+      "subCategory": "Men Clothing",
+      "count": 20,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "men-joggers",
+      "label": "Men's Joggers",
+      "category": "men joggers",
+      "broadCategory": "Fashion",
+      "subCategory": "Men Clothing",
+      "count": 20,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "men-tracksuits",
+      "label": "Men's Tracksuits",
+      "category": "men tracksuit",
+      "broadCategory": "Fashion",
+      "subCategory": "Men Clothing",
+      "count": 20,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "men-underwear",
+      "label": "Men's Underwear",
+      "category": "men boxer briefs",
+      "broadCategory": "Fashion",
+      "subCategory": "Men Clothing",
+      "count": 20,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "men-vests",
+      "label": "Men's Vests",
+      "category": "men vest",
+      "broadCategory": "Fashion",
+      "subCategory": "Men Clothing",
+      "count": 20,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "men-swimwear",
+      "label": "Men's Swimwear",
+      "category": "men swim shorts",
+      "broadCategory": "Fashion",
+      "subCategory": "Men Clothing",
+      "count": 20,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "men-formal-shirts",
+      "label": "Men's Formal Shirts",
+      "category": "men formal shirt",
+      "broadCategory": "Fashion",
+      "subCategory": "Men Clothing",
+      "count": 20,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "men-linen",
+      "label": "Men's Linen",
+      "category": "men linen shirt",
+      "broadCategory": "Fashion",
+      "subCategory": "Men Clothing",
+      "count": 20,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "men-sportswear",
+      "label": "Men's Sportswear",
+      "category": "men sports t-shirt",
+      "broadCategory": "Fashion",
+      "subCategory": "Men Clothing",
+      "count": 20,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "men-sneakers-casual",
+      "label": "Men's Casual Shoes",
+      "category": "men casual shoes",
+      "broadCategory": "Fashion",
+      "subCategory": "Footwear",
+      "count": 15,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "men-boots",
+      "label": "Men's Boots",
+      "category": "men boots",
+      "broadCategory": "Fashion",
+      "subCategory": "Footwear",
+      "count": 15,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "men-sports-shoes",
+      "label": "Men's Training Shoes",
+      "category": "men training shoes",
+      "broadCategory": "Fashion",
+      "subCategory": "Footwear",
+      "count": 15,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "kids-sneakers",
+      "label": "Kids Sneakers",
+      "category": "kids sneakers",
+      "broadCategory": "Fashion",
+      "subCategory": "Footwear",
+      "count": 15,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "women-wedges",
+      "label": "Women's Wedges",
+      "category": "women wedges",
+      "broadCategory": "Fashion",
+      "subCategory": "Footwear",
+      "count": 15,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "women-mules",
+      "label": "Women's Mules",
+      "category": "women mules",
+      "broadCategory": "Fashion",
+      "subCategory": "Footwear",
+      "count": 15,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "women-sports-shoes",
+      "label": "Women's Training Shoes",
+      "category": "women training shoes",
+      "broadCategory": "Fashion",
+      "subCategory": "Footwear",
+      "count": 15,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "crocs",
+      "label": "Clogs",
+      "category": "clogs",
+      "broadCategory": "Fashion",
+      "subCategory": "Footwear",
+      "count": 15,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "football-boots",
+      "label": "Football Boots",
+      "category": "football boots",
+      "broadCategory": "Fashion",
+      "subCategory": "Footwear",
+      "count": 15,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "hiking-shoes",
+      "label": "Hiking Shoes",
+      "category": "hiking shoes",
+      "broadCategory": "Fashion",
+      "subCategory": "Footwear",
+      "count": 15,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "men-sunglasses",
+      "label": "Men's Sunglasses",
+      "category": "men sunglasses",
+      "broadCategory": "Fashion",
+      "subCategory": "Accessories",
+      "count": 15,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "women-sunglasses",
+      "label": "Women's Sunglasses",
+      "category": "women sunglasses",
+      "broadCategory": "Fashion",
+      "subCategory": "Accessories",
+      "count": 15,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "men-watches-casual",
+      "label": "Casual Watches",
+      "category": "casual watch",
+      "broadCategory": "Fashion",
+      "subCategory": "Accessories",
+      "count": 15,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "scarves",
+      "label": "Scarves & Shawls",
+      "category": "scarf",
+      "broadCategory": "Fashion",
+      "subCategory": "Accessories",
+      "count": 15,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "gloves-hats",
+      "label": "Hats",
+      "category": "bucket hat",
+      "broadCategory": "Fashion",
+      "subCategory": "Accessories",
+      "count": 15,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "ties",
+      "label": "Ties & Cufflinks",
+      "category": "tie",
+      "broadCategory": "Fashion",
+      "subCategory": "Accessories",
+      "count": 15,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "card-holders",
+      "label": "Card Holders",
+      "category": "card holder",
+      "broadCategory": "Fashion",
+      "subCategory": "Accessories",
+      "count": 15,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "keychains",
+      "label": "Keychains",
+      "category": "keychain",
+      "broadCategory": "Fashion",
+      "subCategory": "Accessories",
+      "count": 15,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "men-bracelets",
+      "label": "Men's Jewellery",
+      "category": "men bracelet",
+      "broadCategory": "Fashion",
+      "subCategory": "Accessories",
+      "count": 15,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "rings",
+      "label": "Rings",
+      "category": "women ring",
+      "broadCategory": "Fashion",
+      "subCategory": "Accessories",
+      "count": 15,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "anklets",
+      "label": "Anklets",
+      "category": "anklet",
+      "broadCategory": "Fashion",
+      "subCategory": "Accessories",
+      "count": 15,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "hair-bands",
+      "label": "Headbands",
+      "category": "headband",
+      "broadCategory": "Fashion",
+      "subCategory": "Accessories",
+      "count": 15,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "umbrella-fashion",
+      "label": "Fashion Backpacks",
+      "category": "women backpack",
+      "broadCategory": "Fashion",
+      "subCategory": "Accessories",
+      "count": 15,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "clutches",
+      "label": "Clutches",
+      "category": "clutch bag",
+      "broadCategory": "Fashion",
+      "subCategory": "Accessories",
+      "count": 15,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "shoulder-bags",
+      "label": "Shoulder Bags",
+      "category": "shoulder bag",
+      "broadCategory": "Fashion",
+      "subCategory": "Accessories",
+      "count": 15,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "socks",
+      "label": "Socks",
+      "category": "socks pack",
+      "broadCategory": "Fashion",
+      "subCategory": "Accessories",
+      "count": 15,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "girls-shoes",
+      "label": "Girls' Shoes",
+      "category": "girls shoes",
+      "broadCategory": "Fashion",
+      "subCategory": "Kids",
+      "count": 15,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "boys-shoes",
+      "label": "Boys' Shoes",
+      "category": "boys shoes",
+      "broadCategory": "Fashion",
+      "subCategory": "Kids",
+      "count": 15,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "kids-pyjamas",
+      "label": "Kids Pyjamas",
+      "category": "kids pajama set",
+      "broadCategory": "Fashion",
+      "subCategory": "Kids",
+      "count": 15,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "kids-jackets",
+      "label": "Kids Jackets",
+      "category": "kids jacket",
+      "broadCategory": "Fashion",
+      "subCategory": "Kids",
+      "count": 15,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "school-uniforms",
+      "label": "School Uniforms",
+      "category": "school uniform",
+      "broadCategory": "Fashion",
+      "subCategory": "Kids",
+      "count": 15,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "teen-clothing",
+      "label": "Teen Clothing",
+      "category": "teen clothes",
+      "broadCategory": "Fashion",
+      "subCategory": "Kids",
+      "count": 15,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "kids-swimwear",
+      "label": "Kids Swimwear",
+      "category": "kids swimsuit",
+      "broadCategory": "Fashion",
+      "subCategory": "Kids",
+      "count": 15,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "kids-accessories",
+      "label": "Kids Accessories",
+      "category": "kids sunglasses",
+      "broadCategory": "Fashion",
+      "subCategory": "Kids",
+      "count": 15,
+      "platforms": [
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "abaya-sets",
+      "label": "Abaya Sets",
+      "category": "abaya with sheila",
+      "broadCategory": "Fashion",
+      "subCategory": "Modest Wear",
+      "count": 15,
+      "platforms": [
+        "ounass",
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "prayer-clothes",
+      "label": "Prayer Clothes",
+      "category": "prayer dress",
+      "broadCategory": "Fashion",
+      "subCategory": "Modest Wear",
+      "count": 15,
+      "platforms": [
+        "ounass",
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "modest-dresses",
+      "label": "Modest Dresses",
+      "category": "modest dress",
+      "broadCategory": "Fashion",
+      "subCategory": "Modest Wear",
+      "count": 15,
+      "platforms": [
+        "ounass",
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "burkini",
+      "label": "Burkini",
+      "category": "burkini",
+      "broadCategory": "Fashion",
+      "subCategory": "Modest Wear",
+      "count": 15,
+      "platforms": [
+        "ounass",
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "men-ghutra",
+      "label": "Ghutra & Shemagh",
+      "category": "ghutra",
+      "broadCategory": "Fashion",
+      "subCategory": "Modest Wear",
+      "count": 15,
+      "platforms": [
+        "ounass",
+        "centrepoint",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "designer-bags-mini",
+      "label": "Designer Mini Bags",
+      "category": "designer mini bag",
+      "broadCategory": "Luxury",
+      "subCategory": "Designer Fashion",
+      "count": 15,
+      "platforms": [
+        "ounass",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "designer-belts",
+      "label": "Designer Belts",
+      "category": "designer belt",
+      "broadCategory": "Luxury",
+      "subCategory": "Designer Fashion",
+      "count": 15,
+      "platforms": [
+        "ounass",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "designer-sunglasses-women",
+      "label": "Designer Women's Sunglasses",
+      "category": "designer women sunglasses",
+      "broadCategory": "Luxury",
+      "subCategory": "Designer Fashion",
+      "count": 15,
+      "platforms": [
+        "ounass",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "designer-kids",
+      "label": "Designer Kidswear",
+      "category": "designer kids clothing",
+      "broadCategory": "Luxury",
+      "subCategory": "Designer Fashion",
+      "count": 15,
+      "platforms": [
+        "ounass",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "designer-scarves",
+      "label": "Designer Scarves",
+      "category": "designer scarf",
+      "broadCategory": "Luxury",
+      "subCategory": "Designer Fashion",
+      "count": 15,
+      "platforms": [
+        "ounass",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "designer-abayas",
+      "label": "Designer Abayas",
+      "category": "designer abaya",
+      "broadCategory": "Luxury",
+      "subCategory": "Designer Fashion",
+      "count": 15,
+      "platforms": [
+        "ounass",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "designer-swimwear",
+      "label": "Designer Swimwear",
+      "category": "designer swimwear",
+      "broadCategory": "Luxury",
+      "subCategory": "Designer Fashion",
+      "count": 15,
+      "platforms": [
+        "ounass",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "designer-jackets",
+      "label": "Designer Jackets",
+      "category": "designer jacket",
+      "broadCategory": "Luxury",
+      "subCategory": "Designer Fashion",
+      "count": 15,
+      "platforms": [
+        "ounass",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "luxury-mens-watches",
+      "label": "Luxury Men's Watches",
+      "category": "luxury men watch automatic",
+      "broadCategory": "Luxury",
+      "subCategory": "Watches",
+      "count": 15,
+      "platforms": [
+        "ounass",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "luxury-womens-watches",
+      "label": "Luxury Women's Watches",
+      "category": "luxury women watch",
+      "broadCategory": "Luxury",
+      "subCategory": "Watches",
+      "count": 15,
+      "platforms": [
+        "ounass",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "swiss-watches",
+      "label": "Swiss Watches",
+      "category": "swiss watch",
+      "broadCategory": "Luxury",
+      "subCategory": "Watches",
+      "count": 15,
+      "platforms": [
+        "ounass",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "designer-perfume-men",
+      "label": "Designer Perfume for Men",
+      "category": "designer perfume men",
+      "broadCategory": "Luxury",
+      "subCategory": "Fragrances",
+      "count": 15,
+      "platforms": [
+        "ounass",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "designer-perfume-women",
+      "label": "Designer Perfume for Women",
+      "category": "designer perfume women",
+      "broadCategory": "Luxury",
+      "subCategory": "Fragrances",
+      "count": 15,
+      "platforms": [
+        "ounass",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "luxury-oud",
+      "label": "Luxury Oud",
+      "category": "luxury oud perfume",
+      "broadCategory": "Luxury",
+      "subCategory": "Fragrances",
+      "count": 15,
+      "platforms": [
+        "ounass",
+        "noon",
+        "amazon"
+      ]
+    },
+    {
+      "key": "office-chairs-ergonomic",
+      "label": "Ergonomic Chairs",
+      "category": "ergonomic office chair",
+      "broadCategory": "Office",
+      "subCategory": "Peripherals",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "standing-desks",
+      "label": "Standing Desks",
+      "category": "standing desk",
+      "broadCategory": "Office",
+      "subCategory": "Peripherals",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "whiteboards",
+      "label": "Whiteboards",
+      "category": "whiteboard",
+      "broadCategory": "Office",
+      "subCategory": "Peripherals",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "shredders",
+      "label": "Paper Shredders",
+      "category": "paper shredder",
+      "broadCategory": "Office",
+      "subCategory": "Peripherals",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "laminators",
+      "label": "Laminators",
+      "category": "laminator",
+      "broadCategory": "Office",
+      "subCategory": "Peripherals",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "printer-paper",
+      "label": "Printer Paper",
+      "category": "a4 paper",
+      "broadCategory": "Office",
+      "subCategory": "Peripherals",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "file-organizers",
+      "label": "File Organizers",
+      "category": "file organizer",
+      "broadCategory": "Office",
+      "subCategory": "Peripherals",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "desk-organizers",
+      "label": "Desk Organizers",
+      "category": "desk organizer",
+      "broadCategory": "Office",
+      "subCategory": "Peripherals",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "projector-screens",
+      "label": "Projector Screens",
+      "category": "projector screen",
+      "broadCategory": "Office",
+      "subCategory": "Peripherals",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "conference-cams",
+      "label": "Conference Cameras",
+      "category": "conference camera",
+      "broadCategory": "Office",
+      "subCategory": "Peripherals",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "headsets-office",
+      "label": "Office Headsets",
+      "category": "headset with microphone",
+      "broadCategory": "Office",
+      "subCategory": "Peripherals",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "barcode-scanners",
+      "label": "Barcode Scanners",
+      "category": "barcode scanner",
+      "broadCategory": "Office",
+      "subCategory": "Peripherals",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour"
+      ]
+    },
+    {
+      "key": "portable-ssd",
+      "label": "Portable SSDs",
+      "category": "portable ssd",
+      "broadCategory": "Office",
+      "subCategory": "Storage Devices",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "nas",
+      "label": "NAS Storage",
+      "category": "nas storage",
+      "broadCategory": "Office",
+      "subCategory": "Storage Devices",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "usb-c-flash",
+      "label": "USB-C Flash Drives",
+      "category": "usb c flash drive",
+      "broadCategory": "Office",
+      "subCategory": "Storage Devices",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
+    },
+    {
+      "key": "hard-drive-enclosures",
+      "label": "Drive Enclosures",
+      "category": "hard drive enclosure",
+      "broadCategory": "Office",
+      "subCategory": "Storage Devices",
+      "count": 15,
+      "platforms": [
+        "amazon",
+        "noon",
+        "carrefour",
+        "jumbo"
+      ]
     }
   ]
 }

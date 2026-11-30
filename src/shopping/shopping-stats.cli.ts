@@ -97,7 +97,7 @@ export function printDaily(rows: any[]): void {
     const all = rows.find(r => r.day === day && r.platform === '_all') ?? {};
     console.log(`\n  ${day}: ${all.runs ?? 0} run(s)${all.dryRuns ? ` (${all.dryRuns} dry)` : ''}, ${all.scraped ?? 0} products scraped, ${all.failed ?? 0} failed pages, ` +
       `${all.inserted ?? 0} new + ${all.updated ?? 0} updated in DB (${all.merged ?? 0} merged), ${all.comparisons ?? 0} cross-platform matches, ` +
-      `images ${all.imagesUploaded ?? 0} uploaded / ${all.imagesFailed ?? 0} failed, ${all.credits ?? 0} Scrape.do credits`);
+      `images ${all.imagesUploaded ?? 0} uploaded / ${all.imagesAlreadyOnS3 ?? 0} reused from S3 / ${all.imagesFailed ?? 0} failed, ${all.credits ?? 0} Scrape.do credits`);
     console.log(`  ${pad('platform', 13)} ${padL('links', 7)} ${padL('scraped', 8)} ${padL('failed', 7)} ${padL('success', 8)} ${padL('credits', 8)}`);
     for (const r of rows.filter(x => x.day === day && x.platform !== '_all')) {
       const rate = r.scraped + r.failed ? `${Math.round((r.scraped / (r.scraped + r.failed)) * 100)}%` : '-';

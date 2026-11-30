@@ -27,7 +27,7 @@ import type { BundledProduct } from '../parsers/types';
 import type { BulkScrapeDeps, BundledBulkResult, JobStatus, SiteOutcome, scrapeBulk } from '../services/playwright.service';
 import type { PushResult } from '../cron/push-pipeline';
 import type { ImageRehoster } from '../custom/core/images-s3';
-import { BundleImageStats, rehostBundleImages } from '../services/shopping-images';
+import { BundleImageStats, ImageMapStore, rehostBundleImages } from '../services/shopping-images';
 
 // ── Catalog ───────────────────────────────────────────────────────────────────
 
@@ -134,6 +134,8 @@ export interface BulkRunDeps {
   bulkDeps: BulkScrapeDeps;
   /** Required unless dryRun */
   rehoster: ImageRehoster | null;
+  /** Persistent source-URL → S3-URL map, so refreshed products do not upload their images again */
+  imageMap?: ImageMapStore | null;
   /** Required unless dryRun */
   push: ((bundles: BundledProduct[]) => Promise<PushResult>) | null;
   shouldStop(): boolean;
@@ -172,7 +174,7 @@ export interface BulkRunReport {
   /** complete: every category complete; partial: some data written; failed: nothing; stopped: interrupted */
   status: 'complete' | 'partial' | 'failed' | 'stopped';
   categories: CategoryRunResult[];
-  totals: { scraped: number; failedPages: number; bundles: number; comparisons: number; inserted: number; updated: number; matchedExisting: number; imagesUploaded: number; imagesFailed: number };
+  totals: { scraped: number; failedPages: number; bundles: number; comparisons: number; inserted: number; updated: number; matchedExisting: number; imagesUploaded: number; imagesFailed: number; imagesAlreadyOnS3?: number };
   scrapeDo?: unknown;
   reportFile?: string;
 }
@@ -271,11 +273,11 @@ export async function runShoppingBulk(options: BulkRunOptions, deps: BulkRunDeps
     }
 
     try {
-      const images = await rehostBundleImages(result.bundles, deps.rehoster!);
+      const images = await rehostBundleImages(result.bundles, deps.rehoster!, deps.imageMap);
       const pushed = await serialWrite(() => deps.push!(result.bundles));
       log.log(`[bulk:${c.key}] ${result.status}: ${scraped.bundles} products (${scraped.comparisons} compared) → ` +
         `${pushed.mongoInserted} new, ${pushed.mongoUpdated} updated, ${pushed.matchedExisting} merged into existing; ` +
-        `images ${images.uploaded} uploaded / ${images.failed} failed`);
+        `images (run so far) ${images.uploaded} uploaded, ${images.known ?? 0} already on S3, ${images.failed} failed`);
       const status: CategoryStatus = scrapeStatus === 'complete' && pushed.errors.length === 0 ? 'complete' : 'partial';
       return done({
         status, ...scraped, images,
@@ -306,6 +308,7 @@ export async function runShoppingBulk(options: BulkRunOptions, deps: BulkRunDeps
       matchedExisting: sum(r => r.push?.matchedExisting ?? 0),
       imagesUploaded: deps.rehoster?.stats.uploaded ?? 0,
       imagesFailed: deps.rehoster?.stats.failed ?? 0,
+      imagesAlreadyOnS3: deps.rehoster?.stats.known ?? 0,
     },
     scrapeDo: deps.scrapeDoUsage?.(),
   };

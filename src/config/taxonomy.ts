@@ -92,6 +92,23 @@ export const TAXONOMY_BASE_TAGS: Record<string, Record<string, string[]>> = {
     Watches:               ['luxury', 'watches'],
     'Designer Fashion':    ['luxury', 'fashion', 'designer'],
   },
+  // Backend product categories 'Pharmacy' and 'General' (shikhar-peppy-backend src/constants/product-categories.ts):
+  // health products, and the departments with no category of their own (car, pets, garden, books, travel, party).
+  Pharmacy: {
+    'Health Devices':      ['health', 'pharmacy', 'health-devices'],
+    'Vitamins & Supplements': ['health', 'pharmacy', 'vitamins'],
+    'First Aid & Care':    ['health', 'pharmacy', 'first-aid'],
+  },
+  General: {
+    Automotive:            ['automotive', 'car'],
+    'Pet Supplies':        ['pets', 'pet-supplies'],
+    'Garden & Outdoor':    ['garden', 'outdoor'],
+    'Books & Media':       ['books', 'media'],
+    'Travel':              ['travel'],
+    'Party & Gifts':       ['party', 'gifts'],
+    'Musical Instruments': ['music', 'instruments'],
+    'Stationery & Art':    ['stationery', 'art'],
+  },
 };
 
 export function getBroadCategoryBaseTags(broadCategory: string, subCategory: string): string[] {

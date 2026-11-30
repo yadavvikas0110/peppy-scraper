@@ -92,6 +92,14 @@ The on/off switch is kept in `output/shopping-bulk.auto.json`, so a deploy or re
 until `stop` is called. Each pass is a child process with the same lock as the CLI, so do not also run
 `deploy/pm2.shopping-bulk.config.cjs` — use one or the other.
 
+## Repeat passes: what is skipped
+
+* Products scraped within `SHOPPING_BULK_FRESH_HOURS` (default 72 h) are not fetched again; Home Centre, Ounass and
+  Carrefour (≈10 Scrape.do credits per page) use 168 h by default (`SHOPPING_BULK_FRESH_HOURS_BY_PLATFORM`).
+* Each pass reads up to `SHOPPING_BULK_MAX_PAGES` (default 50) listing pages per platform to find products not seen yet.
+* Images: `shopping_image_map` remembers retailer image URL → our S3 URL, so a refreshed product reuses its S3 images
+  instead of downloading and uploading them again (stats: "reused from S3").
+
 ## Outcomes and resume
 
 Per category: `complete` (every page scraped and written), `partial` (some pages failed, a platform was

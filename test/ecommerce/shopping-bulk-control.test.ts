@@ -173,7 +173,7 @@ describe('shopping bulk CLI defaults from env', () => {
 
   test('unset env keeps the built-in defaults; a bad value is reported by name', () => {
     const a = parseArgs([], {});
-    assert.deepEqual([a.freshHours, a.count, a.maxPages, a.categoryConcurrency, a.productConcurrency], [24, undefined, 15, 2, 3]);
+    assert.deepEqual([a.freshHours, a.count, a.maxPages, a.categoryConcurrency, a.productConcurrency], [72, undefined, 50, 2, 3]);
     assert.throws(() => parseArgs([], { SHOPPING_BULK_FRESH_HOURS: 'abc' }), /SHOPPING_BULK_FRESH_HOURS/);
   });
 });

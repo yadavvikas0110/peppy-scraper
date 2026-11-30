@@ -25,11 +25,34 @@ export interface FreshIndex {
   isFresh(site: string, url: string): boolean;
 }
 
-export function buildFreshIndex(docs: any[], cutoff: Date): FreshIndex {
+/**
+ * Per-platform skip windows. Platforms that cost ~10 Scrape.do credits per product page (UAE / residential proxies)
+ * are refreshed less often by default. Override with SHOPPING_BULK_FRESH_HOURS_BY_PLATFORM="homecentre:168,ounass:72".
+ */
+export const DEFAULT_PLATFORM_FRESH_HOURS: Record<string, number> = { homecentre: 168, ounass: 168, carrefour: 168 };
+
+export function parsePlatformFreshHours(raw: string | undefined, defaults: Record<string, number> = DEFAULT_PLATFORM_FRESH_HOURS): Record<string, number> {
+  const out: Record<string, number> = { ...defaults };
+  for (const part of (raw ?? '').split(',').map(s => s.trim()).filter(Boolean)) {
+    const [k, v] = part.split(':').map(s => s.trim());
+    const n = Number(v);
+    if (!k || !Number.isFinite(n) || n < 0 || n > 24 * 30) throw new Error(`SHOPPING_BULK_FRESH_HOURS_BY_PLATFORM: bad entry "${part}" (use platform:hours, hours 0–720)`);
+    out[k.toLowerCase()] = n;
+  }
+  return out;
+}
+
+/** Skip window of one platform: its own entry, else the general window — never shorter than the general one is not required. */
+export function freshHoursFor(retailerId: string, generalHours: number, perPlatform: Record<string, number> = {}): number {
+  return perPlatform[retailerId] ?? generalHours;
+}
+
+export function buildFreshIndex(docs: any[], cutoff: Date | ((retailerId: string) => Date)): FreshIndex {
+  const cutoffFor = typeof cutoff === 'function' ? cutoff : () => cutoff;
   const keys = new Set<string>();
   for (const d of docs) {
     for (const r of d?.retailers ?? []) {
-      if (!r?.retailerId || !r.lastSeenAt || r.isStale === true || new Date(r.lastSeenAt) < cutoff) continue;
+      if (!r?.retailerId || !r.lastSeenAt || r.isStale === true || new Date(r.lastSeenAt) < cutoffFor(r.retailerId)) continue;
       for (const k of offerKeys(r.retailerId, r.productUrl, r.externalId, r.canonicalUrl)) keys.add(k);
     }
   }
@@ -43,11 +66,16 @@ export async function loadFreshIndex(
   col: { find(filter: object, options?: object): { toArray(): Promise<any[]> } },
   freshForHours: number,
   now: Date = new Date(),
+  perPlatformHours: Record<string, number> = {},
 ): Promise<FreshIndex> {
-  const cutoff = new Date(now.getTime() - freshForHours * 3600 * 1000);
+  const hoursOf = (id: string) => freshHoursFor(id, freshForHours, perPlatformHours);
+  const cutoffOf = (id: string) => new Date(now.getTime() - hoursOf(id) * 3600 * 1000);
+  // Read back as far as the longest window; each offer is then judged by its own platform's window
+  const longest = Math.max(freshForHours, ...Object.values(perPlatformHours));
+  const earliest = new Date(now.getTime() - longest * 3600 * 1000);
   const docs = await col.find(
-    { retailers: { $elemMatch: { lastSeenAt: { $gte: cutoff }, isStale: { $ne: true } } } },
+    { retailers: { $elemMatch: { lastSeenAt: { $gte: earliest }, isStale: { $ne: true } } } },
     { projection: { 'retailers.retailerId': 1, 'retailers.productUrl': 1, 'retailers.externalId': 1, 'retailers.canonicalUrl': 1, 'retailers.lastSeenAt': 1, 'retailers.isStale': 1 } },
   ).toArray();
-  return buildFreshIndex(docs, cutoff);
+  return buildFreshIndex(docs, cutoffOf);
 }

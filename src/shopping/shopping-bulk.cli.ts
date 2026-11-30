@@ -22,7 +22,7 @@ import { defaultBulkScrapeDeps, scrapeBulk } from '../services/playwright.servic
 import { pushToDatabase } from '../cron/push-pipeline';
 import { assertSafeWriteTarget } from '../shared/db/mongo';
 import { isOwnS3Url } from '../utils/s3.util';
-import { createS3Rehoster } from '../services/shopping-images';
+import { createMongoImageMap, createS3Rehoster } from '../services/shopping-images';
 import { scrapeDoImageUsage } from '../services/scrapedo-images';
 import { scrapeDoEnabledFor, scrapeDoUsage } from '../services/scrapedo-transport';
 import { fetchScrapeDoAccountInfo } from '../dining/bulk/bulk.credits';
@@ -92,9 +92,10 @@ export interface CliArgs {
  * Defaults come from the environment so a server can be tuned without changing its start command;
  * command-line flags still win. Unset / empty variables fall back to the built-in default.
  *
- *   SHOPPING_BULK_FRESH_HOURS            skip products scraped within this many hours (default 24, 0 = rescrape all)
+ *   SHOPPING_BULK_FRESH_HOURS            skip products scraped within this many hours (default 72, 0 = rescrape all)
+ *   SHOPPING_BULK_FRESH_HOURS_BY_PLATFORM  per-platform windows, e.g. "homecentre:168,ounass:168,carrefour:168" (those are the defaults)
  *   SHOPPING_BULK_COUNT                  products per platform per category (default: the catalog's count)
- *   SHOPPING_BULK_MAX_PAGES              listing pages to look through per platform for new products (default 15)
+ *   SHOPPING_BULK_MAX_PAGES              listing pages to look through per platform for new products (default 50)
  *   SHOPPING_BULK_CATEGORY_CONCURRENCY   categories in parallel (default 2)
  *   SHOPPING_BULK_PRODUCT_CONCURRENCY    product pages in parallel per platform (default 3)
  */
@@ -114,8 +115,8 @@ export function parseArgs(argv: string[], env: NodeJS.ProcessEnv = process.env):
     categoryConcurrency: fromEnv('SHOPPING_BULK_CATEGORY_CONCURRENCY', 2, 1, 10),
     productConcurrency: fromEnv('SHOPPING_BULK_PRODUCT_CONCURRENCY', 3, 1, 20),
     dryRun: false, catalog: DEFAULT_CATALOG_FILE, includeDisabled: false, list: false,
-    freshHours: fromEnv('SHOPPING_BULK_FRESH_HOURS', 24, 0, 24 * 30),
-    maxPages: fromEnv('SHOPPING_BULK_MAX_PAGES', 15, 1, 200),
+    freshHours: fromEnv('SHOPPING_BULK_FRESH_HOURS', 72, 0, 24 * 30),
+    maxPages: fromEnv('SHOPPING_BULK_MAX_PAGES', 50, 1, 200),
   };
   const list = (v: string | undefined) => (v ?? '').split(',').map(s => s.trim()).filter(Boolean);
   for (let i = 0; i < argv.length; i++) {
@@ -182,11 +183,13 @@ async function main(): Promise<number> {
     if (info) console.log(`[bulk] Scrape.do: ${info.remainingMonthlyRequest} credits left this month, ${info.concurrentRequest} concurrent requests allowed`);
   }
   let rehoster = null;
+  let imageMap = null;
   let push = null;
   if (!args.dryRun) {
     const { dbName } = assertSafeWriteTarget();
     console.log(`[bulk] Target database: ${dbName}.products_clean`);
     rehoster = createS3Rehoster();
+    imageMap = createMongoImageMap(await getMongoDb());
     push = (bundles: Parameters<typeof pushToDatabase>[0]) => pushToDatabase(bundles, { isOwnImage: isOwnS3Url });
   }
 
@@ -194,10 +197,12 @@ async function main(): Promise<number> {
   let isFresh: ((site: SiteKey, url: string) => boolean) | undefined;
   if (args.freshHours > 0) {
     try {
-      const { loadFreshIndex } = await import('./shopping-fresh');
-      const index = await loadFreshIndex((await getMongoDb()).collection('products_clean'), args.freshHours);
+      const { loadFreshIndex, parsePlatformFreshHours } = await import('./shopping-fresh');
+      const perPlatform = parsePlatformFreshHours(process.env.SHOPPING_BULK_FRESH_HOURS_BY_PLATFORM);
+      const index = await loadFreshIndex((await getMongoDb()).collection('products_clean'), args.freshHours, new Date(), perPlatform);
       isFresh = index.isFresh;
-      console.log(`[bulk] Skipping products scraped in the last ${args.freshHours} h (${index.size} offer keys); up to ${args.maxPages} listing pages per platform to find new ones`);
+      const special = Object.entries(perPlatform).map(([p, h]) => `${p} ${h} h`).join(', ');
+      console.log(`[bulk] Skipping products scraped in the last ${args.freshHours} h${special ? ` (${special})` : ''} — ${index.size} offer keys; up to ${args.maxPages} listing pages per platform to find new ones`);
     } catch (e: any) {
       console.warn(`[bulk] Freshness check unavailable (${e?.message ?? e}) — every product found will be scraped`);
     }
@@ -229,6 +234,7 @@ async function main(): Promise<number> {
       scrapeBulk,
       bulkDeps: defaultBulkScrapeDeps,
       rehoster,
+      imageMap,
       push,
       shouldStop: () => interrupted > 0 || stopFileExists(SHOPPING_BULK_STOP_FILE),
       now: () => new Date(),
