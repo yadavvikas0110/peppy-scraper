@@ -143,6 +143,9 @@ export interface AreaDeps {
 export interface AreaOptions {
   batchId: string;
   perPlatform: number;
+  /** Re-import stored restaurants whose menu is older than this many hours (0 = never) */
+  refreshHours?: number;
+  refreshPerPlatform?: number;
   /** Listing pages per platform when the area does not say (default 1) */
   defaultPages?: number;
   platforms?: DiningPlatform[];
@@ -154,6 +157,8 @@ export interface AreaResult {
   discovered: Partial<Record<string, number>>;
   listingErrors: string[];
   queued: number;
+  /** Of `queued`, restaurants already stored that were refreshed */
+  refreshQueued?: number;
   imported: number;
   partial: number;
   failed: number;
@@ -197,33 +202,74 @@ export async function discoverArea(area: DiningArea, deps: Pick<AreaDeps, 'fetch
   return { found, counts, errors };
 }
 
-export async function selectBatch(db: Db, queue: Collection<ImportQueueItem>, candidates: ImportCandidate[], batchId: string, perPlatform: number) {
+export interface SelectOptions {
+  perPlatform: number;
+  /** Re-import restaurants already stored whose last scrape is older than this (0 = never). Default 168 h. */
+  refreshHours?: number;
+  /** At most this many such refreshes per platform per area (oldest first) */
+  refreshPerPlatform?: number;
+  now?: Date;
+}
+
+/**
+ * Picks this area's batch: restaurants not imported yet (per-platform quota, same-brand pairs first) plus — once their
+ * menu is older than `refreshHours` — restaurants already stored, oldest first, so prices and dishes stay current.
+ * Returns how many of each were queued.
+ */
+export async function selectBatch(db: Db, queue: Collection<ImportQueueItem>, candidates: ImportCandidate[], batchId: string, options: SelectOptions | number): Promise<{ added: number; refreshed: number }> {
+  const opts: SelectOptions = typeof options === 'number' ? { perPlatform: options } : options;
+  const refreshHours = opts.refreshHours ?? 0;
+  const refreshPerPlatform = opts.refreshPerPlatform ?? opts.perPlatform;
+  const now = opts.now ?? new Date();
   const ids = (p: string) => candidates.filter(c => c.platform === p).map(c => c.platformRestaurantId);
   const platforms = [...new Set(candidates.map(c => c.platform))];
-  const discovered = await queue.find({
-    status: 'discovered',
-    $or: platforms.map(p => ({ platform: p, platformRestaurantId: { $in: ids(p) } })),
-  }).toArray();
-  if (!discovered.length) return 0;
-  // Restaurants already in the database are skipped, not scraped again.
+  const byCandidate = { $or: platforms.map(p => ({ platform: p, platformRestaurantId: { $in: ids(p) } })) };
+  if (!platforms.length) return { added: 0, refreshed: 0 };
+
   const known = await db.collection(DINING_COLLECTIONS.restaurants)
-    .find({ $or: platforms.map(p => ({ platform: p, platformRestaurantId: { $in: ids(p) } })) }, { projection: { platform: 1, platformRestaurantId: 1 } })
+    .find(byCandidate, { projection: { platform: 1, platformRestaurantId: 1, lastScrapedAtByLocale: 1 } })
     .toArray();
-  const knownKeys = new Set(known.map(r => `${r.platform}:${r.platformRestaurantId}`));
-  const fresh = discovered.filter(c => !knownKeys.has(`${c.platform}:${c.platformRestaurantId}`));
-  for (const c of discovered.filter(c => knownKeys.has(`${c.platform}:${c.platformRestaurantId}`))) {
-    await queue.updateOne({ _id: c._id }, { $set: { status: 'skipped', reason: 'ALREADY_IMPORTED', updatedAt: new Date() } });
+  const lastScraped = new Map(known.map(r => [`${r.platform}:${r.platformRestaurantId}`, r.lastScrapedAtByLocale?.en ? new Date(r.lastScrapedAtByLocale.en) : null]));
+
+  // 0. Restaurants still queued from an earlier batch of this area (budget reached, crash): carry them over
+  const carried: any = await queue.updateMany({ status: 'queued', batchId: { $ne: batchId }, ...byCandidate }, { $set: { batchId, updatedAt: now } });
+  const carriedOver = Number(carried?.modifiedCount ?? 0);
+
+  // 1. New restaurants
+  const discovered = await queue.find({ status: 'discovered', ...byCandidate }).toArray();
+  const fresh = discovered.filter(c => !lastScraped.has(`${c.platform}:${c.platformRestaurantId}`));
+  for (const c of discovered.filter(c => lastScraped.has(`${c.platform}:${c.platformRestaurantId}`))) {
+    await queue.updateOne({ _id: c._id }, { $set: { status: 'skipped', reason: 'ALREADY_IMPORTED', updatedAt: now } });
   }
-  const quota = Object.fromEntries(platforms.map(p => [p, perPlatform]));
+  const quota = Object.fromEntries(platforms.map(p => [p, opts.perPlatform]));
   const picks = selectForBatch(fresh, { quota, controls: 0 });
   const tierPriority = { PAIR: 0, CONTROL: 1, FILL: 2 } as const;
   for (const p of picks) {
     await queue.updateOne(
       { platform: p.platform, platformRestaurantId: p.platformRestaurantId },
-      { $set: { status: 'queued', batchId, reason: `${p.tier}: ${p.reason}`, pairKey: p.pairKey, priority: tierPriority[p.tier], updatedAt: new Date() } },
+      { $set: { status: 'queued', batchId, reason: `${p.tier}: ${p.reason}`, pairKey: p.pairKey, priority: tierPriority[p.tier], updatedAt: now } },
     );
   }
-  return picks.length;
+
+  // 2. Restaurants already stored whose menu is due for a refresh (oldest first, after the new ones)
+  let refreshed = 0;
+  if (refreshHours > 0 && refreshPerPlatform > 0) {
+    const cutoff = now.getTime() - refreshHours * 3600 * 1000;
+    const due = known
+      .filter(r => { const at = lastScraped.get(`${r.platform}:${r.platformRestaurantId}`); return !at || at.getTime() < cutoff; })
+      .sort((a, b) => (lastScraped.get(`${a.platform}:${a.platformRestaurantId}`)?.getTime() ?? 0) - (lastScraped.get(`${b.platform}:${b.platformRestaurantId}`)?.getTime() ?? 0));
+    const perPlatform: Record<string, number> = {};
+    for (const r of due) {
+      if ((perPlatform[r.platform] ?? 0) >= refreshPerPlatform) continue;
+      const res: any = await queue.updateOne(
+        { platform: r.platform, platformRestaurantId: r.platformRestaurantId, status: { $nin: ['queued', 'running'] } },
+        // Both locales are fetched again (a refresh), so the per-locale results start over
+        { $set: { status: 'queued', batchId, reason: `REFRESH: menu older than ${refreshHours} h`, priority: 3, locales: {}, attempts: 0, updatedAt: now } },
+      );
+      if (res?.modifiedCount || res?.matchedCount) { perPlatform[r.platform] = (perPlatform[r.platform] ?? 0) + 1; refreshed++; }
+    }
+  }
+  return { added: picks.length + carriedOver, refreshed };
 }
 
 export async function runArea(area: DiningArea, deps: AreaDeps, opts: AreaOptions): Promise<AreaResult> {
@@ -237,8 +283,12 @@ export async function runArea(area: DiningArea, deps: AreaDeps, opts: AreaOption
   if (found.length) await storeCandidates(deps.queue, found);
   if (deps.shouldStop()) return { ...result, stopped: 'STOP_REQUESTED' };
 
-  result.queued = found.length ? await selectBatch(deps.db, deps.queue, found, opts.batchId, opts.perPlatform) : 0;
-  logger.log(`[dining-auto] ${area.key}: ${result.queued} new restaurant(s) to import (batch ${opts.batchId})`);
+  const picked = found.length
+    ? await selectBatch(deps.db, deps.queue, found, opts.batchId, { perPlatform: opts.perPlatform, refreshHours: opts.refreshHours, refreshPerPlatform: opts.refreshPerPlatform })
+    : { added: 0, refreshed: 0 };
+  result.queued = picked.added + picked.refreshed;
+  result.refreshQueued = picked.refreshed;
+  logger.log(`[dining-auto] ${area.key}: ${picked.added} new restaurant(s) to import, ${picked.refreshed} to refresh (menu older than ${opts.refreshHours ?? 0} h) — batch ${opts.batchId}`);
   if (!result.queued) return result;
   if (deps.shouldStop()) return { ...result, stopped: 'STOP_REQUESTED' };
 

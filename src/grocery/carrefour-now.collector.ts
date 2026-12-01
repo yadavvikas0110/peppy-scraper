@@ -2,6 +2,8 @@ import { fetchHTMLViaUnlocker } from '../services/brightdata.service';
 import { fetchListingViaScrapeDo, scrapeDoEnabledFor } from '../services/scrapedo-transport';
 import { pushGroceryToDatabase } from './db/grocery-push';
 import { acquireLock, releaseLock, clearStopSignal, shouldStop as stopFileSet } from '../utils/stop-signal';
+import { loadRefreshTracker, noRefreshTracker, type RefreshTracker } from './grocery-refresh';
+
 import { BundledProduct } from '../parsers/types';
 import { itemToBundle } from './talabat-grocery.collector';
 import { parseCarrefourNow } from './carrefour-now.parser';
@@ -48,6 +50,8 @@ export interface CarrefourNowCollectOptions {
   requestDelayMs?: number;
   /** Checked between pages; returning true stops the crawl (run job wires the stop file). */
   shouldStop?: () => boolean;
+  /** Categories refreshed within GROCERY_FRESH_HOURS are skipped */
+  refresh?: RefreshTracker;
 }
 
 export interface CarrefourNowCollectResult {
@@ -71,6 +75,7 @@ export async function collectCarrefourNow(opts: CarrefourNowCollectOptions = {})
   const logger = opts.logger ?? console;
   const delay = opts.requestDelayMs ?? CARREFOUR_NOW_CRAWL_DEFAULTS.requestDelayMs;
   const observedAt = (opts.now ?? new Date()).toISOString();
+  const refresh = opts.refresh ?? noRefreshTracker('carrefour-now');
 
   const bundles: BundledProduct[] = [];
   const warnings: string[] = [];
@@ -80,6 +85,8 @@ export async function collectCarrefourNow(opts: CarrefourNowCollectOptions = {})
   let itemsSeen = 0;
 
   outer: for (const cat of categories) {
+    if (refresh.isFresh(`cat:${cat.code}`)) continue;
+    let finished = false; // reached the category's end (empty page, last page or page cap) — not cut short
     for (let page = 0; page < maxPages; page++) {
       if (requests >= max) break outer;
       if (opts.shouldStop?.()) { warnings.push('stop signal — crawl ended early'); break outer; }
@@ -99,6 +106,7 @@ export async function collectCarrefourNow(opts: CarrefourNowCollectOptions = {})
       itemsSeen += parsed.items.length;
       if (parsed.items.length === 0) {
         if (page === 0) warnings.push(...parsed.warnings.map(w => `${cat.code} p${page}: ${w}`));
+        finished = page > 0;
         break; // empty page → end of this category
       }
       warnings.push(...parsed.warnings.map(w => `${cat.code} p${page}: ${w}`));
@@ -122,9 +130,11 @@ export async function collectCarrefourNow(opts: CarrefourNowCollectOptions = {})
           `+${added} new (${bundles.length} total, ${requests}/${max} requests)`,
       );
 
-      if (parsed.totalPages !== null && page + 1 >= parsed.totalPages) break; // last page reached
+      if (parsed.totalPages !== null && page + 1 >= parsed.totalPages) { finished = true; break; } // last page reached
+      if (page + 1 >= maxPages) finished = true;
       if (delay > 0) await sleep(delay);
     }
+    if (finished) refresh.done(`cat:${cat.code}`);
   }
 
   return { bundles, pagesFetched, itemsSeen, warnings };
@@ -135,6 +145,8 @@ export interface CarrefourNowRunOptions {
   max?: number;
   categories?: CarrefourNowCategory[];
   logger?: Pick<Console, 'log' | 'warn' | 'error'>;
+  /** Refresh-after-N-hours state (default: loaded from the database for write runs) */
+  refresh?: RefreshTracker;
   /** Test seams. */
   fetchHtml?: (url: string) => Promise<string>;
   push?: (bundles: BundledProduct[]) => Promise<any>;
@@ -163,7 +175,9 @@ export async function runCarrefourNowJob(opts: CarrefourNowRunOptions = {}): Pro
   }
   clearStopSignal(CARREFOUR_NOW_STOP_FILE);
   try {
+    const refresh = opts.refresh ?? (dryRun ? undefined : await loadRefreshTracker('carrefour-now'));
     const { bundles, pagesFetched, itemsSeen, warnings } = await collectCarrefourNow({
+      refresh,
       max: opts.max,
       categories: opts.categories,
       fetchHtml: opts.fetchHtml,
@@ -171,6 +185,7 @@ export async function runCarrefourNowJob(opts: CarrefourNowRunOptions = {}): Pro
       shouldStop: () => stopFileSet(CARREFOUR_NOW_STOP_FILE),
       logger,
     });
+    if (refresh?.skipped) logger.log(`[carrefour-now] skipped ${refresh.skipped} categor(ies) refreshed within ${refresh.hours} h`);
     logger.log(`[carrefour-now] ${pagesFetched} pages, ${itemsSeen} items → ${bundles.length} bundles, dryRun=${dryRun}`);
     for (const w of warnings.slice(0, 20)) logger.warn(`[carrefour-now] warn: ${w}`);
 
@@ -180,6 +195,7 @@ export async function runCarrefourNowJob(opts: CarrefourNowRunOptions = {}): Pro
       const res: any = await (opts.push ?? pushGroceryToDatabase)(bundles);
       productsPushed = (res?.mongoInserted ?? 0) + (res?.mongoUpdated ?? 0);
       logger.log(`[carrefour-now] pushed: ${res?.mongoInserted ?? 0} new, ${res?.mongoUpdated ?? 0} updated`);
+      await refresh?.save();
     } else if (dryRun) {
       logger.log(`[carrefour-now] DRY RUN — ${bundles.length} products NOT pushed`);
       for (const b of bundles.slice(0, 10)) logger.log(`   • ${b.name} — ${b.retailers[0]?.currency} ${b.retailers[0]?.price}`);

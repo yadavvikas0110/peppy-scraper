@@ -26,7 +26,8 @@ async function main(): Promise<number> {
   const args = parseGroceryArgs(process.argv.slice(2));
   if (args.push) assertSafeWriteTarget();
   const summary = await runAllGroceryJobs({ dryRun: !args.push, platforms: args.platforms });
-  return Object.values(summary.results).some(r => r !== null) ? 0 : 1;
+  if (!Object.values(summary.results).some(r => r !== null)) return 1;
+  return summary.anyWork ? 0 : 4; // 4 = nothing due (the 24/7 loop waits AUTO_LOOP_IDLE_MINUTES)
 }
 
 if (require.main === module) {

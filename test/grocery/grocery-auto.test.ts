@@ -80,3 +80,52 @@ describe('grocery images', () => {
     assert.equal(isTransientDownloadError(new Error('Not an image (content-type "text/html")')), false);
   });
 });
+
+import { createRefreshTracker, groceryFreshHours } from '../../src/grocery/grocery-refresh';
+import { collectCarrefourNow } from '../../src/grocery/carrefour-now.collector';
+
+describe('grocery refresh after N hours', () => {
+  const now = new Date('2026-12-01T12:00:00Z');
+  const ago = (h: number) => new Date(now.getTime() - h * 3600 * 1000);
+
+  test('units refreshed within the window are fresh; done() + save() persist; metadata is kept', async () => {
+    const writes: any[] = [];
+    const col = { find: () => ({ toArray: async () => [] }), bulkWrite: async (ops: any[]) => { writes.push(...ops); } };
+    const t = createRefreshTracker('talabat', 168, [
+      { _id: 'talabat:store:1', platform: 'talabat', unit: 'store:1', doneAt: ago(10), meta: { aid: '5', branchId: '1', storeUrl: 'u1' } },
+      { _id: 'talabat:store:2', platform: 'talabat', unit: 'store:2', doneAt: ago(200) },
+    ], col, now);
+    assert.equal(t.isFresh('store:1'), true);
+    assert.equal(t.isFresh('store:2'), false);
+    assert.equal(t.isFresh('store:3'), false);
+    assert.equal(t.skipped, 1);
+    t.done('store:2');
+    t.remember('store:9', { aid: '5', branchId: '9', storeUrl: 'u9' });
+    await t.save();
+    assert.equal(writes.length, 2);
+    assert.ok(writes.find(w => w.updateOne.filter._id === 'talabat:store:2').updateOne.update.$set.doneAt instanceof Date);
+    assert.equal(writes.find(w => w.updateOne.filter._id === 'talabat:store:9').updateOne.update.$set.doneAt, undefined);
+    assert.deepEqual(t.metaFor('store:').map(x => x.unit).sort(), ['store:1', 'store:9']);
+    assert.equal(createRefreshTracker('x', 0, [{ _id: 'x:a', platform: 'x', unit: 'a', doneAt: now }], null, now).isFresh('a'), false); // 0 h = always refresh
+  });
+
+  test('default window is a week; env overrides', () => {
+    assert.equal(groceryFreshHours({}), 168);
+    assert.equal(groceryFreshHours({ GROCERY_FRESH_HOURS: '24' }), 24);
+    assert.equal(groceryFreshHours({ GROCERY_FRESH_HOURS: 'abc' }), 168);
+  });
+
+  test('Carrefour Now skips fresh categories and marks only fully crawled ones done', async () => {
+    const pages: Record<string, string> = {};
+    const t = createRefreshTracker('carrefour-now', 168, [{ _id: 'c:cat:FRESH', platform: 'carrefour-now', unit: 'cat:FRESH', doneAt: ago(1) }], null, now);
+    const fetched: string[] = [];
+    const r = await collectCarrefourNow({
+      categories: [{ code: 'FRESH', subCategory: 'Snacks' } as any, { code: 'EMPTY', subCategory: 'Snacks' } as any],
+      fetchHtml: async url => { fetched.push(url); return pages[url] ?? '<html></html>'; },
+      refresh: t, requestDelayMs: 0, logger: { log: () => {}, warn: () => {} },
+    });
+    assert.ok(fetched.every(u => !u.includes('FRESH')), 'fresh category not fetched');
+    assert.equal(r.pagesFetched, 1);
+    assert.equal(t.isFresh('cat:EMPTY'), false); // an empty first page is not "fully crawled"
+  });
+});

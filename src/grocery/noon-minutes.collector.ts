@@ -1,6 +1,8 @@
 import { fetchHTMLViaBrowser } from '../services/brightdata.service';
 import { fetchGroceryPageViaScrapeDo, scrapeDoEnabledFor } from '../services/scrapedo-transport';
 import { pushGroceryToDatabase } from './db/grocery-push';
+import { loadRefreshTracker, noRefreshTracker, type RefreshTracker } from './grocery-refresh';
+
 import {
   acquireLock,
   releaseLock,
@@ -39,6 +41,8 @@ export interface NoonCollectOptions {
   fetchHtml?: (url: string) => Promise<string>;
   logger?: Pick<Console, 'log' | 'warn'>;
   now?: Date;
+  /** Categories refreshed within GROCERY_FRESH_HOURS are skipped */
+  refresh?: RefreshTracker;
 }
 
 export interface NoonCollectResult {
@@ -63,6 +67,7 @@ export async function collectNoonMinutes(opts: NoonCollectOptions = {}): Promise
       fetchHTMLViaBrowser(url, NOON_PRODUCT_READY_SELECTOR, NOON_CRAWL_DEFAULTS.renderWaitMs, NOON_MINUTES_EXIT_COUNTRY));
   const logger = opts.logger ?? console;
   const observedAt = (opts.now ?? new Date()).toISOString();
+  const refresh = opts.refresh ?? noRefreshTracker('noon-minutes');
 
   const bundles: BundledProduct[] = [];
   const warnings: string[] = [];
@@ -72,6 +77,7 @@ export async function collectNoonMinutes(opts: NoonCollectOptions = {}): Promise
 
   for (const cat of categories) {
     if (pagesFetched >= max) break;
+    if (refresh.isFresh(`cat:${cat.slug}`)) continue;
     const url = noonCategoryUrl(cat.slug);
     let html: string;
     try {
@@ -103,6 +109,7 @@ export async function collectNoonMinutes(opts: NoonCollectOptions = {}): Promise
       });
       if (bundle) { bundles.push(bundle); added++; }
     }
+    if (parsed.items.length) refresh.done(`cat:${cat.slug}`);
     logger.log(`[noon] ${cat.slug} → ${parsed.items.length} items, +${added} new (${bundles.length} total, ${pagesFetched}/${max} renders)`);
     if (NOON_CRAWL_DEFAULTS.requestDelayMs > 0) await sleep(NOON_CRAWL_DEFAULTS.requestDelayMs);
   }
@@ -138,19 +145,23 @@ export async function runNoonMinutesJob(opts: NoonRunOptions = {}): Promise<Noon
   }
   clearStopSignal(NOON_STOP_FILE);
   try {
+    const refresh = dryRun ? undefined : await loadRefreshTracker('noon-minutes');
     const { bundles, pagesFetched, itemsSeen, warnings } = await collectNoonMinutes({
       max: opts.max,
       categories: opts.categories,
       logger,
+      refresh,
     });
+    if (refresh?.skipped) logger.log(`[noon] skipped ${refresh.skipped} categor(ies) refreshed within ${refresh.hours} h`);
     logger.log(`[noon] ${pagesFetched} categories, ${itemsSeen} items → ${bundles.length} bundles, dryRun=${dryRun}`);
     for (const w of warnings.slice(0, 20)) logger.warn(`[noon] warn: ${w}`);
 
     let productsPushed = 0;
-    if (!dryRun && bundles.length && !stopFileSet(NOON_STOP_FILE)) {
+    if (!dryRun && bundles.length) {
       const res: any = await pushGroceryToDatabase(bundles);
       productsPushed = (res.mongoInserted ?? 0) + (res.mongoUpdated ?? 0);
       logger.log(`[noon] pushed: ${res.mongoInserted ?? 0} new, ${res.mongoUpdated ?? 0} updated`);
+      await refresh?.save(); // categories count as refreshed only once their products are saved
     } else if (dryRun) {
       logger.log(`[noon] DRY RUN — ${bundles.length} products NOT pushed`);
       for (const b of bundles.slice(0, 10)) logger.log(`   • ${b.name} — ${b.retailers[0]?.currency} ${b.retailers[0]?.price}`);

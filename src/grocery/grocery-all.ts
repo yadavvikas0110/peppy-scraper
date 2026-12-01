@@ -16,7 +16,10 @@ export interface AllGroceryOptions {
   logger?: Pick<Console, 'log' | 'warn' | 'error'>;
 }
 
-export interface GroceryJobResult { productsPushed?: number }
+export interface GroceryJobResult { productsPushed?: number; requests?: number; pagesFetched?: number; storesFetched?: number }
+
+/** Whether a platform fetched anything this pass (false when everything was still fresh). */
+export const didWork = (r: GroceryJobResult | null): boolean => !!r && ((r.requests ?? 0) + (r.pagesFetched ?? 0) + (r.storesFetched ?? 0) > 0);
 
 /**
  * One grocery platform: its run function (takes its own lock, collects, pushes to grocery_products unless dryRun) and
@@ -58,6 +61,8 @@ export const GROCERY_JOB_KEYS = () => GROCERY_JOBS.map(j => j.key);
 export interface AllGrocerySummary {
   results: Record<string, GroceryJobResult | null>;
   totalPushed: number;
+  /** At least one platform fetched pages (false: everything refreshed within GROCERY_FRESH_HOURS) */
+  anyWork: boolean;
 }
 
 /**
@@ -94,5 +99,7 @@ export async function runAllGroceryJobs(opts: AllGroceryOptions = {}): Promise<A
     `[grocery-all] DONE — pushed=${totalPushed} (` +
       jobs.map(j => `${j.key}=${results[j.key] ? results[j.key]!.productsPushed ?? 0 : 'skipped/failed'}`).join(', ') + ')',
   );
-  return { results, totalPushed };
+  const anyWork = Object.values(results).some(didWork);
+  if (!anyWork) logger.log('[grocery-all] nothing due — every platform was refreshed within GROCERY_FRESH_HOURS');
+  return { results, totalPushed, anyWork };
 }

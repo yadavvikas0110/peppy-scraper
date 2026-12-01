@@ -23,6 +23,8 @@ import { areasForPass, loadAreas, readCursor, runArea, writeCursor, type AreaRes
  *   --max-credits N        Scrape.do credits per area for menu imports [DINING_AUTO_MAX_CREDITS_PER_AREA, 400]
  *   --concurrency N        restaurants imported at once [DINING_AUTO_CONCURRENCY, 5]
  *   --platforms a,b        only these platforms
+ *   --refresh-hours N      re-import stored restaurants whose menu is older than N hours [DINING_REFRESH_HOURS, 168; 0 = never]
+ *   --refresh-per-platform N  at most N refreshes per platform per area [DINING_AUTO_REFRESH_PER_PLATFORM, 30]
  *
  * Writes to the database in .env (prod needs CONFIRM_PRODUCTION_DB=yes). Stop: the stop file (API stop) or Ctrl+C.
  */
@@ -38,6 +40,8 @@ export interface DiningAutoArgs {
   maxCredits: number;
   concurrency: number;
   platforms?: DiningPlatform[];
+  refreshHours: number;
+  refreshPerPlatform: number;
 }
 
 export function parseDiningAutoArgs(argv: string[], env: NodeJS.ProcessEnv = process.env): DiningAutoArgs {
@@ -54,6 +58,8 @@ export function parseDiningAutoArgs(argv: string[], env: NodeJS.ProcessEnv = pro
     pages: fromEnv('DINING_AUTO_PAGES', 2, 1, 50),
     maxCredits: fromEnv('DINING_AUTO_MAX_CREDITS_PER_AREA', 400, 1, 100000),
     concurrency: fromEnv('DINING_AUTO_CONCURRENCY', 5, 1, 50),
+    refreshHours: fromEnv('DINING_REFRESH_HOURS', 168, 0, 24 * 30),
+    refreshPerPlatform: fromEnv('DINING_AUTO_REFRESH_PER_PLATFORM', 30, 0, 500),
   };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -65,6 +71,8 @@ export function parseDiningAutoArgs(argv: string[], env: NodeJS.ProcessEnv = pro
       case '--pages': args.pages = int(a, val(), 1, 50); break;
       case '--max-credits': args.maxCredits = int(a, val(), 1, 100000); break;
       case '--concurrency': args.concurrency = int(a, val(), 1, 50); break;
+      case '--refresh-hours': args.refreshHours = int(a, val(), 0, 24 * 30); break;
+      case '--refresh-per-platform': args.refreshPerPlatform = int(a, val(), 0, 500); break;
       case '--platforms': {
         const p = list(val());
         const bad = p.filter(x => !(DINING_PLATFORMS as readonly string[]).includes(x));
@@ -101,17 +109,24 @@ async function main(): Promise<number> {
     const db = await getMongoDb();
     await ensureImportQueueIndexes(db);
     const queue = getImportQueueCollection(db);
-    const cursor = args.areas?.length ? 0 : await readCursor(db);
-    const { picked, nextCursor } = areasForPass(areas, cursor, args.areas?.length ? args.areas.length : args.areasPerPass, args.areas);
-    console.log(`[dining-auto] database "${dbName}" — ${picked.length} area(s) this pass: ${picked.map(a => a.key).join(', ') || '—'}`);
-    if (!picked.length) return 1;
+    const explicit = !!args.areas?.length;
+    const cursor = explicit ? 0 : await readCursor(db);
+    // Every area in rotation order from the cursor; the pass works until `areasPerPass` areas had something to do
+    // (new restaurants or menus due for a refresh) or every area was checked once.
+    const { picked: order } = areasForPass(areas, cursor, explicit ? args.areas!.length : areas.length, args.areas);
+    const target = explicit ? order.length : args.areasPerPass;
+    console.log(`[dining-auto] database "${dbName}" — up to ${target} area(s) with work this pass, starting at ${order[0]?.key ?? '—'}`);
+    if (!order.length) return 1;
 
     const scrapeDo = createScrapeDoClient();
     const importClient = createScrapeDoClient({ env: { ...process.env, SCRAPE_DO_CONCURRENCY: String(args.concurrency) } });
     const results: AreaResult[] = [];
     const day = dubaiDay();
-    for (const area of picked) {
-      if (shouldStop()) break;
+    let visited = 0;
+    let active = 0;
+    let hardStop = false;
+    for (const area of order) {
+      if (shouldStop() || active >= target) break;
       const batchId = `auto-${day}-${area.key}`;
       const res = await runArea(area, {
         db, queue, shouldStop,
@@ -121,19 +136,25 @@ async function main(): Promise<number> {
           { batchId: batch, concurrency: args.concurrency, maxCredits: args.maxCredits, reserveCredits: 50 },
         ),
         link: batch => linkBatch(db, batch),
-      }, { batchId, perPlatform: args.perPlatform, defaultPages: args.pages, platforms: args.platforms });
+      }, { batchId, perPlatform: args.perPlatform, defaultPages: args.pages, platforms: args.platforms, refreshHours: args.refreshHours, refreshPerPlatform: args.refreshPerPlatform });
       results.push(res);
       await db.collection('dining_auto_runs').insertOne({ ...res, day, finishedAt: new Date() });
-      if (res.stopped && /QUOTA|AUTH|CONFIG|RESERVE/.test(res.stopped)) { console.warn(`[dining-auto] stopping the pass: ${res.stopped}`); break; }
+      // Quota / auth / reserve or a stop request end the pass (this area is continued next time). An area's own credit
+      // budget being reached is normal: its leftovers stay queued and are picked up by the area's next batch.
+      if (res.stopped && !/^BUDGET_REACHED/.test(String(res.stopped))) {
+        hardStop = /QUOTA|AUTH|CONFIG|RESERVE/.test(String(res.stopped));
+        break;
+      }
+      visited++;
+      if (res.queued > 0) active++;
     }
-    // Only move the cursor past areas that were fully handled.
-    if (!args.areas?.length) {
-      const done = results.filter(r => !r.stopped).length;
-      await writeCursor(db, done === picked.length ? nextCursor : (cursor + done));
-    }
-    const t = results.reduce((s, r) => ({ imported: s.imported + r.imported, credits: s.credits + r.creditsUsed, linked2: s.linked2 + r.groupsWithTwoPlatforms }), { imported: 0, credits: 0, linked2: 0 });
-    console.log(`[dining-auto] pass done: ${results.length} area(s), ${t.imported} restaurants imported, ${t.linked2} group(s) on 2+ platforms, ${t.credits} credits`);
-    return shouldStop() ? 3 : 0;
+    // Move the cursor past the areas that were fully handled
+    if (!explicit) await writeCursor(db, (cursor + visited) % Math.max(1, areas.filter(a => a.enabled !== false).length));
+    const t = results.reduce((s, r) => ({ imported: s.imported + r.imported, refreshed: s.refreshed + (r.refreshQueued ?? 0), credits: s.credits + r.creditsUsed, linked2: s.linked2 + r.groupsWithTwoPlatforms }), { imported: 0, refreshed: 0, credits: 0, linked2: 0 });
+    console.log(`[dining-auto] pass done: ${results.length} area(s) checked, ${active} with work — ${t.imported} restaurants imported (${t.refreshed} of them queued as menu refreshes), ${t.linked2} group(s) on 2+ platforms, ${t.credits} credits${hardStop ? ' — stopped by Scrape.do limits' : ''}`);
+    if (shouldStop()) return 3;
+    // 4 = every area checked and none had new restaurants or menus due (the 24/7 loop waits AUTO_LOOP_IDLE_MINUTES)
+    return active === 0 && visited === order.length ? 4 : 0;
   } finally {
     releaseLock(DINING_AUTO_LOCK_FILE);
     clearStopSignal(DINING_AUTO_STOP_FILE);

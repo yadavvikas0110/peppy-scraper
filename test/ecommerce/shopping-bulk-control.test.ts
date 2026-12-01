@@ -173,7 +173,7 @@ describe('shopping bulk CLI defaults from env', () => {
 
   test('unset env keeps the built-in defaults; a bad value is reported by name', () => {
     const a = parseArgs([], {});
-    assert.deepEqual([a.freshHours, a.count, a.maxPages, a.categoryConcurrency, a.productConcurrency], [72, undefined, 50, 2, 3]);
+    assert.deepEqual([a.freshHours, a.count, a.maxPages, a.categoryConcurrency, a.productConcurrency], [168, undefined, 50, 2, 3]);
     assert.throws(() => parseArgs([], { SHOPPING_BULK_FRESH_HOURS: 'abc' }), /SHOPPING_BULK_FRESH_HOURS/);
   });
 });
@@ -206,5 +206,26 @@ describe('pipeline locks after a restart', () => {
     const h = harness();
     fs.writeFileSync(path.join(h.dir, 'bulk.lock'), JSON.stringify({ pid: process.pid, startedAt: '2026-11-30T09:48:31Z', mode: 'shopping-bulk', host: 'previous-container' }));
     assert.equal(h.ctl.start({}).started, true);
+  });
+});
+
+import { createAutoLoopController } from '../../src/utils/auto-loop.control';
+
+describe('24/7 loop: nothing due', () => {
+  test('the idle exit code waits AUTO_LOOP_IDLE_MINUTES, even with interval 0', () => {
+    const timers: Array<{ ms: number }> = [];
+    const kids: any[] = [];
+    const ctl = createAutoLoopController({
+      name: 't', command: () => ({ cmd: 'node', args: [] }), parseOptions: () => ({ options: {} }), argsFor: () => [],
+      intervalEnv: 'T_INTERVAL', stopFiles: [], lockFiles: [], idleExitCode: 4,
+    }, {
+      outputDir: fs.mkdtempSync(path.join(os.tmpdir(), 'idle-')), env: { T_INTERVAL: '0', AUTO_LOOP_IDLE_MINUTES: '30' }, log: () => {},
+      spawn: () => { const c = new FakeChild(); kids.push(c); return c as any; },
+      setTimer: (_fn, ms) => { timers.push({ ms }); return 0; }, clearTimer: () => {},
+    });
+    ctl.start({});
+    kids[0].exit(4);
+    assert.equal(timers[0].ms, 30 * 60 * 1000);
+    assert.equal(ctl.status().lastPass?.exitCode, 4);
   });
 });

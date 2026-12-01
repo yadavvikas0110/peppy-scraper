@@ -1,5 +1,7 @@
 import { fetchHTMLViaUnlocker } from '../services/brightdata.service';
 import { fetchGroceryPageViaScrapeDo, scrapeDoEnabledFor } from '../services/scrapedo-transport';
+import { loadRefreshTracker, noRefreshTracker, type RefreshTracker } from './grocery-refresh';
+
 import { pushGroceryToDatabase } from './db/grocery-push';
 import {
   acquireLock,
@@ -48,6 +50,8 @@ export interface DeliverooCollectOptions {
   fetchHtml?: (url: string) => Promise<string>;
   logger?: Pick<Console, 'log' | 'warn'>;
   now?: Date;
+  /** Stores refreshed within GROCERY_FRESH_HOURS are skipped */
+  refresh?: RefreshTracker;
 }
 
 export interface DeliverooCollectResult {
@@ -70,6 +74,7 @@ export async function collectDeliverooGrocery(
   const logger = opts.logger ?? console;
   const observedAt = (opts.now ?? new Date()).toISOString();
 
+  const refresh = opts.refresh ?? noRefreshTracker('deliveroo');
   const bundles: BundledProduct[] = [];
   const warnings: string[] = [];
   const seenSku = new Set<string>();
@@ -79,6 +84,7 @@ export async function collectDeliverooGrocery(
   for (const storeUrl of storeUrls) {
     if (bundles.length >= max) break;
     const url = ensureEnglish(storeUrl);
+    if (refresh.isFresh(`store:${url}`)) continue;
     let html: string;
     try {
       html = await fetchHtml(url);
@@ -109,6 +115,7 @@ export async function collectDeliverooGrocery(
       });
       if (bundle) bundles.push(bundle);
     }
+    if (parsed.items.length && bundles.length < max) refresh.done(`store:${url}`);
     logger.log(`[deliveroo] ${url} → ${parsed.items.length} items (${bundles.length}/${max} collected)`);
     if (DELIVEROO_CRAWL_DEFAULTS.requestDelayMs > 0) await sleep(DELIVEROO_CRAWL_DEFAULTS.requestDelayMs);
   }
@@ -147,18 +154,21 @@ export async function runDeliverooGroceryJob(opts: DeliverooRunOptions = {}): Pr
   }
   clearStopSignal(DELIVEROO_STOP_FILE);
   try {
+    const refresh = dryRun ? undefined : await loadRefreshTracker('deliveroo');
     const { bundles, storesFetched, itemsSeen, warnings } = await collectDeliverooGrocery(
       opts.storeUrls ?? DELIVEROO_PILOT_STORES,
-      { max: opts.max, logger },
+      { max: opts.max, logger, refresh },
     );
+    if (refresh?.skipped) logger.log(`[deliveroo] skipped ${refresh.skipped} store(s) refreshed within ${refresh.hours} h`);
     logger.log(`[deliveroo] ${storesFetched} stores, ${itemsSeen} items → ${bundles.length} bundles, dryRun=${dryRun}`);
     for (const w of warnings.slice(0, 20)) logger.warn(`[deliveroo] warn: ${w}`);
 
     let productsPushed = 0;
-    if (!dryRun && bundles.length && !stopFileSet(DELIVEROO_STOP_FILE)) {
+    if (!dryRun && bundles.length) {
       const res: any = await pushGroceryToDatabase(bundles);
       productsPushed = (res.mongoInserted ?? 0) + (res.mongoUpdated ?? 0);
       logger.log(`[deliveroo] pushed: ${res.mongoInserted ?? 0} new, ${res.mongoUpdated ?? 0} updated`);
+      await refresh?.save();
     } else if (dryRun) {
       logger.log(`[deliveroo] DRY RUN — ${bundles.length} products NOT pushed`);
       for (const b of bundles.slice(0, 10)) logger.log(`   • ${b.name} — ${b.retailers[0]?.currency} ${b.retailers[0]?.price}`);

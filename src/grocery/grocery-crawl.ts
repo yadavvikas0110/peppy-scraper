@@ -1,4 +1,5 @@
 import { fetchHTMLViaUnlocker } from '../services/brightdata.service';
+import { loadRefreshTracker, noRefreshTracker, type RefreshTracker } from './grocery-refresh';
 import { fetchGroceryPageViaScrapeDo, scrapeDoEnabledFor } from '../services/scrapedo-transport';
 import { pushGroceryToDatabase } from './db/grocery-push';
 import { acquireLock, releaseLock, clearStopSignal, shouldStop as stopFileSet } from '../utils/stop-signal';
@@ -29,6 +30,8 @@ export interface GroceryCrawlOptions {
   now?: Date;
   /** Cooperative stop (e.g. from /api/grocery/stop). */
   shouldStop?: () => boolean;
+  /** Refresh-after-N-hours state: areas and stores refreshed recently are skipped (src/grocery/grocery-refresh.ts) */
+  refresh?: RefreshTracker;
 }
 
 export interface GroceryCrawlProgress {
@@ -102,6 +105,7 @@ export async function crawlTalabatGrocery(opts: GroceryCrawlOptions = {}): Promi
   const logger = opts.logger ?? console;
   const observedAt = (opts.now ?? new Date()).toISOString();
   const shouldStop = opts.shouldStop ?? (() => false);
+  const refresh = opts.refresh ?? noRefreshTracker('talabat');
 
   const p: GroceryCrawlProgress = {
     areasScanned: 0, storesFound: 0, storesCrawled: 0, subcategories: 0, pagesFetched: 0,
@@ -145,15 +149,31 @@ export async function crawlTalabatGrocery(opts: GroceryCrawlOptions = {}): Promi
   const stores = new Map<string, StoreRef & { aid: string }>();
   for (const area of areas) {
     if (p.requests >= maxRequests || shouldStop()) break;
+    // Area scanned within the refresh window: reuse the stores found then instead of reading its pages again
+    if (refresh.isFresh(`area:${area.id}`)) {
+      for (const { meta } of refresh.metaFor('store:')) {
+        if (meta.aid === area.id && typeof meta.branchId === 'string' && !stores.has(meta.branchId)) {
+          stores.set(meta.branchId, { branchId: meta.branchId, storeUrl: String(meta.storeUrl), aid: area.id });
+        }
+      }
+      p.areasScanned++;
+      continue;
+    }
+    let complete = false;
     for (let page = 1; page <= d.maxAreaPages; page++) {
       const html = await get(areaUrl(area, page));
       if (!html) break;
       const { stores: refs, maxPage } = parseAreaStoreRefs(html, TALABAT_ORIGIN);
-      for (const r of refs) if (!stores.has(r.branchId)) stores.set(r.branchId, { ...r, aid: area.id });
-      if (page >= maxPage) break;
+      for (const r of refs) {
+        if (!stores.has(r.branchId)) stores.set(r.branchId, { ...r, aid: area.id });
+        refresh.remember(`store:${r.branchId}`, { branchId: r.branchId, storeUrl: r.storeUrl, aid: area.id });
+      }
+      if (page >= maxPage || page === d.maxAreaPages) { complete = true; break; }
     }
+    if (complete) refresh.done(`area:${area.id}`);
     p.areasScanned++;
   }
+  await refresh.save();
   p.storesFound = stores.size;
   logger.log(`[grocery-crawl] discovered ${p.storesFound} unique stores across ${p.areasScanned} area(s)`);
 
@@ -163,6 +183,7 @@ export async function crawlTalabatGrocery(opts: GroceryCrawlOptions = {}): Promi
     if (p.requests >= maxRequests) { p.capReached = true; break; }
     if (shouldStop()) { p.stopped = true; break; }
     if (crawled >= maxStores) break;
+    if (refresh.isFresh(`store:${store.branchId}`)) continue; // refreshed within GROCERY_FRESH_HOURS
 
     // The catalogue is location-gated: the store page only renders its category tree with ?aid=.
     const storeHtml = await get(`${store.storeUrl}?aid=${store.aid}`);
@@ -207,6 +228,12 @@ export async function crawlTalabatGrocery(opts: GroceryCrawlOptions = {}): Promi
         page++;
       } while (page <= pageCount && page <= MAX_SUBCAT_PAGES); // anti-runaway stop (not a budget cap)
     }
+    // Whole store done (not cut short by the cap or a stop): save its products, then remember it as refreshed
+    if (!p.capReached && !p.stopped) {
+      await flush(true);
+      refresh.done(`store:${store.branchId}`, { branchId: store.branchId, storeUrl: store.storeUrl, aid: store.aid });
+      await refresh.save();
+    }
   }
 
   await flush(true);
@@ -227,7 +254,10 @@ export async function runGroceryCrawlJob(opts: GroceryCrawlOptions = {}): Promis
   }
   clearStopSignal();
   try {
-    return await crawlTalabatGrocery({ ...opts, shouldStop: opts.shouldStop ?? stopFileSet });
+    const refresh = opts.refresh ?? (opts.dryRun ? undefined : await loadRefreshTracker('talabat'));
+    const progress = await crawlTalabatGrocery({ ...opts, refresh, shouldStop: opts.shouldStop ?? stopFileSet });
+    if (refresh?.skipped) logger.log(`[grocery-crawl] skipped ${refresh.skipped} area(s)/store(s) refreshed within ${refresh.hours} h`);
+    return progress;
   } finally {
     releaseLock();
     clearStopSignal();

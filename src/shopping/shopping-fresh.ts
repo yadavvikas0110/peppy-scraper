@@ -26,10 +26,10 @@ export interface FreshIndex {
 }
 
 /**
- * Per-platform skip windows. Platforms that cost ~10 Scrape.do credits per product page (UAE / residential proxies)
- * are refreshed less often by default. Override with SHOPPING_BULK_FRESH_HOURS_BY_PLATFORM="homecentre:168,ounass:72".
+ * Per-platform skip windows on top of SHOPPING_BULK_FRESH_HOURS (default 168 h = weekly for every platform).
+ * Override with SHOPPING_BULK_FRESH_HOURS_BY_PLATFORM="homecentre:336,noon:72".
  */
-export const DEFAULT_PLATFORM_FRESH_HOURS: Record<string, number> = { homecentre: 168, ounass: 168, carrefour: 168 };
+export const DEFAULT_PLATFORM_FRESH_HOURS: Record<string, number> = {};
 
 export function parsePlatformFreshHours(raw: string | undefined, defaults: Record<string, number> = DEFAULT_PLATFORM_FRESH_HOURS): Record<string, number> {
   const out: Record<string, number> = { ...defaults };

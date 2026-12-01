@@ -43,7 +43,8 @@ export function createGroceryAutoController(deps: AutoLoopDeps = {}) {
     stopFiles: [...new Set(GROCERY_JOBS.map(j => j.stopFile))],
     // Talabat shares the legacy pipeline lock, so it is left out here: a held lock only makes that one platform skip.
     lockFiles: [NOON_LOCK_FILE, DELIVEROO_LOCK_FILE, CARREFOUR_NOW_LOCK_FILE],
-    exitOutcome: { 0: 'finished', 1: 'failed (every platform failed or was skipped)' },
+    exitOutcome: { 0: 'finished', 1: 'failed (every platform failed or was skipped)', 4: 'nothing due (all refreshed within GROCERY_FRESH_HOURS)' },
+    idleExitCode: 4,
   }, deps);
 }
 

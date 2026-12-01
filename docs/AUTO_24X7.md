@@ -18,6 +18,17 @@ Start bodies (all optional — otherwise the env defaults in `.env.example`):
 * grocery: `platforms` (e.g. `["talabat","noon-minutes"]`), `intervalHours`
 * dining: `areas`, `platforms`, `areasPerPass`, `perPlatform`, `pages`, `maxCredits`, `concurrency`, `intervalHours`
 
+## Refresh after N hours (default: once a week)
+
+| Module | Setting | What is skipped until it is due |
+|---|---|---|
+| Shopping | `SHOPPING_BULK_FRESH_HOURS=168` (+ optional `SHOPPING_BULK_FRESH_HOURS_BY_PLATFORM`) | products scraped within the window |
+| Grocery | `GROCERY_FRESH_HOURS=168` | Talabat areas and stores, noon Minutes / Carrefour Now categories, Deliveroo Hop stores refreshed within the window (state in `grocery_refresh_state`; a capped Talabat crawl continues with the stores it has not reached) |
+| Dining | `DINING_REFRESH_HOURS=168`, `DINING_AUTO_REFRESH_PER_PLATFORM=30` | stored restaurants whose menu was scraped within the window; older ones are re-imported (oldest first) after the new restaurants of each area |
+
+A grocery or dining pass with nothing new and nothing due exits with "nothing due" and the loop waits `AUTO_LOOP_IDLE_MINUTES`
+(default 60) before checking again, even with interval 0.
+
 Stop never kills work half-way: the pass in progress finishes what is in flight (shopping: pages, dining: restaurants
 being imported, then links them) and exits; no further pass starts.
 

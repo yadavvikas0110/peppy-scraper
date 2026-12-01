@@ -51,6 +51,8 @@ export interface AutoLoopConfig<O extends { intervalHours?: number }> {
   exitOutcome?: Record<number, string>;
   /** Extra env for the child */
   childEnv?: Record<string, string>;
+  /** Exit code meaning "nothing was due": the next pass waits at least AUTO_LOOP_IDLE_MINUTES (default 60) */
+  idleExitCode?: number;
 }
 
 export interface AutoLoopDeps {
@@ -136,14 +138,21 @@ export function createAutoLoopController<O extends { intervalHours?: number }>(c
     return (env.AUTO_LOOP_FAILURE_BACKOFF_MINUTES?.trim() && Number.isFinite(n) && n >= 0 ? n : 15) * 60 * 1000;
   };
 
-  function scheduleNext(failed = false): void {
+  const idleMs = () => {
+    const n = Number(env.AUTO_LOOP_IDLE_MINUTES);
+    return (env.AUTO_LOOP_IDLE_MINUTES?.trim() && Number.isFinite(n) && n >= 0 ? n : 60) * 60 * 1000;
+  };
+
+  function scheduleNext(failed = false, idle = false): void {
     if (!state?.enabled || shuttingDown) return;
     const hours = interval(state.options);
-    const ms = Math.max(Math.round(hours * 3600 * 1000), failed ? failureBackoffMs() : 0);
+    const ms = Math.max(Math.round(hours * 3600 * 1000), failed ? failureBackoffMs() : 0, idle ? idleMs() : 0);
     nextPassAt = new Date(now().getTime() + ms).toISOString();
     log(failed && ms > hours * 3600 * 1000
       ? `${tag} the pass failed — next try at ${nextPassAt} (back-off ${Math.round(ms / 60000)} min)`
-      : `${tag} next pass at ${nextPassAt} (every ${hours} h after the previous pass ends)`);
+      : idle && ms > hours * 3600 * 1000
+        ? `${tag} nothing was due — next check at ${nextPassAt}`
+        : `${tag} next pass at ${nextPassAt} (every ${hours} h after the previous pass ends)`);
     timer = setTimer(() => { timer = null; nextPassAt = undefined; runPass(); }, ms);
   }
 
@@ -189,8 +198,9 @@ export function createAutoLoopController<O extends { intervalHours?: number }>(c
       log(`${tag} pass ${passes} ended: ${outcome}`);
       child = null;
       currentPass = undefined;
-      // 0 = finished, 3/130 = stopped on request; anything else (or a crash) counts as failed
-      scheduleNext(!!error || code === null || ![0, 3, 130].includes(code));
+      // 0 = finished, 3/130 = stopped on request, idleExitCode = nothing due; anything else (or a crash) counts as failed
+      const idle = config.idleExitCode !== undefined && code === config.idleExitCode;
+      scheduleNext(!idle && (!!error || code === null || ![0, 3, 130].includes(code)), idle);
     };
     proc.on('exit', code => finish(code));
     proc.on('error', err => finish(null, err.message));

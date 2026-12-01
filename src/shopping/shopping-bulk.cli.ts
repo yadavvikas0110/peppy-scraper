@@ -92,8 +92,8 @@ export interface CliArgs {
  * Defaults come from the environment so a server can be tuned without changing its start command;
  * command-line flags still win. Unset / empty variables fall back to the built-in default.
  *
- *   SHOPPING_BULK_FRESH_HOURS            skip products scraped within this many hours (default 72, 0 = rescrape all)
- *   SHOPPING_BULK_FRESH_HOURS_BY_PLATFORM  per-platform windows, e.g. "homecentre:168,ounass:168,carrefour:168" (those are the defaults)
+ *   SHOPPING_BULK_FRESH_HOURS            skip products scraped within this many hours (default 168 = weekly, 0 = rescrape all)
+ *   SHOPPING_BULK_FRESH_HOURS_BY_PLATFORM  per-platform overrides, e.g. "homecentre:336,noon:72" (none by default)
  *   SHOPPING_BULK_COUNT                  products per platform per category (default: the catalog's count)
  *   SHOPPING_BULK_MAX_PAGES              listing pages to look through per platform for new products (default 50)
  *   SHOPPING_BULK_CATEGORY_CONCURRENCY   categories in parallel (default 2)
@@ -115,7 +115,7 @@ export function parseArgs(argv: string[], env: NodeJS.ProcessEnv = process.env):
     categoryConcurrency: fromEnv('SHOPPING_BULK_CATEGORY_CONCURRENCY', 2, 1, 10),
     productConcurrency: fromEnv('SHOPPING_BULK_PRODUCT_CONCURRENCY', 3, 1, 20),
     dryRun: false, catalog: DEFAULT_CATALOG_FILE, includeDisabled: false, list: false,
-    freshHours: fromEnv('SHOPPING_BULK_FRESH_HOURS', 72, 0, 24 * 30),
+    freshHours: fromEnv('SHOPPING_BULK_FRESH_HOURS', 168, 0, 24 * 30),
     maxPages: fromEnv('SHOPPING_BULK_MAX_PAGES', 50, 1, 200),
   };
   const list = (v: string | undefined) => (v ?? '').split(',').map(s => s.trim()).filter(Boolean);

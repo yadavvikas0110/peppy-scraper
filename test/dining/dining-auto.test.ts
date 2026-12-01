@@ -10,6 +10,8 @@ function matches(doc: any, filter: any): boolean {
   return Object.entries(filter).every(([k, v]: [string, any]) => {
     if (k === '$or') return (v as any[]).some(f => matches(doc, f));
     if (v && typeof v === 'object' && '$in' in v) return v.$in.includes(doc[k]);
+    if (v && typeof v === 'object' && '$nin' in v) return !v.$nin.includes(doc[k]);
+    if (v && typeof v === 'object' && '$ne' in v) return doc[k] !== v.$ne;
     return doc[k] === v;
   });
 }
@@ -22,7 +24,12 @@ function fakeCollection(docs: any[] = []) {
       let upserted = 0;
       if (!d && opts.upsert) { d = { _id: `id${docs.length + 1}`, ...filter, ...(update.$setOnInsert ?? {}) }; docs.push(d); upserted = 1; }
       if (d) Object.assign(d, update.$set ?? {});
-      return { upsertedCount: upserted, modifiedCount: d ? 1 : 0 };
+      return { upsertedCount: upserted, modifiedCount: d ? 1 : 0, matchedCount: d ? 1 : 0 };
+    },
+    async updateMany(filter: any, update: any) {
+      const hit = docs.filter(x => matches(x, filter));
+      for (const d of hit) Object.assign(d, update.$set ?? {});
+      return { modifiedCount: hit.length };
     },
   };
 }
@@ -171,5 +178,57 @@ describe('bulk import never crashes the batch', () => {
     assert.equal(summary.attempted, 2);
     assert.equal(summary.failed, 2);
     assert.ok(queue.docs.every(d => d.status === 'failed'), 'nothing left "running"');
+  });
+});
+
+import { selectBatch } from '../../src/dining/bulk/dining-auto';
+
+describe('dining refresh after N hours', () => {
+  const now = new Date('2026-12-01T12:00:00Z');
+  const hoursAgo = (h: number) => new Date(now.getTime() - h * 3600 * 1000);
+  const cand = (platform: string, id: string) => ({ platform, platformRestaurantId: id, name: `R${id}`, url: `https://${platform}/${id}`, sourceUrl: 'x' }) as any;
+
+  test('stored restaurants with a menu older than the window are re-queued (oldest first, both locales again); recent ones are not', async () => {
+    const queue = fakeCollection([
+      { _id: 'a', platform: 'talabat', platformRestaurantId: 'old', status: 'imported', batchId: 'auto-old', locales: { en: { status: 'succeeded' } } },
+      { _id: 'b', platform: 'talabat', platformRestaurantId: 'older', status: 'imported', batchId: 'auto-old', locales: { en: { status: 'succeeded' } } },
+      { _id: 'c', platform: 'talabat', platformRestaurantId: 'recent', status: 'imported', batchId: 'auto-old', locales: {} },
+      { _id: 'd', platform: 'talabat', platformRestaurantId: 'new1', name: 'New One', status: 'discovered', locales: {} },
+    ]);
+    const restaurants = fakeCollection([
+      { platform: 'talabat', platformRestaurantId: 'old', lastScrapedAtByLocale: { en: hoursAgo(200) } },
+      { platform: 'talabat', platformRestaurantId: 'older', lastScrapedAtByLocale: { en: hoursAgo(400) } },
+      { platform: 'talabat', platformRestaurantId: 'recent', lastScrapedAtByLocale: { en: hoursAgo(10) } },
+    ]);
+    const db = { collection: () => restaurants } as any;
+    const r = await selectBatch(db, queue as any, ['old', 'older', 'recent', 'new1'].map(id => cand('talabat', id)), 'auto-now', { perPlatform: 10, refreshHours: 168, refreshPerPlatform: 1, now });
+    assert.deepEqual(r, { added: 1, refreshed: 1 });
+    const byId = Object.fromEntries(queue.docs.map(d => [d.platformRestaurantId, d]));
+    assert.equal(byId.new1.status, 'queued');
+    assert.equal(byId.older.status, 'queued'); // the oldest menu wins the single refresh slot
+    assert.deepEqual(byId.older.locales, {});
+    assert.equal(byId.older.batchId, 'auto-now');
+    assert.equal(byId.old.status, 'imported'); // over the per-platform refresh limit this time
+    assert.equal(byId.recent.status, 'imported');
+  });
+
+  test('refreshHours 0 never refreshes; restaurants left queued by an earlier batch are carried over', async () => {
+    const queue = fakeCollection([
+      { _id: 'a', platform: 'careem', platformRestaurantId: 'left', status: 'queued', batchId: 'auto-yesterday', locales: {} },
+      { _id: 'b', platform: 'careem', platformRestaurantId: 'stale', status: 'imported', locales: {} },
+    ]);
+    const restaurants = fakeCollection([{ platform: 'careem', platformRestaurantId: 'stale', lastScrapedAtByLocale: { en: hoursAgo(999) } }]);
+    const r = await selectBatch({ collection: () => restaurants } as any, queue as any, [cand('careem', 'left'), cand('careem', 'stale')], 'auto-today', { perPlatform: 5, refreshHours: 0, now });
+    assert.deepEqual(r, { added: 1, refreshed: 0 });
+    assert.equal(queue.docs[0].batchId, 'auto-today');
+    assert.equal(queue.docs[1].status, 'imported');
+  });
+
+  test('CLI and API carry the refresh settings (default weekly)', () => {
+    assert.equal(parseDiningAutoArgs([], {}).refreshHours, 168);
+    assert.equal(parseDiningAutoArgs(['--refresh-hours', '0'], {}).refreshHours, 0);
+    assert.equal(parseDiningAutoArgs([], { DINING_REFRESH_HOURS: '72', DINING_AUTO_REFRESH_PER_PLATFORM: '5' }).refreshPerPlatform, 5);
+    const o = parseDiningAutoOptions({ refreshHours: 48, refreshPerPlatform: 10 });
+    assert.deepEqual(diningArgsFor((o as any).options), ['--refresh-hours', '48', '--refresh-per-platform', '10']);
   });
 });

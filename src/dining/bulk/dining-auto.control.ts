@@ -17,11 +17,14 @@ export interface DiningAutoOptions {
   pages?: number;
   maxCredits?: number;
   concurrency?: number;
+  refreshHours?: number;
+  refreshPerPlatform?: number;
   intervalHours?: number;
 }
 
 const LIMITS = {
-  areasPerPass: [1, 500], perPlatform: [1, 500], pages: [1, 50], maxCredits: [1, 100000], concurrency: [1, 50], intervalHours: [0, 24 * 7],
+  areasPerPass: [1, 500], perPlatform: [1, 500], pages: [1, 50], maxCredits: [1, 100000], concurrency: [1, 50],
+  refreshHours: [0, 24 * 30], refreshPerPlatform: [0, 500], intervalHours: [0, 24 * 7],
 } as const;
 
 export function parseDiningAutoOptions(body: any): { options: DiningAutoOptions } | { error: string } {
@@ -47,6 +50,8 @@ export function diningArgsFor(o: DiningAutoOptions): string[] {
   if (o.pages !== undefined) a.push('--pages', String(o.pages));
   if (o.maxCredits !== undefined) a.push('--max-credits', String(o.maxCredits));
   if (o.concurrency !== undefined) a.push('--concurrency', String(o.concurrency));
+  if (o.refreshHours !== undefined) a.push('--refresh-hours', String(o.refreshHours));
+  if (o.refreshPerPlatform !== undefined) a.push('--refresh-per-platform', String(o.refreshPerPlatform));
   return a;
 }
 
@@ -60,7 +65,8 @@ export function createDiningAutoController(deps: AutoLoopDeps = {}) {
     defaultIntervalHours: 1,
     stopFiles: [DINING_AUTO_STOP_FILE],
     lockFiles: [DINING_AUTO_LOCK_FILE],
-    exitOutcome: { 0: 'finished', 1: 'failed', 2: 'skipped (another dining-auto run holds the lock)', 3: 'stopped', 130: 'stopped' },
+    exitOutcome: { 0: 'finished', 1: 'failed', 2: 'skipped (another dining-auto run holds the lock)', 3: 'stopped', 4: 'nothing due (no new restaurants, menus refreshed within DINING_REFRESH_HOURS)', 130: 'stopped' },
+    idleExitCode: 4,
   }, deps);
 }
 

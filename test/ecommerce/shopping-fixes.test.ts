@@ -94,9 +94,9 @@ describe('images already on S3 are not uploaded again', () => {
 });
 
 describe('per-platform refresh windows', () => {
-  test('defaults refresh Home Centre, Ounass and Carrefour weekly; env overrides and validates', () => {
-    assert.deepEqual(parsePlatformFreshHours(undefined), { homecentre: 168, ounass: 168, carrefour: 168 });
-    assert.deepEqual(parsePlatformFreshHours('ounass:72, noon:12'), { homecentre: 168, ounass: 72, carrefour: 168, noon: 12 });
+  test('no per-platform overrides by default (everything weekly); env overrides and validates', () => {
+    assert.deepEqual(parsePlatformFreshHours(undefined), {});
+    assert.deepEqual(parsePlatformFreshHours('ounass:72, noon:12'), { ounass: 72, noon: 12 });
     assert.throws(() => parsePlatformFreshHours('noon:abc'), /bad entry/);
   });
 

@@ -1,0 +1,111 @@
+import { getMongoDb } from '../shared/db/mongo';
+
+/**
+ * "Refresh after N hours" for grocery: every platform remembers when it last finished each unit it crawls
+ * (a Talabat area or store, a noon Minutes / Carrefour Now category, a Deliveroo Hop store) and skips units refreshed
+ * within GROCERY_FRESH_HOURS (default 168 = once a week). A capped crawl therefore continues with the units it has not
+ * reached yet on the next pass instead of starting from the same ones again.
+ *
+ * Collection grocery_refresh_state: { _id: "<platform>:<unit>", platform, unit, doneAt, meta? }.
+ * `meta` carries what a later pass needs without re-fetching (e.g. a Talabat store's URL and area).
+ */
+
+export const GROCERY_REFRESH_COLLECTION = 'grocery_refresh_state';
+export const DEFAULT_GROCERY_FRESH_HOURS = 168;
+
+export function groceryFreshHours(env: NodeJS.ProcessEnv = process.env): number {
+  const raw = env.GROCERY_FRESH_HOURS?.trim();
+  const n = Number(raw);
+  return raw && Number.isFinite(n) && n >= 0 && n <= 24 * 30 ? n : DEFAULT_GROCERY_FRESH_HOURS;
+}
+
+export interface RefreshTracker {
+  readonly platform: string;
+  readonly hours: number;
+  /** Finished within the window: skip it this pass */
+  isFresh(unit: string): boolean;
+  /** Mark a unit finished now (optionally with data a later pass reuses) */
+  done(unit: string, meta?: Record<string, unknown>): void;
+  /** Store data for a unit without marking it finished (e.g. a store found on an area page) */
+  remember(unit: string, meta: Record<string, unknown>): void;
+  /** Stored data of every unit whose name starts with `prefix` */
+  metaFor(prefix: string): Array<{ unit: string; meta: Record<string, unknown> }>;
+  /** Write pending changes (never throws) */
+  save(): Promise<void>;
+  readonly skipped: number;
+}
+
+interface StateDoc { _id: string; platform: string; unit: string; doneAt?: Date; meta?: Record<string, unknown> }
+
+export interface StateCollection {
+  find(filter: object): { toArray(): Promise<any[]> };
+  bulkWrite(ops: any[], opts?: object): Promise<unknown>;
+}
+
+/** Tracker that never skips and stores nothing (dry runs, tests, or when the database is unavailable). */
+export function noRefreshTracker(platform: string): RefreshTracker {
+  return {
+    platform, hours: 0, skipped: 0,
+    isFresh: () => false, done: () => {}, remember: () => {}, metaFor: () => [], save: async () => {},
+  };
+}
+
+export function createRefreshTracker(platform: string, hours: number, docs: StateDoc[], col: StateCollection | null, now: Date = new Date()): RefreshTracker {
+  const cutoff = now.getTime() - hours * 3600 * 1000;
+  const state = new Map<string, StateDoc>();
+  for (const d of docs) if (d?.unit) state.set(d.unit, d);
+  const pending = new Map<string, { doneAt?: Date; meta?: Record<string, unknown> }>();
+  let skipped = 0;
+  const t: RefreshTracker = {
+    platform, hours,
+    get skipped() { return skipped; },
+    isFresh(unit) {
+      if (hours <= 0) return false;
+      const at = state.get(unit)?.doneAt;
+      const fresh = !!at && new Date(at).getTime() >= cutoff;
+      if (fresh) skipped++;
+      return fresh;
+    },
+    done(unit, meta) {
+      const doneAt = new Date();
+      const prev = state.get(unit);
+      state.set(unit, { _id: `${platform}:${unit}`, platform, unit, doneAt, meta: meta ?? prev?.meta });
+      pending.set(unit, { ...pending.get(unit), doneAt, ...(meta ? { meta } : {}) });
+    },
+    remember(unit, meta) {
+      const prev = state.get(unit);
+      state.set(unit, { _id: `${platform}:${unit}`, platform, unit, doneAt: prev?.doneAt, meta });
+      pending.set(unit, { ...pending.get(unit), meta });
+    },
+    metaFor(prefix) {
+      return [...state.values()].filter(d => d.unit.startsWith(prefix) && d.meta).map(d => ({ unit: d.unit, meta: d.meta! }));
+    },
+    async save() {
+      if (!col || !pending.size) { pending.clear(); return; }
+      const ops = [...pending.entries()].map(([unit, p]) => ({
+        updateOne: {
+          filter: { _id: `${platform}:${unit}` },
+          update: { $set: { platform, unit, ...(p.doneAt ? { doneAt: p.doneAt } : {}), ...(p.meta ? { meta: p.meta } : {}) } },
+          upsert: true,
+        },
+      }));
+      pending.clear();
+      try { await col.bulkWrite(ops, { ordered: false }); } catch (e: any) { console.warn(`[grocery-refresh] state not saved: ${e?.message ?? e}`); }
+    },
+  };
+  return t;
+}
+
+/** Tracker for a platform's write run. Falls back to "refresh everything" if the state cannot be read. */
+export async function loadRefreshTracker(platform: string, opts: { hours?: number; db?: { collection(name: string): any }; now?: Date } = {}): Promise<RefreshTracker> {
+  const hours = opts.hours ?? groceryFreshHours();
+  try {
+    const db = opts.db ?? (await getMongoDb());
+    const col = db.collection(GROCERY_REFRESH_COLLECTION) as StateCollection;
+    const docs = await col.find({ platform }).toArray();
+    return createRefreshTracker(platform, hours, docs, col, opts.now);
+  } catch (e: any) {
+    console.warn(`[grocery-refresh] ${platform}: refresh state unavailable (${e?.message ?? e}) — refreshing everything`);
+    return noRefreshTracker(platform);
+  }
+}
