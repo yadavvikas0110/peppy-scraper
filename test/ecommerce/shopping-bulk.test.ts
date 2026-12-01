@@ -432,3 +432,43 @@ describe('repeat runs do not pay again for fresh products', () => {
     assert.deepEqual(seen, [['function', true, 7], ['undefined', undefined, undefined]]);
   });
 });
+
+describe('platform lane: parallel listing pages', () => {
+  const listing = (prefix: string) => Array.from({ length: 4 }, (_, i) => `<a href="/dp/B0${prefix}${String(i).padStart(6, '0')}">x</a>`).join('');
+
+  test('listingConcurrency fetches pages together, keeps page order, stops at the empty page', async () => {
+    let inFlight = 0;
+    let peak = 0;
+    const fetched: number[] = [];
+    const r = await scrapeBulk({ ...job, category: 'parallel listing phone', count: 100 }, laneDeps({
+      listingConcurrency: 3,
+      fetchSearchHtml: async (url, ctx) => {
+        inFlight++; peak = Math.max(peak, inFlight);
+        await tick();
+        inFlight--;
+        const n = ctx!.page!;
+        fetched.push(n);
+        return n <= 4 ? listing(`P${n}`) : '<html><title>end</title></html>';
+      },
+    }));
+    assert.equal(peak, 3);
+    assert.deepEqual(fetched.sort((a, b) => a - b), [1, 2, 3, 4, 5, 6]); // two batches of 3; page 5 is empty
+    assert.equal(r.siteResults[0].links, 16); // pages 1–4 × 4 links, nothing after the empty page
+  });
+
+  test('stops as soon as enough links are collected, even mid-batch', async () => {
+    const r = await scrapeBulk({ ...job, category: 'parallel listing enough', count: 6 }, laneDeps({
+      listingConcurrency: 4,
+      fetchSearchHtml: async (_url, ctx) => listing(`Q${ctx!.page}`),
+    }));
+    assert.equal(r.siteResults[0].links, 6);
+  });
+
+  test('a failed page ends pagination after the pages before it', async () => {
+    const r = await scrapeBulk({ ...job, category: 'parallel listing failure', count: 100 }, laneDeps({
+      listingConcurrency: 3,
+      fetchSearchHtml: async (_url, ctx) => { if (ctx!.page === 2) throw new Error('boom'); return listing(`R${ctx!.page}`); },
+    }));
+    assert.equal(r.siteResults[0].links, 4); // only page 1 counted
+  });
+});

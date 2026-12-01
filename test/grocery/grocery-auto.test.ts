@@ -129,3 +129,32 @@ describe('grocery refresh after N hours', () => {
     assert.equal(t.isFresh('cat:EMPTY'), false); // an empty first page is not "fully crawled"
   });
 });
+
+import { crawlTalabatGrocery } from '../../src/grocery/grocery-crawl';
+
+describe('Talabat Mart: several stores at once', () => {
+  test('stores are crawled concurrently and each store is marked refreshed', async () => {
+    let inFlight = 0;
+    let peak = 0;
+    const fetched: string[] = [];
+    const tracker = createRefreshTracker('talabat', 168, [], null);
+    const areaHtml = 'AREA';
+    const fetchHtml = async (url: string) => {
+      inFlight++; peak = Math.max(peak, inFlight);
+      await new Promise(r => setImmediate(r));
+      inFlight--;
+      fetched.push(url);
+      return url.includes('AREA') ? areaHtml : '<html></html>';
+    };
+    // Five stores known from an earlier area scan (fresh area → no listing request needed)
+    for (let i = 1; i <= 5; i++) tracker.remember(`store:${i}`, { branchId: String(i), storeUrl: `https://www.talabat.com/uae/grocery/${i}/s${i}`, aid: '1' });
+    tracker.done('area:1');
+    const p = await crawlTalabatGrocery({
+      areas: [{ id: '1', slug: 'a', name: 'A' } as any], dryRun: true, fetchHtml, storeConcurrency: 3, refresh: tracker,
+      logger: { log: () => {}, warn: () => {}, error: () => {} },
+    });
+    assert.equal(p.storesCrawled, 5);
+    assert.ok(peak >= 2 && peak <= 3, `peak ${peak}`);
+    for (let i = 1; i <= 5; i++) assert.equal(tracker.isFresh(`store:${i}`), true);
+  });
+});

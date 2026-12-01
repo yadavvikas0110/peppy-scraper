@@ -115,6 +115,8 @@ export interface BulkRunOptions {
   categoryConcurrency?: number;
   /** Product pages at once per platform lane (default 3) */
   productConcurrency?: number;
+  /** Listing pages at once per platform lane (default 1) */
+  listingConcurrency?: number;
   /** Override every category's count (pilots) */
   countPerPlatform?: number;
   /** Scrape and bundle only: no S3 upload, no database write */
@@ -244,7 +246,7 @@ export async function runShoppingBulk(options: BulkRunOptions, deps: BulkRunDeps
         count: options.countPerPlatform ?? c.count,
         allowUnsupported: true,
       }, {
-        ...deps.bulkDeps, shouldStop: deps.shouldStop, productConcurrency,
+        ...deps.bulkDeps, shouldStop: deps.shouldStop, productConcurrency, listingConcurrency: Math.max(1, options.listingConcurrency ?? 1),
         ...(options.isFresh ? { shouldSkipUrl: options.isFresh, discoverPastFresh: true, maxListingPages: options.maxListingPages } : {}),
       });
     } catch (e: any) {

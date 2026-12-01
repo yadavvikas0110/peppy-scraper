@@ -79,6 +79,7 @@ export interface CliArgs {
   count?: number;
   categoryConcurrency: number;
   productConcurrency: number;
+  listingConcurrency: number;
   dryRun: boolean;
   catalog: string;
   includeDisabled: boolean;
@@ -96,8 +97,9 @@ export interface CliArgs {
  *   SHOPPING_BULK_FRESH_HOURS_BY_PLATFORM  per-platform overrides, e.g. "homecentre:336,noon:72" (none by default)
  *   SHOPPING_BULK_COUNT                  products per platform per category (default: the catalog's count)
  *   SHOPPING_BULK_MAX_PAGES              listing pages to look through per platform for new products (default 50)
- *   SHOPPING_BULK_CATEGORY_CONCURRENCY   categories in parallel (default 2)
- *   SHOPPING_BULK_PRODUCT_CONCURRENCY    product pages in parallel per platform (default 3)
+ *   SHOPPING_BULK_CATEGORY_CONCURRENCY   categories in parallel (default 2, max 50)
+ *   SHOPPING_BULK_PRODUCT_CONCURRENCY    product pages in parallel per platform (default 3, max 50)
+ *   SHOPPING_BULK_LISTING_CONCURRENCY    listing pages in parallel per platform (default 4, max 10)
  */
 export function parseArgs(argv: string[], env: NodeJS.ProcessEnv = process.env): CliArgs {
   const int = (name: string, v: string | undefined, min: number, max: number) => {
@@ -112,8 +114,9 @@ export function parseArgs(argv: string[], env: NodeJS.ProcessEnv = process.env):
   const envCount = env.SHOPPING_BULK_COUNT?.trim() ? fromEnv('SHOPPING_BULK_COUNT', 0, 1, 500) : undefined;
   const args: CliArgs = {
     count: envCount,
-    categoryConcurrency: fromEnv('SHOPPING_BULK_CATEGORY_CONCURRENCY', 2, 1, 10),
-    productConcurrency: fromEnv('SHOPPING_BULK_PRODUCT_CONCURRENCY', 3, 1, 20),
+    categoryConcurrency: fromEnv('SHOPPING_BULK_CATEGORY_CONCURRENCY', 2, 1, 50),
+    productConcurrency: fromEnv('SHOPPING_BULK_PRODUCT_CONCURRENCY', 3, 1, 50),
+    listingConcurrency: fromEnv('SHOPPING_BULK_LISTING_CONCURRENCY', 4, 1, 10),
     dryRun: false, catalog: DEFAULT_CATALOG_FILE, includeDisabled: false, list: false,
     freshHours: fromEnv('SHOPPING_BULK_FRESH_HOURS', 168, 0, 24 * 30),
     maxPages: fromEnv('SHOPPING_BULK_MAX_PAGES', 50, 1, 200),
@@ -132,8 +135,9 @@ export function parseArgs(argv: string[], env: NodeJS.ProcessEnv = process.env):
         break;
       }
       case '--count': args.count = int('--count', val(), 1, 500); break;
-      case '--category-concurrency': args.categoryConcurrency = int('--category-concurrency', val(), 1, 10); break;
-      case '--product-concurrency': args.productConcurrency = int('--product-concurrency', val(), 1, 20); break;
+      case '--category-concurrency': args.categoryConcurrency = int('--category-concurrency', val(), 1, 50); break;
+      case '--product-concurrency': args.productConcurrency = int('--product-concurrency', val(), 1, 50); break;
+      case '--listing-concurrency': args.listingConcurrency = int('--listing-concurrency', val(), 1, 10); break;
       case '--dry-run': args.dryRun = true; break;
       case '--catalog': args.catalog = val(); break;
       case '--include-disabled': args.includeDisabled = true; break;
@@ -226,6 +230,7 @@ async function main(): Promise<number> {
       categories,
       categoryConcurrency: args.categoryConcurrency,
       productConcurrency: args.productConcurrency,
+      listingConcurrency: args.listingConcurrency,
       countPerPlatform: args.count,
       dryRun: args.dryRun,
       isFresh,

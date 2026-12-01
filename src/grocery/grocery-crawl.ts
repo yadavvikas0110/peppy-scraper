@@ -22,6 +22,8 @@ export interface GroceryCrawlOptions {
   maxRequests?: number;
   /** Limit stores crawled — use a small value (e.g. 1) for a cheap smoke run. */
   maxStores?: number;
+  /** Stores crawled at once (default GROCERY_STORE_CONCURRENCY, 8) */
+  storeConcurrency?: number;
   pushBatchSize?: number;
   /** When true, scrape + map but write nothing to the DB. */
   dryRun?: boolean;
@@ -99,6 +101,7 @@ export async function crawlTalabatGrocery(opts: GroceryCrawlOptions = {}): Promi
   const areas = opts.areas ?? resolveDubaiAreas();
   const maxRequests = opts.maxRequests ?? d.maxRequests;
   const maxStores = opts.maxStores ?? Infinity;
+  const storeConcurrency = opts.storeConcurrency ?? d.storeConcurrency;
   const pushBatchSize = opts.pushBatchSize ?? d.pushBatchSize;
   const dryRun = opts.dryRun ?? false;
   const fetchHtml = opts.fetchHtml ?? (scrapeDoEnabledFor('talabat') ? fetchGroceryPageViaScrapeDo : fetchHTMLViaUnlocker);
@@ -177,18 +180,16 @@ export async function crawlTalabatGrocery(opts: GroceryCrawlOptions = {}): Promi
   p.storesFound = stores.size;
   logger.log(`[grocery-crawl] discovered ${p.storesFound} unique stores across ${p.areasScanned} area(s)`);
 
-  // ── 2. Crawl each store → subcategories → paginated listings ──
-  let crawled = 0;
-  for (const store of stores.values()) {
-    if (p.requests >= maxRequests) { p.capReached = true; break; }
-    if (shouldStop()) { p.stopped = true; break; }
-    if (crawled >= maxStores) break;
-    if (refresh.isFresh(`store:${store.branchId}`)) continue; // refreshed within GROCERY_FRESH_HOURS
+  // ── 2. Crawl stores → subcategories → paginated listings, `storeConcurrency` stores at a time ──
+  // Pushes run one after another (serial chain) so two stores never write the same product at once.
+  let flushChain: Promise<void> = Promise.resolve();
+  const flushSerial = (force = false) => (flushChain = flushChain.then(() => flush(force)));
 
+  const crawlStore = async (store: StoreRef & { aid: string }): Promise<void> => {
     // The catalogue is location-gated: the store page only renders its category tree with ?aid=.
     const storeHtml = await get(`${store.storeUrl}?aid=${store.aid}`);
-    if (!storeHtml) continue;
-    crawled++; p.storesCrawled++;
+    if (!storeHtml) return;
+    p.storesCrawled++;
 
     // Prefer the __NEXT_DATA__ category tree; fall back to subcategory anchors in the page HTML.
     const fromData = parseStoreSubcategories(storeHtml)
@@ -196,9 +197,10 @@ export async function crawlTalabatGrocery(opts: GroceryCrawlOptions = {}): Promi
     const subUrls = fromData.length ? fromData : parseStoreSubcategoryHrefs(storeHtml, TALABAT_ORIGIN);
     logger.log(`[grocery-crawl] store ${store.branchId}: ${subUrls.length} subcategories via ${fromData.length ? 'next-data' : 'anchors'} (${p.requests}/${maxRequests} requests)`);
 
+    let cut = false;
     for (const base of subUrls) {
-      if (p.requests >= maxRequests) { p.capReached = true; break; }
-      if (shouldStop()) { p.stopped = true; break; }
+      if (p.requests >= maxRequests) { p.capReached = true; cut = true; break; }
+      if (shouldStop()) { p.stopped = true; cut = true; break; }
       p.subcategories++;
       const categorySlug = categorySlugOf(base);
       let page = 1;
@@ -206,7 +208,7 @@ export async function crawlTalabatGrocery(opts: GroceryCrawlOptions = {}): Promi
       do {
         const url = withPage(base, page);
         const html = await get(url);
-        if (!html) break;
+        if (!html) { if (p.capReached || p.stopped) cut = true; break; }
         p.pagesFetched++;
         const parsed = parseTalabatGrocery(html, url);
         pageCount = parsed.pageCount || 1;
@@ -224,18 +226,40 @@ export async function crawlTalabatGrocery(opts: GroceryCrawlOptions = {}): Promi
           });
           if (bundle) buffer.push(bundle);
         }
-        await flush();
+        await flushSerial();
         page++;
       } while (page <= pageCount && page <= MAX_SUBCAT_PAGES); // anti-runaway stop (not a budget cap)
+      if (cut) break;
     }
     // Whole store done (not cut short by the cap or a stop): save its products, then remember it as refreshed
-    if (!p.capReached && !p.stopped) {
-      await flush(true);
+    if (!cut) {
+      await flushSerial(true);
       refresh.done(`store:${store.branchId}`, { branchId: store.branchId, storeUrl: store.storeUrl, aid: store.aid });
       await refresh.save();
     }
-  }
+  };
 
+  const pending = [...stores.values()];
+  let started = 0;
+  await Promise.all(Array.from({ length: Math.max(1, storeConcurrency) }, async () => {
+    for (;;) {
+      if (p.requests >= maxRequests) { p.capReached = true; return; }
+      if (shouldStop()) { p.stopped = true; return; }
+      if (started >= maxStores) return;
+      const store = pending.shift();
+      if (!store) return;
+      if (refresh.isFresh(`store:${store.branchId}`)) continue; // refreshed within GROCERY_FRESH_HOURS
+      started++;
+      try {
+        await crawlStore(store);
+      } catch (e: any) {
+        p.errors.push(`store ${store.branchId} failed: ${e?.message ?? e}`);
+        logger.warn(`[grocery-crawl] store ${store.branchId} failed: ${e?.message ?? e}`);
+      }
+    }
+  }));
+
+  await flushChain;
   await flush(true);
   logger.log(`[grocery-crawl] done — stores ${p.storesCrawled}/${p.storesFound}, items ${p.itemsSeen}, pushed ${p.productsPushed}, requests ${p.requests}${p.capReached ? ' (CAP REACHED)' : ''}${p.stopped ? ' (STOPPED)' : ''}`);
   return p;

@@ -15,13 +15,14 @@ export interface AutoOptions {
   platforms?: string[];
   categoryConcurrency?: number;
   productConcurrency?: number;
+  listingConcurrency?: number;
   maxPages?: number;
   freshHours?: number;
   intervalHours?: number;
 }
 
 const LIMITS = {
-  count: [1, 500], categoryConcurrency: [1, 10], productConcurrency: [1, 20],
+  count: [1, 500], categoryConcurrency: [1, 50], productConcurrency: [1, 50], listingConcurrency: [1, 10],
   maxPages: [1, 200], freshHours: [0, 24 * 30], intervalHours: [0, 24 * 7],
 } as const;
 
@@ -49,6 +50,7 @@ export function cliArgsFor(o: AutoOptions): string[] {
   if (o.count !== undefined) a.push('--count', String(o.count));
   if (o.categoryConcurrency !== undefined) a.push('--category-concurrency', String(o.categoryConcurrency));
   if (o.productConcurrency !== undefined) a.push('--product-concurrency', String(o.productConcurrency));
+  if (o.listingConcurrency !== undefined) a.push('--listing-concurrency', String(o.listingConcurrency));
   if (o.maxPages !== undefined) a.push('--max-pages', String(o.maxPages));
   if (o.freshHours !== undefined) a.push('--fresh-hours', String(o.freshHours));
   return a;

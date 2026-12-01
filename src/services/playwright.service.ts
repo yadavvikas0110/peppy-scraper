@@ -224,6 +224,11 @@ export interface BulkScrapeDeps {
   discoverPastFresh?: boolean;
   /** Listing pages per site per job when discoverPastFresh is on (default 15) */
   maxListingPages?: number;
+  /**
+   * Listing pages fetched at once per site (default 1). Pages are still processed in order with the same stop rules
+   * (empty page, only duplicates, enough links, page cap); at most this many − 1 pages past the end are fetched.
+   */
+  listingConcurrency?: number;
 }
 
 export const defaultBulkScrapeDeps: BulkScrapeDeps = {
@@ -303,9 +308,11 @@ async function scrapeOneSite(opts: ScrapeOneSiteOptions, deps: BulkScrapeDeps): 
       allLinks = await siteConfig.collectLinks(category, count);
     } else {
       const collectedLinks = new Set<string>();
+      const batchSize = Math.max(1, Math.floor(deps.listingConcurrency ?? 1));
       let pageNum = 1;
+      let done = false;
 
-      while (collectedLinks.size < count) {
+      while (!done && collectedLinks.size < count) {
         if (pageNum > maxPages) {
           console.log(`[${site}] Reached ${maxPages} listing pages — ${collectedLinks.size} new, ${skippedFresh.size} still fresh.`);
           break;
@@ -313,48 +320,58 @@ async function scrapeOneSite(opts: ScrapeOneSiteOptions, deps: BulkScrapeDeps): 
         if (deps.shouldStop()) {
           return { site, status: 'stopped', scraped: 0, failed: 0, reason: 'stop signal during link collection' };
         }
-        const searchUrl = categoryUrlBuilder
-          ? categoryUrlBuilder(pageNum)
-          : siteConfig.buildSearchUrl(category, pageNum);
-        console.log(`[${site}] Fetching page ${pageNum}: ${searchUrl}`);
-
-        let pageHtml: string;
-        try {
-          pageHtml = await deps.fetchSearchHtml(searchUrl, { page: pageNum });
-        } catch (e: any) {
-          if (isStopError(e)) {
-            return { site, status: 'stopped', scraped: 0, failed: 0, reason: e.message };
+        // Fetch the next pages together, then walk them in page order exactly as before
+        const pages = Array.from({ length: Math.min(batchSize, maxPages - pageNum + 1) }, (_, k) => pageNum + k);
+        const fetched = await Promise.all(pages.map(async n => {
+          const searchUrl = categoryUrlBuilder ? categoryUrlBuilder(n) : siteConfig.buildSearchUrl(category, n);
+          console.log(`[${site}] Fetching page ${n}: ${searchUrl}`);
+          try {
+            return { n, searchUrl, html: await deps.fetchSearchHtml(searchUrl, { page: n }) };
+          } catch (e: any) {
+            return { n, searchUrl, error: e };
           }
-          searchError = e.message;
-          console.error(`[${site}] Search page ${pageNum} failed: ${e.message}`);
-          break;
+        }));
+
+        for (const { n, searchUrl, html, error } of fetched as Array<{ n: number; searchUrl: string; html?: string; error?: any }>) {
+          if (collectedLinks.size >= count) { done = true; break; }
+          if (error) {
+            if (isStopError(error)) {
+              return { site, status: 'stopped', scraped: 0, failed: 0, reason: error.message };
+            }
+            searchError = error.message;
+            console.error(`[${site}] Search page ${n} failed: ${error.message}`);
+            done = true;
+            break;
+          }
+          const pageHtml = html!;
+          const newLinks = siteConfig.parseSearchLinks(pageHtml, searchUrl);
+          console.log(`[${site}] Page ${n} → ${newLinks.length} links`);
+
+          if (newLinks.length === 0) {
+            const title = pageHtml.match(/<title[^>]*>([^<]*)/i)?.[1] ?? 'unknown';
+            console.log(`[${site}] Empty page — title: "${title}". Stopping pagination.`);
+            done = true;
+            break;
+          }
+
+          const prevSize = collectedLinks.size;
+          const prevFresh = skippedFresh.size;
+          for (const link of newLinks) {
+            if (collectedLinks.size >= count) break;
+            if (deeper && !collectedLinks.has(link) && deps.shouldSkipUrl!(site, link)) { skippedFresh.add(link); continue; }
+            collectedLinks.add(link);
+          }
+
+          // All returned links were already seen — pagination exhausted
+          if (collectedLinks.size === prevSize && skippedFresh.size === prevFresh) {
+            console.log(`[${site}] Page ${n} returned only duplicates — stopping pagination.`);
+            done = true;
+            break;
+          }
         }
 
-        const newLinks = siteConfig.parseSearchLinks(pageHtml, searchUrl);
-        console.log(`[${site}] Page ${pageNum} → ${newLinks.length} links`);
-
-        if (newLinks.length === 0) {
-          const title = pageHtml.match(/<title[^>]*>([^<]*)/i)?.[1] ?? 'unknown';
-          console.log(`[${site}] Empty page — title: "${title}". Stopping pagination.`);
-          break;
-        }
-
-        const prevSize = collectedLinks.size;
-        const prevFresh = skippedFresh.size;
-        for (const link of newLinks) {
-          if (collectedLinks.size >= count) break;
-          if (deeper && !collectedLinks.has(link) && deps.shouldSkipUrl!(site, link)) { skippedFresh.add(link); continue; }
-          collectedLinks.add(link);
-        }
-
-        // All returned links were already seen — pagination exhausted
-        if (collectedLinks.size === prevSize && skippedFresh.size === prevFresh) {
-          console.log(`[${site}] Page ${pageNum} returned only duplicates — stopping pagination.`);
-          break;
-        }
-
-        pageNum++;
-        await new Promise(r => setTimeout(r, 300 + Math.random() * 300));
+        pageNum += pages.length;
+        if (!done) await new Promise(r => setTimeout(r, 300 + Math.random() * 300));
       }
 
       allLinks = Array.from(collectedLinks).slice(0, count);
