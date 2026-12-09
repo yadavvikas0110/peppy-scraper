@@ -12,6 +12,9 @@
  *   --catalog <file>                      catalog file (default config/shopping-catalog.json)
  *   --include-disabled                    also run categories with "enabled": false
  *   --list                                print the plan (categories × platforms, data source) and exit
+ *   --new-only                            skip every product already in the database (no refreshes)
+ *   --sorts "amazon:price-asc|newest"     extra search orders per keyword ("none" = default order only)
+ *   --chunk 100                           store run statistics every N categories (0 = once, at the end of the pass)
  *
  * Stop: Ctrl+C / SIGTERM, or `npm run shopping:bulk:stop` — the current pages finish, checkpoints are
  * kept, nothing from an interrupted category is written; the next run resumes it.
@@ -30,7 +33,11 @@ import {
   acquireLock, clearStopSignal, releaseLock, shouldStop as stopFileExists,
   SHOPPING_BULK_LOCK_FILE, SHOPPING_BULK_STOP_FILE,
 } from '../utils/stop-signal';
-import { loadCatalog, runShoppingBulk, selectCategories, DEFAULT_CATALOG_FILE, BulkRunReport } from './shopping-bulk';
+import {
+  loadCatalog, runShoppingBulk, selectCategories, DEFAULT_CATALOG_FILE, BulkRunReport, CatalogCategory,
+  expandSortVariants, parseSortVariants, DEFAULT_SORT_VARIANTS,
+} from './shopping-bulk';
+import { envFlag } from './shopping-fresh';
 import { BULK_DAILY, BULK_RUNS, ensureStatsIndexes, recordBulkRun } from './shopping-bulk.store';
 import { closeMongo, getMongoDb } from '../shared/db/mongo';
 import { getScrapeObsRecorder } from '../observability/scrape-obs.recorder';
@@ -87,6 +94,12 @@ export interface CliArgs {
   /** Skip products scraped within this many hours (0 = scrape everything again) */
   freshHours: number;
   maxPages: number;
+  /** Skip every product already stored, however old (no refreshes) */
+  newOnly: boolean;
+  /** Extra search orders, "amazon:price-asc|price-desc,noon:price-asc" ("none" = off) */
+  sorts: string;
+  /** Categories per stored run (statistics are written after each chunk); 0 = the whole pass is one run */
+  chunk: number;
 }
 
 /**
@@ -100,6 +113,9 @@ export interface CliArgs {
  *   SHOPPING_BULK_CATEGORY_CONCURRENCY   categories in parallel (default 2, max 50)
  *   SHOPPING_BULK_PRODUCT_CONCURRENCY    product pages in parallel per platform (default 3, max 50)
  *   SHOPPING_BULK_LISTING_CONCURRENCY    listing pages in parallel per platform (default 4, max 10)
+ *   SHOPPING_BULK_NEW_ONLY               true = skip every product already in the database (no refreshes)
+ *   SHOPPING_BULK_SORTS                  extra search orders per keyword (default "amazon:price-asc|price-desc|newest|reviews"; "none" = off)
+ *   SHOPPING_BULK_CHUNK                  store run statistics every N categories (default 100; 0 = once per pass)
  */
 export function parseArgs(argv: string[], env: NodeJS.ProcessEnv = process.env): CliArgs {
   const int = (name: string, v: string | undefined, min: number, max: number) => {
@@ -120,6 +136,9 @@ export function parseArgs(argv: string[], env: NodeJS.ProcessEnv = process.env):
     dryRun: false, catalog: DEFAULT_CATALOG_FILE, includeDisabled: false, list: false,
     freshHours: fromEnv('SHOPPING_BULK_FRESH_HOURS', 168, 0, 24 * 30),
     maxPages: fromEnv('SHOPPING_BULK_MAX_PAGES', 50, 1, 200),
+    newOnly: envFlag(env.SHOPPING_BULK_NEW_ONLY),
+    sorts: env.SHOPPING_BULK_SORTS?.trim() || DEFAULT_SORT_VARIANTS,
+    chunk: fromEnv('SHOPPING_BULK_CHUNK', 100, 0, 100000),
   };
   const list = (v: string | undefined) => (v ?? '').split(',').map(s => s.trim()).filter(Boolean);
   for (let i = 0; i < argv.length; i++) {
@@ -144,6 +163,9 @@ export function parseArgs(argv: string[], env: NodeJS.ProcessEnv = process.env):
       case '--list': args.list = true; break;
       case '--fresh-hours': args.freshHours = int('--fresh-hours', val(), 0, 24 * 30); break;
       case '--max-pages': args.maxPages = int('--max-pages', val(), 1, 200); break;
+      case '--new-only': args.newOnly = true; break;
+      case '--sorts': args.sorts = val() ?? ''; break;
+      case '--chunk': args.chunk = int('--chunk', val(), 0, 100000); break;
       default: throw new Error(`Unknown option ${a}`);
     }
   }
@@ -159,7 +181,7 @@ export function transportOf(site: SiteKey, env: NodeJS.ProcessEnv = process.env)
 function printPlan(categories: ReturnType<typeof selectCategories>, env: NodeJS.ProcessEnv): void {
   for (const c of categories) {
     const { supported, unsupported } = partitionSites(c.platforms, env);
-    const how = (p: SiteKey) => (c.categoryKey && SITES[p].categories?.[c.categoryKey] ? 'category page' : `search "${c.category}"`);
+    const how = (p: SiteKey) => (c.categoryKey && SITES[p].categories?.[c.categoryKey] ? 'category page' : `search "${c.category}"${c.sort ? ` sorted ${c.sort}` : ''}`);
     console.log(`${c.key}  [${c.broadCategory} > ${c.subCategory}]  ×${c.count}${c.enabled === false ? '  (disabled)' : ''}`);
     for (const p of supported) console.log(`    ✓ ${p.padEnd(12)} ${transportOf(p, env).padEnd(12)} ${how(p)}`);
     for (const u of unsupported) console.log(`    ✗ ${u.site.padEnd(12)} ${u.reason}`);
@@ -168,7 +190,9 @@ function printPlan(categories: ReturnType<typeof selectCategories>, env: NodeJS.
 
 async function main(): Promise<number> {
   const args = parseArgs(process.argv.slice(2));
-  const categories = selectCategories(loadCatalog(args.catalog), { keys: args.categories, platforms: args.platforms, includeDisabled: args.includeDisabled });
+  const selected = selectCategories(loadCatalog(args.catalog), { keys: args.categories, platforms: args.platforms, includeDisabled: args.includeDisabled });
+  const categories = expandSortVariants(selected, args.sorts.trim().toLowerCase() === 'none' ? {} : parseSortVariants(args.sorts));
+  if (categories.length > selected.length) console.log(`[bulk] ${selected.length} categories + ${categories.length - selected.length} extra search orders (${args.sorts})`);
   if (!categories.length) throw new Error('Nothing to run: no category matches the filters');
   if (args.list) { printPlan(categories, process.env); return 0; }
 
@@ -199,7 +223,13 @@ async function main(): Promise<number> {
 
   // Products observed recently are not paid for again; pagination goes deeper for new ones instead
   let isFresh: ((site: SiteKey, url: string) => boolean) | undefined;
-  if (args.freshHours > 0) {
+  if (args.newOnly) {
+    const { loadKnownIndex } = await import('./shopping-fresh');
+    // Must not fall back to "scrape everything": new-only exists to stop paying for products we already have
+    const index = await loadKnownIndex((await getMongoDb()).collection('products_clean'));
+    isFresh = index.isFresh;
+    console.log(`[bulk] NEW ONLY — skipping every product already in the database (${index.size} offer keys); up to ${args.maxPages} listing pages per platform to find new ones`);
+  } else if (args.freshHours > 0) {
     try {
       const { loadFreshIndex, parsePlatformFreshHours } = await import('./shopping-fresh');
       const perPlatform = parsePlatformFreshHours(process.env.SHOPPING_BULK_FRESH_HOURS_BY_PLATFORM);
@@ -225,9 +255,11 @@ async function main(): Promise<number> {
   process.on('SIGINT', onSignal);
   process.on('SIGTERM', onSignal);
 
-  try {
-    const report = await runShoppingBulk({
-      categories,
+  const stop = () => interrupted > 0 || stopFileExists(SHOPPING_BULK_STOP_FILE);
+  const trigger = process.env.pm_id !== undefined || process.env.SHOPPING_BULK_TRIGGER === 'cron' ? 'cron' : 'manual';
+  const chunks = chunkList(categories, args.chunk > 0 ? args.chunk : categories.length);
+  const runChunk = (list: CatalogCategory[], chunkRehoster: typeof rehoster) => runShoppingBulk({
+      categories: list,
       categoryConcurrency: args.categoryConcurrency,
       productConcurrency: args.productConcurrency,
       listingConcurrency: args.listingConcurrency,
@@ -238,23 +270,58 @@ async function main(): Promise<number> {
     }, {
       scrapeBulk,
       bulkDeps: defaultBulkScrapeDeps,
-      rehoster,
+      rehoster: chunkRehoster,
       imageMap,
       push,
-      shouldStop: () => interrupted > 0 || stopFileExists(SHOPPING_BULK_STOP_FILE),
+      shouldStop: stop,
       now: () => new Date(),
       env: process.env,
       log: console,
-      scrapeDoUsage: () => ({ ...scrapeDoUsage(), images: scrapeDoImageUsage }),
+      scrapeDoUsage: () => ({ ...scrapeDoUsage(), images: { ...scrapeDoImageUsage } }),
     });
-    // PM2 (24/7 mode) sets pm_id; a run started by hand is "manual"
-    await storeStats(report, process.env.pm_id !== undefined || process.env.SHOPPING_BULK_TRIGGER === 'cron' ? 'cron' : 'manual');
-    return report.status === 'complete' || report.status === 'partial' ? 0 : report.status === 'stopped' ? 3 : 1;
+
+  try {
+    // One stored run per chunk, so daily statistics appear while a long pass is still going.
+    // Scrape.do counters are process-wide: each chunk stores only what it added.
+    const statuses: BulkRunReport['status'][] = [];
+    let usageBefore: unknown = { ...scrapeDoUsage(), images: { ...scrapeDoImageUsage } };
+    for (const [i, list] of chunks.entries()) {
+      if (stop()) { statuses.push('stopped'); break; }
+      if (chunks.length > 1) console.log(`[bulk] chunk ${i + 1}/${chunks.length}: ${list.length} categories`);
+      const report = await runChunk(list, i === 0 || args.dryRun ? rehoster : createS3Rehoster());
+      const usageAfter = report.scrapeDo;
+      report.scrapeDo = usageDelta(usageAfter, usageBefore);
+      usageBefore = usageAfter;
+      // PM2 (24/7 mode) sets pm_id; a run started by hand is "manual"
+      await storeStats(report, trigger);
+      statuses.push(report.status);
+      if (report.status === 'stopped') break;
+    }
+    const overall = statuses.includes('stopped') ? 'stopped'
+      : statuses.every(x => x === 'complete') ? 'complete'
+      : statuses.some(x => x === 'complete' || x === 'partial') ? 'partial' : 'failed';
+    return overall === 'complete' || overall === 'partial' ? 0 : overall === 'stopped' ? 3 : 1;
   } finally {
     releaseLock(SHOPPING_BULK_LOCK_FILE);
     clearStopSignal(SHOPPING_BULK_STOP_FILE);
     await closeMongo().catch(() => {});
   }
+}
+
+export function chunkList<T>(items: T[], size: number): T[][] {
+  const n = Math.max(1, size);
+  const out: T[][] = [];
+  for (let i = 0; i < items.length; i += n) out.push(items.slice(i, i + n));
+  return out;
+}
+
+/** after − before for every number in a (nested) counters object; other values are taken from `after`. */
+export function usageDelta(after: any, before: any): any {
+  if (typeof after === 'number') return after - (typeof before === 'number' ? before : 0);
+  if (!after || typeof after !== 'object' || Array.isArray(after)) return after;
+  const out: any = {};
+  for (const [k, v] of Object.entries(after)) out[k] = usageDelta(v, before && typeof before === 'object' ? before[k] : undefined);
+  return out;
 }
 
 if (require.main === module) {

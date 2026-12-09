@@ -14,7 +14,7 @@ in `output/<module>.auto.json`, so a deploy or restart resumes the loops that we
 
 Start bodies (all optional — otherwise the env defaults in `.env.example`):
 
-* shopping: `count`, `categories`, `platforms`, `categoryConcurrency`, `productConcurrency`, `maxPages`, `freshHours`, `intervalHours`
+* shopping: `count`, `categories`, `platforms`, `categoryConcurrency`, `productConcurrency`, `listingConcurrency`, `maxPages`, `freshHours`, `intervalHours`, `newOnly` (true = new products only)
 * grocery: `platforms` (e.g. `["talabat","noon-minutes"]`), `intervalHours`
 * dining: `areas`, `platforms`, `areasPerPass`, `perPlatform`, `pages`, `maxCredits`, `concurrency`, `intervalHours`
 
@@ -25,6 +25,15 @@ Start bodies (all optional — otherwise the env defaults in `.env.example`):
 | Shopping | `SHOPPING_BULK_FRESH_HOURS=168` (+ optional `SHOPPING_BULK_FRESH_HOURS_BY_PLATFORM`) | products scraped within the window |
 | Grocery | `GROCERY_FRESH_HOURS=168` | Talabat areas and stores, noon Minutes / Carrefour Now categories, Deliveroo Hop stores refreshed within the window (state in `grocery_refresh_state`; a capped Talabat crawl continues with the stores it has not reached) |
 | Dining | `DINING_REFRESH_HOURS=168`, `DINING_AUTO_REFRESH_PER_PLATFORM=30` | stored restaurants whose menu was scraped within the window; older ones are re-imported (oldest first) after the new restaurants of each area |
+
+**New products only (no refreshes):** `SHOPPING_BULK_NEW_ONLY=true`, `GROCERY_NEW_ONLY=true`, `DINING_NEW_ONLY=true`
+(or `"newOnly": true` in the shopping start body). Shopping then skips every product already in `products_clean`,
+however old; grocery crawls only stores/categories never crawled; dining imports only new restaurants. Unset to refresh again.
+
+**Discovery (shopping):** `config/shopping-catalog.json` has ~3,000 search keywords (sub-categories and brands; regenerate
+with `node scripts/expand-shopping-catalog.js`). Amazon returns at most 7 pages per search, so each keyword also runs
+sorted by price ↑, price ↓, newest and reviews (`SHOPPING_BULK_SORTS`), which reach different products. Run statistics are
+stored every `SHOPPING_BULK_CHUNK` (100) categories, so daily numbers appear while a long pass is running.
 
 A grocery or dining pass with nothing new and nothing due exits with "nothing due" and the loop waits `AUTO_LOOP_IDLE_MINUTES`
 (default 60) before checking again, even with interval 0.

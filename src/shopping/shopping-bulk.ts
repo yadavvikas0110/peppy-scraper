@@ -45,6 +45,8 @@ export interface CatalogCategory {
   count: number;
   platforms: SiteKey[];
   enabled?: boolean;
+  /** Search order (SITES[p].searchSorts key) — set on the variants expandSortVariants adds */
+  sort?: string;
 }
 
 const KEY_RE = /^[a-z0-9][a-z0-9-]*$/;
@@ -105,6 +107,47 @@ export function selectCategories(
     .filter(c => (filter.keys?.length ? filter.keys.includes(c.key) : filter.includeDisabled || c.enabled !== false))
     .map(c => ({ ...c, platforms: filter.platforms?.length ? c.platforms.filter(p => filter.platforms!.includes(p)) : c.platforms }))
     .filter(c => c.platforms.length > 0);
+}
+
+/**
+ * "amazon:price-asc|price-desc|newest|reviews,noon:price-asc" → { amazon: [...], noon: [...] }.
+ * Unknown platforms or orders are refused, so a typo never silently turns the variants off.
+ */
+export function parseSortVariants(raw: string | undefined): Partial<Record<SiteKey, string[]>> {
+  const out: Partial<Record<SiteKey, string[]>> = {};
+  for (const part of (raw ?? '').split(',').map(x => x.trim()).filter(Boolean)) {
+    const [site, list = ''] = part.split(':').map(x => x.trim());
+    const sorts = SITES[site as SiteKey]?.searchSorts;
+    if (!sorts) throw new Error(`SHOPPING_BULK_SORTS: "${site}" has no search orders (known: ${SITE_KEYS.filter(k => SITES[k].searchSorts).join(', ')})`);
+    const wanted = list.split('|').map(x => x.trim()).filter(Boolean);
+    const bad = wanted.filter(w => !sorts[w]);
+    if (bad.length) throw new Error(`SHOPPING_BULK_SORTS: unknown order(s) for ${site}: ${bad.join(', ')} (known: ${Object.keys(sorts).join(', ')})`);
+    if (wanted.length) out[site as SiteKey] = wanted;
+  }
+  return out;
+}
+
+/** Default extra orders: Amazon stops at 7 pages per search, so its keywords also run sorted 4 other ways. */
+export const DEFAULT_SORT_VARIANTS = 'amazon:price-asc|price-desc|newest|reviews';
+
+/**
+ * Adds, after each category, one variant per extra search order — `<key>--<order>`, only on the platforms that
+ * search this category (not those browsing a category page) and support that order. Every variant is an ordinary
+ * category job (own checkpoint, own stats row); products already in the database are still skipped by isFresh.
+ */
+export function expandSortVariants(categories: CatalogCategory[], variants: Partial<Record<SiteKey, string[]>>): CatalogCategory[] {
+  const orders = [...new Set(Object.values(variants).flat())] as string[];
+  if (!orders.length) return categories;
+  const out: CatalogCategory[] = [];
+  for (const c of categories) {
+    out.push(c);
+    if (c.sort) continue;
+    for (const order of orders) {
+      const platforms = c.platforms.filter(p => variants[p]?.includes(order) && !(c.categoryKey && SITES[p].categories?.[c.categoryKey]));
+      if (platforms.length) out.push({ ...c, key: `${c.key}--${order}`, label: `${c.label} (${order})`, platforms, sort: order });
+    }
+  }
+  return out;
 }
 
 // ── Run ───────────────────────────────────────────────────────────────────────
@@ -241,6 +284,7 @@ export async function runShoppingBulk(options: BulkRunOptions, deps: BulkRunDeps
         sites: c.platforms,
         category: c.category,
         categoryKey: c.categoryKey,
+        ...(c.sort ? { sort: c.sort } : {}),
         broadCategory: c.broadCategory,
         subCategory: c.subCategory,
         count: options.countPerPlatform ?? c.count,

@@ -13,7 +13,12 @@ import { getMongoDb } from '../shared/db/mongo';
 export const GROCERY_REFRESH_COLLECTION = 'grocery_refresh_state';
 export const DEFAULT_GROCERY_FRESH_HOURS = 168;
 
+/**
+ * GROCERY_NEW_ONLY=true: a unit finished once is never crawled again (Infinity), so passes only reach stores and
+ * categories not crawled yet — no refreshes until the flag is unset.
+ */
 export function groceryFreshHours(env: NodeJS.ProcessEnv = process.env): number {
+  if (/^(1|true|yes|on)$/i.test(env.GROCERY_NEW_ONLY?.trim() ?? '')) return Number.POSITIVE_INFINITY;
   const raw = env.GROCERY_FRESH_HOURS?.trim();
   const n = Number(raw);
   return raw && Number.isFinite(n) && n >= 0 && n <= 24 * 30 ? n : DEFAULT_GROCERY_FRESH_HOURS;
