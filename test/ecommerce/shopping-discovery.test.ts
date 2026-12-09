@@ -6,7 +6,8 @@ import { scrapeBulk, BulkScrapeDeps } from '../../src/services/playwright.servic
 import { expandSortVariants, parseSortVariants, DEFAULT_SORT_VARIANTS, loadCatalog, selectCategories, CatalogCategory } from '../../src/shopping/shopping-bulk';
 import { parseArgs, chunkList, usageDelta } from '../../src/shopping/shopping-bulk.cli';
 import { loadKnownIndex, envFlag } from '../../src/shopping/shopping-fresh';
-import { parseAutoOptions, cliArgsFor } from '../../src/shopping/shopping-bulk.control';
+import { parseAutoOptions, cliArgsFor, shoppingHeapMb } from '../../src/shopping/shopping-bulk.control';
+import { saveCheckpoint, saveCheckpointThrottled, getCheckpointPath } from '../../src/services/checkpoint.service';
 import { groceryFreshHours, createRefreshTracker } from '../../src/grocery/grocery-refresh';
 import { parseDiningAutoArgs } from '../../src/dining/bulk/dining-auto.cli';
 import * as os from 'os';
@@ -127,6 +128,33 @@ describe('new-only mode', () => {
   test('dining: no menu refreshes', () => {
     assert.equal(parseDiningAutoArgs([], { DINING_NEW_ONLY: 'true', DINING_AUTO_REFRESH_PER_PLATFORM: '30' }).refreshPerPlatform, 0);
     assert.equal(parseDiningAutoArgs([], { DINING_AUTO_REFRESH_PER_PLATFORM: '30' }).refreshPerPlatform, 30);
+  });
+});
+
+describe('memory', () => {
+  test('heap for a shopping pass: env override, else half the RAM within 2–8 GB', () => {
+    const GB = 1024 ** 3;
+    assert.equal(shoppingHeapMb({ SHOPPING_BULK_MAX_HEAP_MB: '6000' }, 4 * GB), 6000);
+    assert.equal(shoppingHeapMb({}, 4 * GB), 2048);
+    assert.equal(shoppingHeapMb({}, 12 * GB), 6144);
+    assert.equal(shoppingHeapMb({}, 64 * GB), 8192);
+  });
+
+  test('checkpoints are saved at most once per interval while scraping', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ckpt-'));
+    const prev = process.env.SCRAPER_CHECKPOINT_DIR;
+    process.env.SCRAPER_CHECKPOINT_DIR = dir;
+    try {
+      const cp: any = { jobId: 'throttle1', sites: ['amazon'], category: 'x', broadCategory: 'B', subCategory: 'S', countPerSite: 1, startedAt: '', updatedAt: '', links: {}, scraped: [], failed: [] };
+      saveCheckpoint(cp);
+      cp.scraped.push({ site: 'amazon', url: 'u1', data: {} });
+      saveCheckpointThrottled(cp, 60_000);
+      assert.equal(JSON.parse(fs.readFileSync(getCheckpointPath('throttle1'), 'utf8')).scraped.length, 0, 'not saved again within the interval');
+      saveCheckpointThrottled(cp, 0);
+      assert.equal(JSON.parse(fs.readFileSync(getCheckpointPath('throttle1'), 'utf8')).scraped.length, 1);
+    } finally {
+      if (prev === undefined) delete process.env.SCRAPER_CHECKPOINT_DIR; else process.env.SCRAPER_CHECKPOINT_DIR = prev;
+    }
   });
 });
 

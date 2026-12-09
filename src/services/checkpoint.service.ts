@@ -60,9 +60,23 @@ export function getCheckpointPath(jobId: string): string {
   return path.join(dir, `${jobId}.json`);
 }
 
+const lastSaved = new WeakMap<CheckpointData, number>();
+
 export function saveCheckpoint(data: CheckpointData): void {
   data.updatedAt = new Date().toISOString();
-  fs.writeFileSync(getCheckpointPath(data.jobId), JSON.stringify(data, null, 2));
+  // Compact JSON: a category's checkpoint holds every scraped product, so it is written often and can be large
+  fs.writeFileSync(getCheckpointPath(data.jobId), JSON.stringify(data));
+  lastSaved.set(data, Date.now());
+}
+
+/**
+ * Saves at most once per CHECKPOINT_SAVE_INTERVAL_MS (default 5 s) per checkpoint. Saving the whole checkpoint after
+ * every product made memory and disk work grow with the square of the products per category — with 50 categories at
+ * once the bulk run ran out of heap. A crash now loses at most the last few seconds of pages (scraped again next run).
+ * Callers must saveCheckpoint() once when the lane finishes.
+ */
+export function saveCheckpointThrottled(data: CheckpointData, intervalMs = Number(process.env.CHECKPOINT_SAVE_INTERVAL_MS) || 5000): void {
+  if (Date.now() - (lastSaved.get(data) ?? 0) >= intervalMs) saveCheckpoint(data);
 }
 
 /**

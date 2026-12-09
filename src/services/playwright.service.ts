@@ -16,6 +16,7 @@ import {
   buildJobId,
   loadCheckpoint,
   saveCheckpoint,
+  saveCheckpointThrottled,
   deleteCheckpoint,
   CheckpointData,
 } from './checkpoint.service';
@@ -427,7 +428,7 @@ async function scrapeOneSite(opts: ScrapeOneSiteOptions, deps: BulkScrapeDeps): 
         const data = await deps.scrapeProduct(link);
         stamp(data);
         checkpoint.scraped.push({ site, url: link, data });
-        saveCheckpoint(checkpoint);
+        saveCheckpointThrottled(checkpoint);
         console.log(`[${site}] ✓ ${(data.productName || link).slice(0, 60)}`);
       } catch (e: any) {
         if (isStopError(e) || isPauseError(e)) {
@@ -440,13 +441,14 @@ async function scrapeOneSite(opts: ScrapeOneSiteOptions, deps: BulkScrapeDeps): 
           return;
         }
         checkpoint.failed.push({ url: link, message: e.message });
-        saveCheckpoint(checkpoint);
+        saveCheckpointThrottled(checkpoint);
         console.error(`[${site}] ✗ ${link}: ${e.message}`);
         if (isAccessRefusal(e.message)) refusal ??= e.message;
       }
     }
   };
   await Promise.all(Array.from({ length: Math.min(concurrency, remaining.length) }, worker));
+  saveCheckpoint(checkpoint);
 
   const ok = scrapedCount();
   const fail = checkpoint.failed.filter(f => allLinks.includes(f.url)).length;
