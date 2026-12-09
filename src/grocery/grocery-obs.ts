@@ -9,7 +9,7 @@ import type { ScrapeObsTrigger } from '../observability/scrape-obs.collections';
  * blocks or fails the grocery job.
  */
 
-export type GroceryPlatform = 'talabat' | 'deliveroo' | 'noon-minutes';
+export type GroceryPlatform = 'talabat' | 'deliveroo' | 'noon-minutes' | 'carrefour-now';
 
 export interface GroceryObsSummary {
   /** Items seen on the platform during the crawl. */
@@ -24,9 +24,15 @@ export interface GroceryObsSummary {
   stopped: boolean;
 }
 
-export interface GroceryObsOptions {
+export interface GroceryObsOptions<T = unknown> {
   trigger?: ScrapeObsTrigger;
   recorder?: ScrapeObsRecorder; // injectable for tests
+  /**
+   * Called with the job result (null = the job did not start). Returning true removes the run
+   * record instead of keeping it — used by the 24/7 loop so idle passes ("nothing due", or the
+   * platform already running) do not flood the Runs page with empty rows.
+   */
+  discardIf?: (result: T | null) => boolean;
 }
 
 /**
@@ -38,7 +44,7 @@ export async function withGroceryObs<T>(
   platform: GroceryPlatform,
   job: () => Promise<T | null>,
   summarize: (result: T) => GroceryObsSummary,
-  options: GroceryObsOptions = {},
+  options: GroceryObsOptions<T> = {},
 ): Promise<T | null> {
   const recorder = options.recorder ?? getScrapeObsRecorder(process.env, 'grocery');
   const trigger = options.trigger ?? 'manual';
@@ -63,6 +69,11 @@ export async function withGroceryObs<T>(
     });
     await recorder.finishRun(runId, 'failed', { queriesFailed: 1, errorCount: 1 }, [platform]);
     throw err;
+  }
+
+  if (options.discardIf?.(result)) {
+    await recorder.discardRun(runId);
+    return result;
   }
 
   if (result === null) {

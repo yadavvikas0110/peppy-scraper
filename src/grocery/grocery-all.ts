@@ -7,6 +7,8 @@ import { resolveDubaiAreas } from './talabat-grocery.config';
 import { DELIVEROO_STOP_FILE, NOON_STOP_FILE, STOP_FILE } from '../utils/stop-signal';
 import { runCarrefourNowJob } from './carrefour-now.collector';
 import { CARREFOUR_NOW_STOP_FILE, resolveCarrefourNowCategories } from './carrefour-now.config';
+import { GroceryObsOptions, GroceryObsSummary, GroceryPlatform, withGroceryObs } from './grocery-obs';
+import type { ScrapeObsTrigger } from '../observability/scrape-obs.collections';
 
 export interface AllGroceryOptions {
   /** When false, products are written to grocery_products. Defaults to true (read-only). */
@@ -14,6 +16,30 @@ export interface AllGroceryOptions {
   /** Only these platforms (keys of GROCERY_JOBS); default all */
   platforms?: string[];
   logger?: Pick<Console, 'log' | 'warn' | 'error'>;
+  /**
+   * Record each platform as a Scrape Monitoring run (subsystem 'grocery'), so the admin shows what
+   * the 24/7 loop scraped. Passes that fetched nothing are not kept. Off for dry runs by default.
+   */
+  recordObs?: boolean;
+  obsTrigger?: ScrapeObsTrigger;
+  /** Injectable for tests */
+  obs?: Pick<GroceryObsOptions<GroceryJobResult>, 'recorder'>;
+}
+
+/** Most warnings kept per platform run (a listing crawl can warn once per page). */
+const MAX_OBS_MESSAGES = 50;
+
+/** Monitoring summary of any platform's result: each job reports a slightly different shape. */
+export function summarizeGroceryJob(r: GroceryJobResult): GroceryObsSummary {
+  const x = r as GroceryJobResult & { itemsSeen?: number; warnings?: unknown; errors?: unknown; stopped?: boolean };
+  const strings = (v: unknown) => (Array.isArray(v) ? v.map(String).slice(0, MAX_OBS_MESSAGES) : []);
+  return {
+    itemsSeen: x.itemsSeen ?? x.productsPushed ?? 0,
+    productsPushed: x.productsPushed ?? 0,
+    warnings: strings(x.warnings),
+    errors: strings(x.errors),
+    stopped: x.stopped === true,
+  };
 }
 
 export interface GroceryJobResult { productsPushed?: number; requests?: number; pagesFetched?: number; storesFetched?: number }
@@ -84,7 +110,17 @@ export async function runAllGroceryJobs(opts: AllGroceryOptions = {}): Promise<A
       jobs.map(j => `  • ${j.label.padEnd(14)}: ${j.describe?.() ?? ''}`).join('\n'),
   );
 
-  const settled = await Promise.allSettled(jobs.map(j => j.run({ dryRun, logger })));
+  const record = opts.recordObs ?? false;
+  const runJob = (j: GroceryJob) => {
+    if (!record) return j.run({ dryRun, logger });
+    return withGroceryObs(j.key as GroceryPlatform, () => j.run({ dryRun, logger }), summarizeGroceryJob, {
+      trigger: opts.obsTrigger ?? 'manual',
+      recorder: opts.obs?.recorder,
+      // Keep only passes that did something: skipped (platform locked) or all-fresh passes are dropped.
+      discardIf: r => r === null || (!didWork(r) && summarizeGroceryJob(r).errors.length === 0),
+    });
+  };
+  const settled = await Promise.allSettled(jobs.map(runJob));
   const results: Record<string, GroceryJobResult | null> = {};
   settled.forEach((r, i) => {
     const job = jobs[i];

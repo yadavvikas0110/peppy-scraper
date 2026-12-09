@@ -106,12 +106,17 @@ describe('profiled fetch: retry rules', () => {
 });
 
 describe('switching platforms to Scrape.do', () => {
-  test('SCRAPE_DO_SITES selects platforms; nothing without a token; unset = Bright Data unchanged', () => {
-    assert.deepEqual([...scrapeDoPlatforms({ SCRAPE_DO_SITES: 'amazon, noon,unknown' })], ['amazon', 'noon']);
-    assert.equal(scrapeDoPlatforms({ SCRAPE_DO_SITES: 'all' }).has('noon-minutes'), true);
-    assert.equal(scrapeDoEnabledFor('amazon', { SCRAPE_DO_SITES: 'amazon' }), false);
-    assert.equal(scrapeDoEnabledFor('amazon', { SCRAPE_DO_SITES: 'amazon', SCRAPE_DO_TOKEN: 't' }), true);
-    assert.equal(scrapeDoEnabledFor('amazon', { SCRAPE_DO_TOKEN: 't' }), false);
+  test('Scrape.do covers every profiled platform with a token; BRIGHT_DATA_SITES opts a platform out', () => {
+    assert.equal(scrapeDoPlatforms({}).has('amazon'), true);
+    assert.equal(scrapeDoPlatforms({}).has('noon-minutes'), true);
+    // A legacy narrow SCRAPE_DO_SITES no longer leaves other platforms on Bright Data
+    assert.equal(scrapeDoPlatforms({ SCRAPE_DO_SITES: 'talabat,deliveroo' }).has('amazon'), true);
+    assert.deepEqual([...scrapeDoPlatforms({ BRIGHT_DATA_SITES: 'amazon, noon' })].includes('amazon'), false);
+    assert.equal(scrapeDoPlatforms({ BRIGHT_DATA_SITES: 'amazon' }).has('noon'), true);
+    assert.equal(scrapeDoPlatforms({ BRIGHT_DATA_SITES: 'all' }).size, 0);
+    assert.equal(scrapeDoEnabledFor('amazon', {}), false); // no token → nothing on Scrape.do
+    assert.equal(scrapeDoEnabledFor('amazon', { SCRAPE_DO_TOKEN: 't' }), true);
+    assert.equal(scrapeDoEnabledFor('amazon', { SCRAPE_DO_TOKEN: 't', BRIGHT_DATA_SITES: 'amazon' }), false);
   });
 
   test('Noon becomes supported when it runs on Scrape.do', () => {

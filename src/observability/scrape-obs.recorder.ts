@@ -44,6 +44,8 @@ export interface ScrapeObsRecorder {
     totals?: Partial<ScrapeObsRunTotals>,
     sites?: string[],
   ): Promise<void>;
+  /** Drops a run and everything recorded for it (a pass that turned out to do nothing). */
+  discardRun(runId: string | null): Promise<void>;
 }
 
 export const noopScrapeObsRecorder: ScrapeObsRecorder = {
@@ -55,6 +57,7 @@ export const noopScrapeObsRecorder: ScrapeObsRecorder = {
   async recordError() {},
   async updateProgress() {},
   async finishRun() {},
+  async discardRun() {},
 };
 
 export interface InMemoryScrapeObsRecorder extends ScrapeObsRecorder {
@@ -95,6 +98,14 @@ export function createInMemoryScrapeObsRecorder(): InMemoryScrapeObsRecorder {
         run.status = status;
         run.totals = { ...run.totals, ...(totals ?? {}) };
       }
+    },
+    async discardRun(runId) {
+      const drop = <T extends { runId: string | null }>(list: T[]) => {
+        for (let i = list.length - 1; i >= 0; i--) if (list[i].runId === runId) list.splice(i, 1);
+      };
+      drop(runs);
+      drop(siteOutcomes);
+      drop(errors);
     },
   };
 }
@@ -193,6 +204,16 @@ export function createMongoScrapeObsRecorder(deps: MongoRecorderDeps = {}): Scra
         await repo?.finishRun(runId, { status, totals, sites });
       } catch (err: any) {
         warnOnce(logger, `finishRun failed — ${err?.message ?? err}`);
+      }
+    },
+
+    async discardRun(runId) {
+      if (!runId) return;
+      try {
+        const repo = await repository();
+        await repo?.deleteRun(runId);
+      } catch (err: any) {
+        warnOnce(logger, `discardRun failed — ${err?.message ?? err}`);
       }
     },
   };

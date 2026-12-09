@@ -51,7 +51,7 @@ export interface CustomRunResult {
 
 export interface RunOptions {
   sites: CustomSite[];
-  /** Only these category keys (any site) */
+  /** Only these categories: a bare key matches that key on any site, `site:key` only on that site */
   categoryKeys?: string[];
   /** Overrides every category's limit */
   limit?: number;
@@ -184,7 +184,7 @@ export async function runCustomScrape(config: CustomScraperConfig, opts: RunOpti
     for (const site of opts.sites) {
       const adapter = d.adapters[site];
       const targets = config.sites[site]
-        .filter(t => !opts.categoryKeys?.length || opts.categoryKeys.includes(t.key))
+        .filter(t => !opts.categoryKeys?.length || opts.categoryKeys.includes(t.key) || opts.categoryKeys.includes(`${site}:${t.key}`))
         .map(t => (opts.limit ? { ...t, limit: opts.limit } : t));
       const report: SiteReport = { site, transport: adapter.transport, status: 'complete', valid: 0, rejected: 0, categories: [], coverage: {} };
       reports.push(report);

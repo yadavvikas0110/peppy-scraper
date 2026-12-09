@@ -171,4 +171,14 @@ describe('runner (offline)', () => {
     }, { adapters: { jumbo: adapter } as any, fetcher });
     assert.equal(result.sites[0].status, 'stopped');
   });
+
+  test('a site-qualified category key only selects that site', async () => {
+    const run = (categoryKeys: string[]) => runCustomScrape(config, {
+      sites: ['jumbo'], categoryKeys, ai: false, outputDir: fs.mkdtempSync(path.join(os.tmpdir(), 'custom-')), shouldStop: () => false,
+    }, { adapters: { jumbo: adapter } as any, fetcher });
+    assert.equal((await run(['jumbo:smartphones'])).sites[0].valid, 2);
+    const other = (await run(['namshi:smartphones'])).sites[0];
+    assert.equal(other.status, 'failed');
+    assert.equal(other.reason, 'no categories configured/selected');
+  });
 });

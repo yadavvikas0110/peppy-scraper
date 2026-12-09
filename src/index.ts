@@ -23,6 +23,7 @@ import {
 import { requireScraperApiKey, isApiKeyEnforced } from './utils/api-key';
 import { siteSupport, UnsupportedSitesError } from './config/transport-policy';
 import { withGroceryObs } from './grocery/grocery-obs';
+import { scrapeDoEnabledFor } from './services/scrapedo-transport';
 import { QUERIES } from '../scrape-master';
 import { customConfig, customStatus, stopCustomRun, triggerCustomRun } from './custom/custom.control';
 import { shoppingAuto } from './shopping/shopping-bulk.control';
@@ -178,6 +179,11 @@ app.get('/api/status', (_req, res) => {
 
 // ─── Pipeline configuration (read-only; feeds the admin "Scraper Control Center") ─────────────
 // Single source of truth for what this service scrapes, so the admin panel never hard-codes it.
+/** Transport label for the admin: Scrape.do when it covers the site, else the Bright Data method below. */
+function siteMethod(site: SiteKey): string {
+  if (site === 'letstango') return SITE_METHODS.letstango; // Shopify feed, no paid transport
+  return scrapeDoEnabledFor(site) ? 'Scrape.do' : SITE_METHODS[site];
+}
 const SITE_METHODS: Record<SiteKey, string> = {
   amazon: 'Bright Data Unlocker (HTTP)',
   noon: 'Bright Data Browser (CDP)',
@@ -187,9 +193,9 @@ const SITE_METHODS: Record<SiteKey, string> = {
   mumzworld: 'Bright Data Unlocker (HTTP)',
   namshi: 'Bright Data Browser (CDP)',
   letstango: 'Shopify products.json (direct)',
-  ounass: 'Scrape.do only (SCRAPE_DO_SITES)',
-  centrepoint: 'Scrape.do only (SCRAPE_DO_SITES)',
-  homecentre: 'Scrape.do only (SCRAPE_DO_SITES)',
+  ounass: 'Scrape.do only (needs SCRAPE_DO_TOKEN)',
+  centrepoint: 'Scrape.do only (needs SCRAPE_DO_TOKEN)',
+  homecentre: 'Scrape.do only (needs SCRAPE_DO_TOKEN)',
 };
 
 // Shopping bulk pipeline: day-by-day statistics (UAE calendar day) — scraped / failed / credits per platform,
@@ -237,7 +243,7 @@ app.get('/api/config', (_req, res) => {
           const support = siteSupport(site);
           return {
             key: site,
-            method: SITE_METHODS[site],
+            method: siteMethod(site),
             supported: support.supported,
             reason: support.supported ? undefined : support.reason,
           };

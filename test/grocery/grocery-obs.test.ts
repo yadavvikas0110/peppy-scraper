@@ -63,3 +63,27 @@ describe('withGroceryObs', () => {
     assert.equal(recorder.errors[0].input.stage, 'fatal');
   });
 });
+
+describe('grocery 24/7 recording', () => {
+  test('discardIf removes an idle pass but keeps one that worked', async () => {
+    const { summarizeGroceryJob, didWork } = await import('../../src/grocery/grocery-all');
+    const recorder = createInMemoryScrapeObsRecorder();
+    const discardIf = (r: any) => r === null || (!didWork(r) && summarizeGroceryJob(r).errors.length === 0);
+    await withGroceryObs('carrefour-now', async () => ({ productsPushed: 0, pagesFetched: 0 }), summarizeGroceryJob, { recorder, discardIf });
+    await withGroceryObs('talabat', async () => null, summarizeGroceryJob, { recorder, discardIf });
+    assert.equal(recorder.runs.length, 0, 'idle and skipped passes leave no run');
+    await withGroceryObs('deliveroo', async () => ({ itemsSeen: 40, productsPushed: 35, storesFetched: 2, warnings: ['w'] }), summarizeGroceryJob, { recorder, discardIf });
+    assert.equal(recorder.runs.length, 1);
+    assert.equal(recorder.runs[0].totals.productsScraped, 40);
+    assert.equal(recorder.errors.length, 1);
+  });
+
+  test('summarizeGroceryJob reads every platform result shape and caps messages', async () => {
+    const { summarizeGroceryJob } = await import('../../src/grocery/grocery-all');
+    assert.deepEqual(summarizeGroceryJob({ productsPushed: 7 }), { itemsSeen: 7, productsPushed: 7, warnings: [], errors: [], stopped: false });
+    const many = summarizeGroceryJob({ itemsSeen: 3, warnings: Array.from({ length: 80 }, (_, i) => `w${i}`), errors: ['e'], stopped: true } as any);
+    assert.equal(many.warnings.length, 50);
+    assert.deepEqual(many.errors, ['e']);
+    assert.equal(many.stopped, true);
+  });
+});

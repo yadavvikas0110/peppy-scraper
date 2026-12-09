@@ -1,10 +1,14 @@
 /**
  * Scrape.do as the transport for the shopping and grocery pipelines (dining already uses it).
  *
- * Switched on per platform with SCRAPE_DO_SITES (comma-separated profile keys, or "all"):
- *   amazon, noon, carrefour, sharafdg, jumbo, namshi, mumzworld, letstango, ounass, centrepoint, homecentre,
- *   talabat, deliveroo, noon-minutes
- * Unset → nothing changes (Bright Data stays the transport). This module never imports Bright Data.
+ * Scrape.do is THE transport: with SCRAPE_DO_TOKEN set, every platform that has a Scrape.do profile
+ *   (amazon, noon, carrefour, sharafdg, jumbo, namshi, mumzworld, letstango, ounass, centrepoint, homecentre,
+ *    talabat, deliveroo, noon-minutes)
+ * goes through Scrape.do. Bright Data is used only for platforms listed in BRIGHT_DATA_SITES (opt-in,
+ * comma-separated), or for every platform when no SCRAPE_DO_TOKEN is set.
+ * SCRAPE_DO_SITES no longer narrows the list: an old narrow value on a server left the shopping sites on a
+ * dead Bright Data account (Dec 2026: 111/113 daily queries failed with Bright Data 401/403).
+ * This module never imports Bright Data.
  *
  * Every fetch goes through the per-platform profiles and retry rules (shared/scrapedo/), and is
  * validated with OUR parser before it counts as a success, so a cheap option that returns a page
@@ -33,11 +37,24 @@ import { ProfiledFetcher, sharedProfiledFetcher } from '../shared/scrapedo/scrap
 
 export const SCRAPE_DO_PLATFORM_KEYS = Object.keys(SCRAPE_DO_PROFILES);
 
-/** Platforms switched to Scrape.do by SCRAPE_DO_SITES. */
+const listOf = (v: string | undefined) => (v || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+
+let warnedLegacySites = false;
+
+/** Platforms fetched through Scrape.do: every profiled platform except those opted into Bright Data. */
 export function scrapeDoPlatforms(env: NodeJS.ProcessEnv = process.env): Set<string> {
-  const raw = (env.SCRAPE_DO_SITES || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
-  if (raw.includes('all')) return new Set(SCRAPE_DO_PLATFORM_KEYS);
-  return new Set(raw.filter(k => SCRAPE_DO_PLATFORM_KEYS.includes(k)));
+  const brightData = listOf(env.BRIGHT_DATA_SITES);
+  const legacy = listOf(env.SCRAPE_DO_SITES);
+  if (!warnedLegacySites && legacy.length && !legacy.includes('all') && env === process.env) {
+    const left = SCRAPE_DO_PLATFORM_KEYS.filter(k => !legacy.includes(k) && !brightData.includes(k));
+    if (left.length) {
+      warnedLegacySites = true;
+      console.warn(`[scrape.do] SCRAPE_DO_SITES is ignored now — Scrape.do is used for every platform. ` +
+        `Also on Scrape.do (were on Bright Data): ${left.join(', ')}. To keep a platform on Bright Data, list it in BRIGHT_DATA_SITES.`);
+    }
+  }
+  if (brightData.includes('all')) return new Set();
+  return new Set(SCRAPE_DO_PLATFORM_KEYS.filter(k => !brightData.includes(k)));
 }
 
 export function scrapeDoEnabledFor(platformKey: string, env: NodeJS.ProcessEnv = process.env): boolean {

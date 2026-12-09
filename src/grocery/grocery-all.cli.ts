@@ -25,7 +25,14 @@ export function parseGroceryArgs(argv: string[]): { push: boolean; platforms?: s
 async function main(): Promise<number> {
   const args = parseGroceryArgs(process.argv.slice(2));
   if (args.push) assertSafeWriteTarget();
-  const summary = await runAllGroceryJobs({ dryRun: !args.push, platforms: args.platforms });
+  // Real (push) runs are recorded for Scrape Monitoring; the 24/7 loop marks its passes as scheduled.
+  const scheduled = process.env.GROCERY_TRIGGER === 'cron' || process.env.pm_id !== undefined;
+  const summary = await runAllGroceryJobs({
+    dryRun: !args.push,
+    platforms: args.platforms,
+    recordObs: args.push,
+    obsTrigger: scheduled ? 'cron' : 'manual',
+  });
   if (!Object.values(summary.results).some(r => r !== null)) return 1;
   return summary.anyWork ? 0 : 4; // 4 = nothing due (the 24/7 loop waits AUTO_LOOP_IDLE_MINUTES)
 }

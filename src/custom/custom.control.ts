@@ -80,7 +80,9 @@ export function buildCliArgs(req: CustomTriggerRequest, configFile?: string): { 
   if (sites.length) args.push('--site', sites.join(','));
 
   const chosenSites = (sites.length ? sites : [...CUSTOM_SITES]) as CustomSite[];
-  const known = new Set(chosenSites.flatMap(s => config.sites[s].map(t => t.key)));
+  // A category is either a bare key (that key on every chosen site) or `site:key` (that key on
+  // that one site only — needed because two sites can share a key like 'electronics').
+  const known = new Set(chosenSites.flatMap(s => config.sites[s].flatMap(t => [t.key, `${s}:${t.key}`])));
   const categories = (req.categories ?? []).map(c => String(c).trim()).filter(Boolean);
   const unknownCats = categories.filter(c => !known.has(c));
   if (unknownCats.length) return { error: `Unknown category key(s) for the selected sites: ${unknownCats.join(', ')}` };

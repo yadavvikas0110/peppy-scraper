@@ -140,6 +140,9 @@ describe('admin control', () => {
     assert.deepEqual(buildCliArgs({ sites: ['namshi'], categories: ['men-shoes'], limit: 5, push: false }), { args: ['--site', 'namshi', '--category', 'men-shoes', '--limit', '5'] });
     assert.match((buildCliArgs({ sites: ['amazon'] }) as any).error, /Unknown site/);
     assert.match((buildCliArgs({ sites: ['namshi'], categories: ['perfumes'] }) as any).error, /Unknown category/); // perfumes is a letstango key
+    // Site-qualified keys: accepted for a chosen site, rejected for a site that is not chosen
+    assert.deepEqual(buildCliArgs({ sites: ['namshi'], categories: ['namshi:men-shoes'], push: false }), { args: ['--site', 'namshi', '--category', 'namshi:men-shoes'] });
+    assert.match((buildCliArgs({ sites: ['namshi'], categories: ['letstango:perfumes'] }) as any).error, /Unknown category/);
     assert.match((buildCliArgs({ limit: 0 }) as any).error, /limit/);
     assert.match((buildCliArgs({ limit: 51 }) as any).error, /limit/);
   });

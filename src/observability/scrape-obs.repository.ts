@@ -221,7 +221,12 @@ export function createScrapeObsRepository(collections: ScrapeObsCollections, sub
     }
   }
 
-  return { createRun, updateRunProgress, finishRun, upsertSiteRun, recordError, reapStaleRuns };
+  /** Removes a run that turned out to have nothing worth showing (e.g. an idle 24/7 pass). */
+  async function deleteRun(runId: string): Promise<void> {
+    await Promise.all([runs.deleteOne({ runId }), siteRuns.deleteMany({ runId }), errors.deleteMany({ runId })]);
+  }
+
+  return { createRun, updateRunProgress, finishRun, upsertSiteRun, recordError, reapStaleRuns, deleteRun };
 }
 
 export type ScrapeObsRepository = ReturnType<typeof createScrapeObsRepository>;

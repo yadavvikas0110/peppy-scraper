@@ -45,6 +45,7 @@ export function createGroceryAutoController(deps: AutoLoopDeps = {}) {
     lockFiles: [NOON_LOCK_FILE, DELIVEROO_LOCK_FILE, CARREFOUR_NOW_LOCK_FILE],
     exitOutcome: { 0: 'finished', 1: 'failed (every platform failed or was skipped)', 4: 'nothing due (all refreshed within GROCERY_FRESH_HOURS)' },
     idleExitCode: 4,
+    childEnv: { GROCERY_TRIGGER: 'cron' },
   }, deps);
 }
 
