@@ -248,6 +248,7 @@ interface ScrapeOneSiteOptions {
   site: SiteKey;
   category: string;
   categoryKey?: string;
+  sort?: string;
   broadCategory: string;
   subCategory: string;
   count: number;
@@ -255,7 +256,7 @@ interface ScrapeOneSiteOptions {
 }
 
 async function scrapeOneSite(opts: ScrapeOneSiteOptions, deps: BulkScrapeDeps): Promise<SiteOutcome> {
-  const { site, category, categoryKey, broadCategory, subCategory, count, checkpoint } = opts;
+  const { site, category, categoryKey, sort, broadCategory, subCategory, count, checkpoint } = opts;
   const siteConfig = SITES[site];
   const scrapedCount = () => checkpoint.scraped.filter(s => s.site === site).length;
   const stamp = (data: ProductData) => {
@@ -323,7 +324,7 @@ async function scrapeOneSite(opts: ScrapeOneSiteOptions, deps: BulkScrapeDeps): 
         // Fetch the next pages together, then walk them in page order exactly as before
         const pages = Array.from({ length: Math.min(batchSize, maxPages - pageNum + 1) }, (_, k) => pageNum + k);
         const fetched = await Promise.all(pages.map(async n => {
-          const searchUrl = categoryUrlBuilder ? categoryUrlBuilder(n) : siteConfig.buildSearchUrl(category, n);
+          const searchUrl = categoryUrlBuilder ? categoryUrlBuilder(n) : siteConfig.buildSearchUrl(category, n, sort);
           console.log(`[${site}] Fetching page ${n}: ${searchUrl}`);
           try {
             return { n, searchUrl, html: await deps.fetchSearchHtml(searchUrl, { page: n }) };
@@ -496,6 +497,8 @@ export async function scrapeBulk(options: {
   sites: SiteKey[];
   category: string;
   categoryKey?: string;
+  /** Search order on sites that support it (SITES[site].searchSorts); ignored where a category page is browsed */
+  sort?: string;
   broadCategory?: string;
   subCategory?: string;
   count: number;
@@ -506,6 +509,7 @@ export async function scrapeBulk(options: {
     sites,
     category,
     categoryKey,
+    sort,
     broadCategory = 'Uncategorized',
     subCategory = 'General',
     count,
@@ -520,7 +524,7 @@ export async function scrapeBulk(options: {
   // Init vector tagger + mongo once
   await deps.ensureTagger();
 
-  const jobId = buildJobId(sites, category, count, categoryKey);
+  const jobId = buildJobId(sites, category, count, categoryKey, sort);
   // Expired checkpoints are discarded here, so old prices are never resumed
   const existing = loadCheckpoint(jobId, { now: deps.now() });
   const resumed = existing !== null;
@@ -530,6 +534,7 @@ export async function scrapeBulk(options: {
     sites,
     category,
     categoryKey,
+    ...(sort ? { sort } : {}),
     broadCategory,
     subCategory,
     countPerSite: count,
@@ -553,6 +558,7 @@ export async function scrapeBulk(options: {
         site,
         category,
         categoryKey: checkpoint.categoryKey,
+        sort: checkpoint.sort,
         broadCategory: checkpoint.broadCategory,
         subCategory: checkpoint.subCategory,
         count,

@@ -24,7 +24,7 @@ import { areasForPass, loadAreas, readCursor, runArea, writeCursor, type AreaRes
  *   --concurrency N        restaurants imported at once [DINING_AUTO_CONCURRENCY, 5]
  *   --platforms a,b        only these platforms
  *   --refresh-hours N      re-import stored restaurants whose menu is older than N hours [DINING_REFRESH_HOURS, 168; 0 = never]
- *   --refresh-per-platform N  at most N refreshes per platform per area [DINING_AUTO_REFRESH_PER_PLATFORM, 30]
+ *   --refresh-per-platform N  at most N refreshes per platform per area [DINING_AUTO_REFRESH_PER_PLATFORM, 30; DINING_NEW_ONLY=true → 0]
  *
  * Writes to the database in .env (prod needs CONFIRM_PRODUCTION_DB=yes). Stop: the stop file (API stop) or Ctrl+C.
  */
@@ -59,7 +59,8 @@ export function parseDiningAutoArgs(argv: string[], env: NodeJS.ProcessEnv = pro
     maxCredits: fromEnv('DINING_AUTO_MAX_CREDITS_PER_AREA', 400, 1, 100000),
     concurrency: fromEnv('DINING_AUTO_CONCURRENCY', 5, 1, 50),
     refreshHours: fromEnv('DINING_REFRESH_HOURS', 168, 0, 24 * 30),
-    refreshPerPlatform: fromEnv('DINING_AUTO_REFRESH_PER_PLATFORM', 30, 0, 500),
+    // DINING_NEW_ONLY=true: import new restaurants only, no menu refreshes
+    refreshPerPlatform: /^(1|true|yes|on)$/i.test(env.DINING_NEW_ONLY?.trim() ?? '') ? 0 : fromEnv('DINING_AUTO_REFRESH_PER_PLATFORM', 30, 0, 500),
   };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];

@@ -79,3 +79,29 @@ export async function loadFreshIndex(
   ).toArray();
   return buildFreshIndex(docs, cutoffOf);
 }
+
+/**
+ * New-only mode (SHOPPING_BULK_NEW_ONLY=true): every offer already stored — however old, stale or not — counts as
+ * known, so a pass pays only for products that are not in the database yet. Refreshes are off until the flag is unset.
+ */
+export async function loadKnownIndex(
+  col: { find(filter: object, options?: object): { toArray(): Promise<any[]> } },
+): Promise<FreshIndex> {
+  const docs = await col.find(
+    { 'retailers.0': { $exists: true } },
+    { projection: { 'retailers.retailerId': 1, 'retailers.productUrl': 1, 'retailers.externalId': 1, 'retailers.canonicalUrl': 1 } },
+  ).toArray();
+  const keys = new Set<string>();
+  for (const d of docs) {
+    for (const r of d?.retailers ?? []) {
+      if (!r?.retailerId) continue;
+      for (const k of offerKeys(r.retailerId, r.productUrl, r.externalId, r.canonicalUrl)) keys.add(k);
+    }
+  }
+  return { size: keys.size, isFresh: (site, url) => offerKeys(site, url).some(k => keys.has(k)) };
+}
+
+/** "true" / "1" / "yes" (any case) */
+export function envFlag(v: string | undefined): boolean {
+  return /^(1|true|yes|on)$/i.test((v ?? '').trim());
+}

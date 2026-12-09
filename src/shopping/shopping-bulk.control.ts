@@ -19,6 +19,8 @@ export interface AutoOptions {
   maxPages?: number;
   freshHours?: number;
   intervalHours?: number;
+  /** Skip every product already in the database (no refreshes) */
+  newOnly?: boolean;
 }
 
 const LIMITS = {
@@ -39,6 +41,10 @@ export function parseAutoOptions(body: any): { options: AutoOptions } | { error:
   if (platforms.length) options.platforms = platforms;
   const categories = listOf(b.categories);
   if (categories.length) options.categories = categories;
+  if (b.newOnly !== undefined) {
+    if (typeof b.newOnly !== 'boolean') return { error: 'newOnly must be true or false' };
+    if (b.newOnly) options.newOnly = true;
+  }
   return { options };
 }
 
@@ -53,6 +59,7 @@ export function cliArgsFor(o: AutoOptions): string[] {
   if (o.listingConcurrency !== undefined) a.push('--listing-concurrency', String(o.listingConcurrency));
   if (o.maxPages !== undefined) a.push('--max-pages', String(o.maxPages));
   if (o.freshHours !== undefined) a.push('--fresh-hours', String(o.freshHours));
+  if (o.newOnly) a.push('--new-only');
   return a;
 }
 

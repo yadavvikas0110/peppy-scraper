@@ -29,7 +29,12 @@ export interface SiteConfig {
   hostname: string;
   /** If true: use Shopify /products.json API — no individual page scraping */
   shopify?: boolean;
-  buildSearchUrl: (category: string, page: number) => string;
+  buildSearchUrl: (category: string, page: number, sort?: string) => string;
+  /**
+   * Extra search orders this site supports (key → its own query string). A search stops after a fixed number of
+   * pages (Amazon: 7), so the same keyword sorted another way reaches products the default order never shows.
+   */
+  searchSorts?: Record<string, string>;
   parseSearchLinks: (html: string, baseUrl: string) => string[];
   collectLinks?: (category: string, count: number) => Promise<string[]>;
   /**
@@ -53,20 +58,36 @@ const landmarkCategories = (host: string, map: Record<string, string>) =>
 const ounassCategory = (path: string) => (p: number) =>
   `https://www.ounass.ae${path}${p > 1 ? `?fh_start_index=${(p - 1) * OUNASS_PAGE_SIZE}` : ''}`;
 
+// Search orders (verified Dec 2026: Amazon "laptop" sorted by price shares 0 of 53 first-page products with the
+// default order; Amazon returns at most 7 pages per search, Noon goes past page 60).
+export const AMAZON_SORTS: Record<string, string> = {
+  'price-asc': 's=price-asc-rank',
+  'price-desc': 's=price-desc-rank',
+  newest: 's=date-desc-rank',
+  reviews: 's=review-rank',
+};
+export const NOON_SORTS: Record<string, string> = {
+  'price-asc': 'sort%5Bby%5D=price&sort%5Bdir%5D=asc',
+  'price-desc': 'sort%5Bby%5D=price&sort%5Bdir%5D=desc',
+};
+const sortQuery = (sorts: Record<string, string>, sort?: string) => (sort && sorts[sort] ? `&${sorts[sort]}` : '');
+
 export const SITES: Record<SiteKey, SiteConfig> = {
   // ── Existing sites ─────────────────────────────────────────────────────────
   amazon: {
     hostname: 'amazon.ae',
-    buildSearchUrl: (category, page) =>
-      `https://www.amazon.ae/s?k=${encodeURIComponent(category)}&page=${page}`,
+    buildSearchUrl: (category, page, sort) =>
+      `https://www.amazon.ae/s?k=${encodeURIComponent(category)}&page=${page}${sortQuery(AMAZON_SORTS, sort)}`,
     parseSearchLinks: parseAmazonSearch,
+    searchSorts: AMAZON_SORTS,
   },
 
   noon: {
     hostname: 'noon.com',
-    buildSearchUrl: (category, page) =>
-      `https://www.noon.com/uae-en/search/?q=${encodeURIComponent(category)}&page=${page}`,
+    buildSearchUrl: (category, page, sort) =>
+      `https://www.noon.com/uae-en/search/?q=${encodeURIComponent(category)}&page=${page}${sortQuery(NOON_SORTS, sort)}`,
     parseSearchLinks: parseNoonSearch,
+    searchSorts: NOON_SORTS,
   },
 
   carrefour: {

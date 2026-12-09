@@ -9,6 +9,8 @@ export interface CheckpointData {
   sites: SiteKey[];
   category: string;
   categoryKey?: string;
+  /** Search order (SITES[site].searchSorts key); absent = the site's default order */
+  sort?: string;
   broadCategory: string;
   subCategory: string;
   countPerSite: number;
@@ -44,10 +46,11 @@ function checkpointDir(): string {
   return process.env.SCRAPER_CHECKPOINT_DIR || path.join(process.cwd(), 'output', 'checkpoints');
 }
 
-export function buildJobId(sites: SiteKey[], category: string, countPerSite: number, categoryKey?: string): string {
+export function buildJobId(sites: SiteKey[], category: string, countPerSite: number, categoryKey?: string, sort?: string): string {
   let key = [...sites].sort().join(',') + '|' + category.toLowerCase().trim() + '|' + countPerSite;
   // Appended only when set, so existing search-based checkpoints keep their IDs
   if (categoryKey) key += '|' + categoryKey;
+  if (sort) key += '|sort:' + sort;
   return crypto.createHash('md5').update(key).digest('hex').slice(0, 12);
 }
 
