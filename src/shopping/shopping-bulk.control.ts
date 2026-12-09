@@ -1,3 +1,4 @@
+import * as os from 'os';
 import * as path from 'path';
 import { SITE_KEYS } from '../config/sites';
 import { SHOPPING_BULK_LOCK_FILE, SHOPPING_BULK_STOP_FILE } from '../utils/stop-signal';
@@ -67,6 +68,17 @@ export function intervalHoursFrom(o: AutoOptions | undefined, env: NodeJS.Proces
   return intervalHoursOf(o, env, 'SHOPPING_BULK_INTERVAL_HOURS');
 }
 
+/**
+ * Heap for a shopping pass (MB). Node's default (~2 GB) is too small for dozens of categories in parallel: each holds
+ * its scraped products until it is written. SHOPPING_BULK_MAX_HEAP_MB overrides; default half the machine's memory,
+ * between 2 GB and 8 GB.
+ */
+export function shoppingHeapMb(env: NodeJS.ProcessEnv = process.env, totalBytes = os.totalmem()): number {
+  const set = Number(env.SHOPPING_BULK_MAX_HEAP_MB);
+  if (Number.isInteger(set) && set >= 512) return set;
+  return Math.min(8192, Math.max(2048, Math.floor(totalBytes / 1048576 / 2)));
+}
+
 export interface ControlDeps extends AutoLoopDeps {
   stopFile?: string;
   lockFile?: string;
@@ -76,7 +88,7 @@ export function createShoppingAutoController(deps: ControlDeps = {}) {
   return createAutoLoopController<AutoOptions>({
     name: 'shopping-bulk',
     // Ounass (via Scrape.do) sends headers above Node's 16 KB default
-    command: () => nodeCliCommand(__dirname, 'shopping-bulk.cli', path.extname(__filename), ['--max-http-header-size=131072']),
+    command: () => nodeCliCommand(__dirname, 'shopping-bulk.cli', path.extname(__filename), ['--max-http-header-size=131072', `--max-old-space-size=${shoppingHeapMb()}`]),
     parseOptions: parseAutoOptions,
     argsFor: cliArgsFor,
     intervalEnv: 'SHOPPING_BULK_INTERVAL_HOURS',
