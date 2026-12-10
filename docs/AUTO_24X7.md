@@ -23,7 +23,7 @@ Start bodies (all optional — otherwise the env defaults in `.env.example`):
 | Module | Setting | What is skipped until it is due |
 |---|---|---|
 | Shopping | `SHOPPING_BULK_FRESH_HOURS=168` (+ optional `SHOPPING_BULK_FRESH_HOURS_BY_PLATFORM`) | products scraped within the window |
-| Grocery | `GROCERY_FRESH_HOURS=168` | Talabat areas and stores, noon Minutes / Carrefour Now categories, Deliveroo Hop stores refreshed within the window (state in `grocery_refresh_state`; a capped Talabat crawl continues with the stores it has not reached) |
+| Grocery | `GROCERY_FRESH_HOURS=168` | Talabat areas and stores, noon Minutes / Carrefour Now categories, Deliveroo Hop stores refreshed within the window (state in `grocery_refresh_state`; a capped Talabat crawl continues with the stores it has not reached, and a store cut mid-crawl resumes at its next unfinished subcategory) |
 | Dining | `DINING_REFRESH_HOURS=168`, `DINING_AUTO_REFRESH_PER_PLATFORM=30` | stored restaurants whose menu was scraped within the window; older ones are re-imported (oldest first) after the new restaurants of each area |
 
 **New products only (no refreshes):** `SHOPPING_BULK_NEW_ONLY=true`, `GROCERY_NEW_ONLY=true`, `DINING_NEW_ONLY=true`

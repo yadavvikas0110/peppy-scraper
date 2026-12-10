@@ -1,5 +1,6 @@
 import axios, { AxiosRequestConfig, AxiosResponse } from 'axios';
 import { Semaphore } from '../../utils/semaphore';
+import { getSharedScrapeDoBudget } from './scrapedo.budget';
 import { getScrapeDoConfig, ScrapeDoConfig } from './scrapedo.config';
 import { ScrapeDoError, isScrapeDoError, maskSecrets } from './scrapedo.errors';
 import {
@@ -320,7 +321,10 @@ export function createScrapeDoClient(deps: ScrapeDoClientDeps = {}): ScrapeDoCli
     const config = getScrapeDoConfig(deps.env ?? process.env);
     validateRequest(targetUrl, options);
 
-    if (!limiter) limiter = new Semaphore(config.concurrency);
+    // With the shared budget on (SCRAPE_DO_TOTAL_CONCURRENCY), the budget decides this process's share; a client keeps
+    // its own SCRAPE_DO_CONCURRENCY limit only when it was given one explicitly (deps.env)
+    const budget = getSharedScrapeDoBudget();
+    if (!limiter) limiter = new Semaphore(budget.enabled && !deps.env ? 200 : config.concurrency);
     const activeLimiter = limiter;
 
     const secrets = [config.token];
@@ -346,7 +350,7 @@ export function createScrapeDoClient(deps: ScrapeDoClientDeps = {}): ScrapeDoCli
     for (let attempt = 1; ; attempt++) {
       try {
         // The slot is held only for the HTTP call, never during backoff sleeps.
-        const response = await activeLimiter.wrap(() => http(requestConfig));
+        const response = await activeLimiter.wrap(() => budget.wrap(() => http(requestConfig)));
         const body = bodyToString(response.data);
 
         const failure = classifyResponse(response.status, response.headers, body, secrets);

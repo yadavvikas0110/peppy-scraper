@@ -31,8 +31,12 @@ export interface RefreshTracker {
   isFresh(unit: string): boolean;
   /** Mark a unit finished now (optionally with data a later pass reuses) */
   done(unit: string, meta?: Record<string, unknown>): void;
-  /** Store data for a unit without marking it finished (e.g. a store found on an area page) */
+  /** Store data for a unit without marking it finished (e.g. a store found on an area page). Merged into what is stored. */
   remember(unit: string, meta: Record<string, unknown>): void;
+  /** Stored data of one unit */
+  metaOf(unit: string): Record<string, unknown> | undefined;
+  /** Whether a time (ms) falls within the refresh window */
+  withinWindow(atMs: number): boolean;
   /** Stored data of every unit whose name starts with `prefix` */
   metaFor(prefix: string): Array<{ unit: string; meta: Record<string, unknown> }>;
   /** Write pending changes (never throws) */
@@ -52,6 +56,7 @@ export function noRefreshTracker(platform: string): RefreshTracker {
   return {
     platform, hours: 0, skipped: 0,
     isFresh: () => false, done: () => {}, remember: () => {}, metaFor: () => [], save: async () => {},
+    metaOf: () => undefined, withinWindow: () => false,
   };
 }
 
@@ -79,8 +84,16 @@ export function createRefreshTracker(platform: string, hours: number, docs: Stat
     },
     remember(unit, meta) {
       const prev = state.get(unit);
-      state.set(unit, { _id: `${platform}:${unit}`, platform, unit, doneAt: prev?.doneAt, meta });
-      pending.set(unit, { ...pending.get(unit), meta });
+      // Merge, so a store found again on an area page keeps its saved crawl progress
+      const merged = { ...prev?.meta, ...meta };
+      state.set(unit, { _id: `${platform}:${unit}`, platform, unit, doneAt: prev?.doneAt, meta: merged });
+      pending.set(unit, { ...pending.get(unit), meta: merged });
+    },
+    metaOf(unit) {
+      return state.get(unit)?.meta;
+    },
+    withinWindow(atMs) {
+      return hours > 0 && Number.isFinite(atMs) && atMs >= cutoff;
     },
     metaFor(prefix) {
       return [...state.values()].filter(d => d.unit.startsWith(prefix) && d.meta).map(d => ({ unit: d.unit, meta: d.meta! }));

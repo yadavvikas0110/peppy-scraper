@@ -57,7 +57,7 @@ export function parseDiningAutoArgs(argv: string[], env: NodeJS.ProcessEnv = pro
     perPlatform: fromEnv('DINING_AUTO_PER_PLATFORM', 30, 1, 500),
     pages: fromEnv('DINING_AUTO_PAGES', 2, 1, 50),
     maxCredits: fromEnv('DINING_AUTO_MAX_CREDITS_PER_AREA', 400, 1, 100000),
-    concurrency: fromEnv('DINING_AUTO_CONCURRENCY', 5, 1, 50),
+    concurrency: fromEnv('DINING_AUTO_CONCURRENCY', 5, 1, 200),
     refreshHours: fromEnv('DINING_REFRESH_HOURS', 168, 0, 24 * 30),
     // DINING_NEW_ONLY=true: import new restaurants only, no menu refreshes
     refreshPerPlatform: /^(1|true|yes|on)$/i.test(env.DINING_NEW_ONLY?.trim() ?? '') ? 0 : fromEnv('DINING_AUTO_REFRESH_PER_PLATFORM', 30, 0, 500),
@@ -71,7 +71,7 @@ export function parseDiningAutoArgs(argv: string[], env: NodeJS.ProcessEnv = pro
       case '--per-platform': args.perPlatform = int(a, val(), 1, 500); break;
       case '--pages': args.pages = int(a, val(), 1, 50); break;
       case '--max-credits': args.maxCredits = int(a, val(), 1, 100000); break;
-      case '--concurrency': args.concurrency = int(a, val(), 1, 50); break;
+      case '--concurrency': args.concurrency = int(a, val(), 1, 200); break;
       case '--refresh-hours': args.refreshHours = int(a, val(), 0, 24 * 30); break;
       case '--refresh-per-platform': args.refreshPerPlatform = int(a, val(), 0, 500); break;
       case '--platforms': {

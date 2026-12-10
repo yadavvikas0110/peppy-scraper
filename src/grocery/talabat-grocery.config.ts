@@ -126,7 +126,7 @@ export const GROCERY_CRAWL_DEFAULTS = {
    */
   requestDelayMs: Number(process.env.GROCERY_REQUEST_DELAY_MS || 250),
   /** Talabat stores crawled at once (each store's pages still go one after another) */
-  storeConcurrency: Math.min(32, Math.max(1, Number(process.env.GROCERY_STORE_CONCURRENCY || 8))),
+  storeConcurrency: Math.min(200, Math.max(1, Number(process.env.GROCERY_STORE_CONCURRENCY || 8))),
 };
 
 export const TALABAT_ORIGIN = 'https://www.talabat.com';

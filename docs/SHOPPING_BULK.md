@@ -40,7 +40,7 @@ config/shopping-catalog.json  (category → platforms, our taxonomy, count)
       then asks the backend to map categories (ingestMappingStatus: pending → mapped)
 ```
 
-Total parallelism is still capped by `SCRAPE_DO_CONCURRENCY` (shared limiter for the whole process):
+Total parallelism is still capped by `SCRAPE_DO_CONCURRENCY` (shared limiter for the whole process), or, when `SCRAPE_DO_TOTAL_CONCURRENCY` is set, by this process's share of that account-wide budget:
 set it to the plan's concurrent-request limit.
 
 Wrong merges are worse than missed ones (a customer sent to a different product at the "best"
