@@ -1,0 +1,7728 @@
+{
+ "source": "https://noon-sitemap.storage.googleapis.com/sitemap-ae-trending-searches-0.xml",
+ "generatedAt": "2026-12-10T12:50:33.119Z",
+ "categories": [
+  {
+   "key": "t-kids-sunscreen-c4b8e4",
+   "label": "Trending: kids sunscreen",
+   "category": "kids sunscreen",
+   "broadCategory": "Personal Care",
+   "subCategory": "Skincare",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-aveeno-baby-569f29",
+   "label": "Trending: aveeno baby",
+   "category": "aveeno baby",
+   "broadCategory": "Baby & Kids",
+   "subCategory": "Baby Care",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-pandora-earrings-448b74",
+   "label": "Trending: pandora earrings",
+   "category": "pandora earrings",
+   "broadCategory": "Fashion",
+   "subCategory": "Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-shoe-rack-cabinet-74820d",
+   "label": "Trending: shoe rack cabinet",
+   "category": "shoe rack cabinet",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Furniture & Bedding",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-basketball-shoes-for-men-9479ac",
+   "label": "Trending: basketball shoes for men",
+   "category": "basketball shoes for men",
+   "broadCategory": "Fashion",
+   "subCategory": "Footwear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-long-pillow-9ee8ba",
+   "label": "Trending: long pillow",
+   "category": "long pillow",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Furniture & Bedding",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-samsung-washing-machine-8a31c3",
+   "label": "Trending: samsung washing machine",
+   "category": "samsung washing machine",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Large Appliances",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-ps5-1tb-793dc4",
+   "label": "Trending: ps5 1tb",
+   "category": "ps5 1tb",
+   "broadCategory": "Electronics",
+   "subCategory": "Gaming",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-xiaomi-robot-vacuum-cleaner-f45ffa",
+   "label": "Trending: xiaomi robot vacuum cleaner",
+   "category": "xiaomi robot vacuum cleaner",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Cleaning Appliances",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-ps5-slim-disc-5e247e",
+   "label": "Trending: ps5 slim disc",
+   "category": "ps5 slim disc",
+   "broadCategory": "Electronics",
+   "subCategory": "Gaming",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-refrigerator-small-a2828e",
+   "label": "Trending: refrigerator small",
+   "category": "refrigerator small",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Large Appliances",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-oled-laptop-75524b",
+   "label": "Trending: oled laptop",
+   "category": "oled laptop",
+   "broadCategory": "Electronics",
+   "subCategory": "Laptops",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-ray-ban-5bf906",
+   "label": "Trending: ray ban",
+   "category": "ray ban",
+   "broadCategory": "Fashion",
+   "subCategory": "Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-galaxy-watch-ultra-bad83e",
+   "label": "Trending: galaxy watch ultra",
+   "category": "galaxy watch ultra",
+   "broadCategory": "Electronics",
+   "subCategory": "Wearables",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-beach-umbrella-b7e597",
+   "label": "Trending: beach umbrella",
+   "category": "beach umbrella",
+   "broadCategory": "General",
+   "subCategory": "Garden & Outdoor",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-evvoli-air-fryer-d5c2ab",
+   "label": "Trending: evvoli air fryer",
+   "category": "evvoli air fryer",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Kitchen Appliances",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-lee-cooper-sunglasses-a854ea",
+   "label": "Trending: lee cooper sunglasses",
+   "category": "lee cooper sunglasses",
+   "broadCategory": "Fashion",
+   "subCategory": "Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-adidas-shoes-for-ladies-08853f",
+   "label": "Trending: adidas shoes for ladies",
+   "category": "adidas shoes for ladies",
+   "broadCategory": "Fashion",
+   "subCategory": "Footwear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-nike-shoes-for-ladies-fc1e2f",
+   "label": "Trending: nike shoes for ladies",
+   "category": "nike shoes for ladies",
+   "broadCategory": "Fashion",
+   "subCategory": "Footwear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-hisense-washing-machine-1cda0b",
+   "label": "Trending: hisense washing machine",
+   "category": "hisense washing machine",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Large Appliances",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-running-shoes-for-women-fa76f6",
+   "label": "Trending: running shoes for women",
+   "category": "running shoes for women",
+   "broadCategory": "Fashion",
+   "subCategory": "Footwear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-estee-lauder-foundation-31e2a4",
+   "label": "Trending: estee lauder foundation",
+   "category": "estee lauder foundation",
+   "broadCategory": "Personal Care",
+   "subCategory": "Fragrance",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-laptop-new-b3ddca",
+   "label": "Trending: laptop new",
+   "category": "laptop new",
+   "broadCategory": "Electronics",
+   "subCategory": "Laptops",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-safety-shoes-for-men-660aa9",
+   "label": "Trending: safety shoes for men",
+   "category": "safety shoes for men",
+   "broadCategory": "Fashion",
+   "subCategory": "Footwear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-sofa-cum-bed-7c9049",
+   "label": "Trending: sofa cum bed",
+   "category": "sofa cum bed",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Furniture & Bedding",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-ray-ban-meta-fb66ba",
+   "label": "Trending: ray ban meta",
+   "category": "ray ban meta",
+   "broadCategory": "Fashion",
+   "subCategory": "Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-ps5-ssd-6f15ab",
+   "label": "Trending: ps5 ssd",
+   "category": "ps5 ssd",
+   "broadCategory": "Electronics",
+   "subCategory": "Gaming",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-liberty-4-pro-5ddc70",
+   "label": "Trending: liberty 4 pro",
+   "category": "liberty 4 pro",
+   "broadCategory": "Electronics",
+   "subCategory": "Wearables",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-wallet-for-men-67cd70",
+   "label": "Trending: wallet for men",
+   "category": "wallet for men",
+   "broadCategory": "Fashion",
+   "subCategory": "Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-washing-machine-with-dryer-4f7079",
+   "label": "Trending: washing machine with dryer",
+   "category": "washing machine with dryer",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Large Appliances",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-air-mattress-708479",
+   "label": "Trending: air mattress",
+   "category": "air mattress",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Furniture & Bedding",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-uae-tshirt-8b3263",
+   "label": "Trending: uae tshirt",
+   "category": "uae tshirt",
+   "broadCategory": "Fashion",
+   "subCategory": "Clothing",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-small-fridge-13b704",
+   "label": "Trending: small fridge",
+   "category": "small fridge",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Large Appliances",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-coriander-seeds-11c354",
+   "label": "Trending: coriander seeds",
+   "category": "coriander seeds",
+   "broadCategory": "General",
+   "subCategory": "Garden & Outdoor",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-samsung-fridge-07a83c",
+   "label": "Trending: samsung fridge",
+   "category": "samsung fridge",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Large Appliances",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-uae-t-shirt-572083",
+   "label": "Trending: uae t shirt",
+   "category": "uae t shirt",
+   "broadCategory": "Fashion",
+   "subCategory": "Clothing",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-flag-day-dress-5c146a",
+   "label": "Trending: flag day dress",
+   "category": "flag day dress",
+   "broadCategory": "Fashion",
+   "subCategory": "Clothing",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-flormar-lip-liner-d123e0",
+   "label": "Trending: flormar lip liner",
+   "category": "flormar lip liner",
+   "broadCategory": "Personal Care",
+   "subCategory": "Makeup",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-tissot-ladies-watch-7f5727",
+   "label": "Trending: tissot ladies watch",
+   "category": "tissot ladies watch",
+   "broadCategory": "Luxury",
+   "subCategory": "Watches",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-washing-machine-and-dryer-54d09e",
+   "label": "Trending: washing machine and dryer",
+   "category": "washing machine and dryer",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Large Appliances",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-winter-jacket-men-76d94f",
+   "label": "Trending: winter jacket men",
+   "category": "winter jacket men",
+   "broadCategory": "Fashion",
+   "subCategory": "Men Clothing",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-protein-powder-0b85ca",
+   "label": "Trending: protein powder",
+   "category": "protein powder",
+   "broadCategory": "Fitness & Sports",
+   "subCategory": "Cardio Equipment",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-samba-adidas-fc03df",
+   "label": "Trending: samba adidas",
+   "category": "samba adidas",
+   "broadCategory": "Fashion",
+   "subCategory": "Footwear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-mattress-single-bed-d89625",
+   "label": "Trending: mattress single bed",
+   "category": "mattress single bed",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Furniture & Bedding",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-toothbrush-electric-9495a1",
+   "label": "Trending: toothbrush electric",
+   "category": "toothbrush electric",
+   "broadCategory": "Personal Care",
+   "subCategory": "Oral Care",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-christmas-dress-for-kids-4094aa",
+   "label": "Trending: christmas dress for kids",
+   "category": "christmas dress for kids",
+   "broadCategory": "Fashion",
+   "subCategory": "Clothing",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-hoodie-jacket-for-men-e05e30",
+   "label": "Trending: hoodie jacket for men",
+   "category": "hoodie jacket for men",
+   "broadCategory": "Fashion",
+   "subCategory": "Men Clothing",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-camera-dslr-94bbd4",
+   "label": "Trending: camera dslr",
+   "category": "camera dslr",
+   "broadCategory": "Electronics",
+   "subCategory": "Cameras",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-vacuum-cleaner-for-car-d4bf37",
+   "label": "Trending: vacuum cleaner for car",
+   "category": "vacuum cleaner for car",
+   "broadCategory": "General",
+   "subCategory": "Automotive",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-microphone-wireless-494318",
+   "label": "Trending: microphone wireless",
+   "category": "microphone wireless",
+   "broadCategory": "Electronics",
+   "subCategory": "Audio & Headphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-oled-monitor-0e7ce0",
+   "label": "Trending: oled monitor",
+   "category": "oled monitor",
+   "broadCategory": "Electronics",
+   "subCategory": "Televisions",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-alexa-echo-dot-c88921",
+   "label": "Trending: alexa echo dot",
+   "category": "alexa echo dot",
+   "broadCategory": "Electronics",
+   "subCategory": "Smart Home",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-dr-althea-345-b08fe1",
+   "label": "Trending: dr althea 345",
+   "category": "dr althea 345",
+   "broadCategory": "Personal Care",
+   "subCategory": "Skincare",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-seventy-five-shoes-for-men-2b0e0e",
+   "label": "Trending: seventy five shoes for men",
+   "category": "seventy five shoes for men",
+   "broadCategory": "Fashion",
+   "subCategory": "Footwear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-apple-laptop-renewed-be16bb",
+   "label": "Trending: apple laptop renewed",
+   "category": "apple laptop renewed",
+   "broadCategory": "Electronics",
+   "subCategory": "Laptops",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-calculator-casio-a5ca82",
+   "label": "Trending: calculator casio",
+   "category": "calculator casio",
+   "broadCategory": "Luxury",
+   "subCategory": "Watches",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-tirtir-cushion-foundation-249f7e",
+   "label": "Trending: tirtir cushion foundation",
+   "category": "tirtir cushion foundation",
+   "broadCategory": "Personal Care",
+   "subCategory": "Makeup",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-kids-shoes-boys-d257dd",
+   "label": "Trending: kids shoes boys",
+   "category": "kids shoes boys",
+   "broadCategory": "Fashion",
+   "subCategory": "Kids",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-baby-joy-2-b480ce",
+   "label": "Trending: baby joy 2",
+   "category": "baby joy 2",
+   "broadCategory": "Baby & Kids",
+   "subCategory": "Toys & Games",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-mustela-shampoo-b14f44",
+   "label": "Trending: mustela shampoo",
+   "category": "mustela shampoo",
+   "broadCategory": "Personal Care",
+   "subCategory": "Hair Care",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-emirati-dress-for-boys-53d1d5",
+   "label": "Trending: emirati dress for boys",
+   "category": "emirati dress for boys",
+   "broadCategory": "Fashion",
+   "subCategory": "Clothing",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-soundbar-for-tv-9fa5ca",
+   "label": "Trending: soundbar for tv",
+   "category": "soundbar for tv",
+   "broadCategory": "Electronics",
+   "subCategory": "Audio & Headphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-marj-ahmed-al-maghribi-327299",
+   "label": "Trending: marj ahmed al maghribi",
+   "category": "marj ahmed al maghribi",
+   "broadCategory": "Personal Care",
+   "subCategory": "Fragrance",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-sofa-l-shape-f321d2",
+   "label": "Trending: sofa l shape",
+   "category": "sofa l shape",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Furniture & Bedding",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-ipad-a16-case-6683e4",
+   "label": "Trending: ipad a16 case",
+   "category": "ipad a16 case",
+   "broadCategory": "Electronics",
+   "subCategory": "Computer Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-pc-gaming-7868b3",
+   "label": "Trending: pc gaming",
+   "category": "pc gaming",
+   "broadCategory": "Electronics",
+   "subCategory": "Gaming",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-baby-joy-3-1df85c",
+   "label": "Trending: baby joy 3",
+   "category": "baby joy 3",
+   "broadCategory": "Baby & Kids",
+   "subCategory": "Toys & Games",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-ethiopian-food-60b835",
+   "label": "Trending: ethiopian food",
+   "category": "ethiopian food",
+   "broadCategory": "Fitness & Sports",
+   "subCategory": "Supplements & Nutrition",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-kiko-blush-b9add4",
+   "label": "Trending: kiko blush",
+   "category": "kiko blush",
+   "broadCategory": "Personal Care",
+   "subCategory": "Makeup",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-vacuum-robot-dc29da",
+   "label": "Trending: vacuum robot",
+   "category": "vacuum robot",
+   "broadCategory": "Electronics",
+   "subCategory": "Smart Home",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-tom-ford-sunglasses-ff54aa",
+   "label": "Trending: tom ford sunglasses",
+   "category": "tom ford sunglasses",
+   "broadCategory": "Fashion",
+   "subCategory": "Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-washing-machine-lg-eb336f",
+   "label": "Trending: washing machine lg",
+   "category": "washing machine lg",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Large Appliances",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-dresser-with-mirror-b67c75",
+   "label": "Trending: dresser with mirror",
+   "category": "dresser with mirror",
+   "broadCategory": "Fashion",
+   "subCategory": "Clothing",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-playstation-5-disc-version-4f9311",
+   "label": "Trending: playstation 5 disc version",
+   "category": "playstation 5 disc version",
+   "broadCategory": "Electronics",
+   "subCategory": "Gaming",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-orient-watch-for-men-7f7661",
+   "label": "Trending: orient watch for men",
+   "category": "orient watch for men",
+   "broadCategory": "Luxury",
+   "subCategory": "Watches",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-wwe-toys-b19616",
+   "label": "Trending: wwe toys",
+   "category": "wwe toys",
+   "broadCategory": "Baby & Kids",
+   "subCategory": "Toys & Games",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-benyar-watch-for-men-319281",
+   "label": "Trending: benyar watch for men",
+   "category": "benyar watch for men",
+   "broadCategory": "Luxury",
+   "subCategory": "Watches",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-baby-joy-5-c63720",
+   "label": "Trending: baby joy 5",
+   "category": "baby joy 5",
+   "broadCategory": "Baby & Kids",
+   "subCategory": "Toys & Games",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-f1-shirt-220942",
+   "label": "Trending: f1 shirt",
+   "category": "f1 shirt",
+   "broadCategory": "Fashion",
+   "subCategory": "Clothing",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-sebamed-body-wash-f5644f",
+   "label": "Trending: sebamed body wash",
+   "category": "sebamed body wash",
+   "broadCategory": "Personal Care",
+   "subCategory": "Skincare",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-muscletech-whey-protein-3a2b86",
+   "label": "Trending: muscletech whey protein",
+   "category": "muscletech whey protein",
+   "broadCategory": "Fitness & Sports",
+   "subCategory": "Supplements & Nutrition",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-karaoke-speaker-with-microphone-22859f",
+   "label": "Trending: karaoke speaker with microphone",
+   "category": "karaoke speaker with microphone",
+   "broadCategory": "Electronics",
+   "subCategory": "Audio & Headphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-simple-face-wash-495b94",
+   "label": "Trending: simple face wash",
+   "category": "simple face wash",
+   "broadCategory": "Personal Care",
+   "subCategory": "Skincare",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-nintendo-switch-2-console-bad4d4",
+   "label": "Trending: nintendo switch 2 console",
+   "category": "nintendo switch 2 console",
+   "broadCategory": "Electronics",
+   "subCategory": "Gaming",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-galaxy-watch-8-5d9f84",
+   "label": "Trending: galaxy watch 8",
+   "category": "galaxy watch 8",
+   "broadCategory": "Electronics",
+   "subCategory": "Wearables",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-bed-frame-queen-size-0f0420",
+   "label": "Trending: bed frame queen size",
+   "category": "bed frame queen size",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Furniture & Bedding",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-ssd-2tb-4e2c10",
+   "label": "Trending: ssd 2tb",
+   "category": "ssd 2tb",
+   "broadCategory": "Office",
+   "subCategory": "Peripherals",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-nutricook-air-fryer-5acb2f",
+   "label": "Trending: nutricook air fryer",
+   "category": "nutricook air fryer",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Kitchen Appliances",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-shoes-for-ladies-adidas-b1a9b6",
+   "label": "Trending: shoes for ladies adidas",
+   "category": "shoes for ladies adidas",
+   "broadCategory": "Fashion",
+   "subCategory": "Footwear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-fitted-sheet-160x200-b92808",
+   "label": "Trending: fitted sheet 160x200",
+   "category": "fitted sheet 160x200",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Furniture & Bedding",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-dr-brown-bottle-29673b",
+   "label": "Trending: dr brown bottle",
+   "category": "dr brown bottle",
+   "broadCategory": "Baby & Kids",
+   "subCategory": "Feeding",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-funny-socks-kids-a7f68b",
+   "label": "Trending: funny socks kids",
+   "category": "funny socks kids",
+   "broadCategory": "Fashion",
+   "subCategory": "Kids",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-airpods-3-pro-26047a",
+   "label": "Trending: airpods 3 pro",
+   "category": "airpods 3 pro",
+   "broadCategory": "Electronics",
+   "subCategory": "Audio & Headphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-joystick-for-laptop-cc1b5f",
+   "label": "Trending: joystick for laptop",
+   "category": "joystick for laptop",
+   "broadCategory": "Electronics",
+   "subCategory": "Laptops",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-kiko-milano-lipstick-c01cd7",
+   "label": "Trending: kiko milano lipstick",
+   "category": "kiko milano lipstick",
+   "broadCategory": "Personal Care",
+   "subCategory": "Makeup",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-apple-watch-se-3-d723f8",
+   "label": "Trending: apple watch se 3",
+   "category": "apple watch se 3",
+   "broadCategory": "Electronics",
+   "subCategory": "Wearables",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-toshiba-washing-machine-90bc7c",
+   "label": "Trending: toshiba washing machine",
+   "category": "toshiba washing machine",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Large Appliances",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-nasal-aspirator-for-baby-0a9219",
+   "label": "Trending: nasal aspirator for baby",
+   "category": "nasal aspirator for baby",
+   "broadCategory": "Baby & Kids",
+   "subCategory": "Baby Care",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-iphone-17-pro-max-screen-protector-82fd9c",
+   "label": "Trending: iphone 17 pro max screen protector",
+   "category": "iphone 17 pro max screen protector",
+   "broadCategory": "Electronics",
+   "subCategory": "Computer Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-crystal-bracelet-a9ee67",
+   "label": "Trending: crystal bracelet",
+   "category": "crystal bracelet",
+   "broadCategory": "Fashion",
+   "subCategory": "Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-fossil-watches-for-ladies-9c70f7",
+   "label": "Trending: fossil watches for ladies",
+   "category": "fossil watches for ladies",
+   "broadCategory": "Luxury",
+   "subCategory": "Watches",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-uae-scarf-720c7e",
+   "label": "Trending: uae scarf",
+   "category": "uae scarf",
+   "broadCategory": "Fashion",
+   "subCategory": "Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-iphone-17-pro-256-391ac5",
+   "label": "Trending: iphone 17 pro 256",
+   "category": "iphone 17 pro 256",
+   "broadCategory": "Electronics",
+   "subCategory": "Smartphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-vacuum-cleaner-cordless-cce19c",
+   "label": "Trending: vacuum cleaner cordless",
+   "category": "vacuum cleaner cordless",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Cleaning Appliances",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-drawing-gloves-6a9cf5",
+   "label": "Trending: drawing gloves",
+   "category": "drawing gloves",
+   "broadCategory": "Fashion",
+   "subCategory": "Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-uae-dress-for-girls-dc93dd",
+   "label": "Trending: uae dress for girls",
+   "category": "uae dress for girls",
+   "broadCategory": "Fashion",
+   "subCategory": "Kids",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-flag-dress-e91054",
+   "label": "Trending: flag dress",
+   "category": "flag dress",
+   "broadCategory": "Fashion",
+   "subCategory": "Clothing",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-weight-scale-for-luggage-22d398",
+   "label": "Trending: weight scale for luggage",
+   "category": "weight scale for luggage",
+   "broadCategory": "General",
+   "subCategory": "Travel",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-odd-socks-for-kids-5652f6",
+   "label": "Trending: odd socks for kids",
+   "category": "odd socks for kids",
+   "broadCategory": "Fashion",
+   "subCategory": "Kids",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-bose-earbuds-22d88b",
+   "label": "Trending: bose earbuds",
+   "category": "bose earbuds",
+   "broadCategory": "Electronics",
+   "subCategory": "Audio & Headphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-tommy-hilfiger-tshirt-3ddb96",
+   "label": "Trending: tommy hilfiger tshirt",
+   "category": "tommy hilfiger tshirt",
+   "broadCategory": "Luxury",
+   "subCategory": "Watches",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-adidas-shoes-for-men-a5b780",
+   "label": "Trending: adidas shoes for men",
+   "category": "adidas shoes for men",
+   "broadCategory": "Fashion",
+   "subCategory": "Footwear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-christmas-tree-lights-b51242",
+   "label": "Trending: christmas tree lights",
+   "category": "christmas tree lights",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Home Decor",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-dash-camera-for-car-4k-ca17c6",
+   "label": "Trending: dash camera for car 4k",
+   "category": "dash camera for car 4k",
+   "broadCategory": "General",
+   "subCategory": "Automotive",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-kids-kandura-d535d6",
+   "label": "Trending: kids kandura",
+   "category": "kids kandura",
+   "broadCategory": "Fashion",
+   "subCategory": "Modest Wear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-national-dress-8e4c18",
+   "label": "Trending: national dress",
+   "category": "national dress",
+   "broadCategory": "Fashion",
+   "subCategory": "Clothing",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-snow-spray-box-0c058e",
+   "label": "Trending: snow spray box",
+   "category": "snow spray box",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Kitchen Appliances",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-avent-feeding-bottle-set-890fdf",
+   "label": "Trending: avent feeding bottle set",
+   "category": "avent feeding bottle set",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Kitchen Appliances",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-acoustic-guitar-string-2cb1c6",
+   "label": "Trending: acoustic guitar string",
+   "category": "acoustic guitar string",
+   "broadCategory": "General",
+   "subCategory": "Musical Instruments",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-nike-running-shoes-men-5819fd",
+   "label": "Trending: nike running shoes men",
+   "category": "nike running shoes men",
+   "broadCategory": "Fashion",
+   "subCategory": "Footwear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-lg-65-inch-tv-03220a",
+   "label": "Trending: lg 65 inch tv",
+   "category": "lg 65 inch tv",
+   "broadCategory": "Electronics",
+   "subCategory": "Televisions",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-hoodie-for-men-84292a",
+   "label": "Trending: hoodie for men",
+   "category": "hoodie for men",
+   "broadCategory": "Fashion",
+   "subCategory": "Men Clothing",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-plaud-note-pro-39276a",
+   "label": "Trending: plaud note pro",
+   "category": "plaud note pro",
+   "broadCategory": "Electronics",
+   "subCategory": "Wearables",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-shoes-for-men-nike-beb41a",
+   "label": "Trending: shoes for men nike",
+   "category": "shoes for men nike",
+   "broadCategory": "Fashion",
+   "subCategory": "Footwear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-fridge-mini-381741",
+   "label": "Trending: fridge mini",
+   "category": "fridge mini",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Large Appliances",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-cerave-hydrating-cleanser-956a31",
+   "label": "Trending: cerave hydrating cleanser",
+   "category": "cerave hydrating cleanser",
+   "broadCategory": "Personal Care",
+   "subCategory": "Skincare",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-iphone-17-case-cover-7affbd",
+   "label": "Trending: iphone 17 case cover",
+   "category": "iphone 17 case cover",
+   "broadCategory": "Electronics",
+   "subCategory": "Computer Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-apple-earphones-0c3521",
+   "label": "Trending: apple earphones",
+   "category": "apple earphones",
+   "broadCategory": "Electronics",
+   "subCategory": "Smartphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-abaya-for-ladies-d11c27",
+   "label": "Trending: abaya for ladies",
+   "category": "abaya for ladies",
+   "broadCategory": "Fashion",
+   "subCategory": "Clothing",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-clip-earbuds-1522f5",
+   "label": "Trending: clip earbuds",
+   "category": "clip earbuds",
+   "broadCategory": "Electronics",
+   "subCategory": "Audio & Headphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-samsung-buds-4-pro-77bf12",
+   "label": "Trending: samsung buds 4 pro",
+   "category": "samsung buds 4 pro",
+   "broadCategory": "Electronics",
+   "subCategory": "Wearables",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-iodine-tablets-4ba13d",
+   "label": "Trending: iodine tablets",
+   "category": "iodine tablets",
+   "broadCategory": "Electronics",
+   "subCategory": "Tablets",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-macbook-air-m5-63d10d",
+   "label": "Trending: macbook air m5",
+   "category": "macbook air m5",
+   "broadCategory": "Electronics",
+   "subCategory": "Laptops",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-macbook-neo-6d3a32",
+   "label": "Trending: macbook neo",
+   "category": "macbook neo",
+   "broadCategory": "Electronics",
+   "subCategory": "Laptops",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-philips-avent-feeding-bottle-a7cd44",
+   "label": "Trending: philips avent feeding bottle",
+   "category": "philips avent feeding bottle",
+   "broadCategory": "Baby & Kids",
+   "subCategory": "Feeding",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-rice-cooker-1-litre-edee8a",
+   "label": "Trending: rice cooker 1 litre",
+   "category": "rice cooker 1 litre",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Kitchen Appliances",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-tkl-keyboard-e6cfd0",
+   "label": "Trending: tkl keyboard",
+   "category": "tkl keyboard",
+   "broadCategory": "Electronics",
+   "subCategory": "Computer Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-eternity-aqua-57ac99",
+   "label": "Trending: eternity aqua",
+   "category": "eternity aqua",
+   "broadCategory": "Fashion",
+   "subCategory": "Footwear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-ugreen-bluetooth-adapter-b7e18b",
+   "label": "Trending: ugreen bluetooth adapter",
+   "category": "ugreen bluetooth adapter",
+   "broadCategory": "Electronics",
+   "subCategory": "Computer Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-safety-shoes-men-eaf1e6",
+   "label": "Trending: safety shoes men",
+   "category": "safety shoes men",
+   "broadCategory": "Fashion",
+   "subCategory": "Footwear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-diaper-bags-a3b242",
+   "label": "Trending: diaper bags",
+   "category": "diaper bags",
+   "broadCategory": "Baby & Kids",
+   "subCategory": "Baby Essentials",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-doris-water-filter-b9880d",
+   "label": "Trending: doris water filter",
+   "category": "doris water filter",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Kitchen Appliances",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-fitbit-air-64d128",
+   "label": "Trending: fitbit air",
+   "category": "fitbit air",
+   "broadCategory": "Electronics",
+   "subCategory": "Wearables",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-iphone-17-pro-max-privacy-screen-protect-23bdfc",
+   "label": "Trending: iphone 17 pro max privacy screen protector",
+   "category": "iphone 17 pro max privacy screen protector",
+   "broadCategory": "Electronics",
+   "subCategory": "Smartphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-macbook-air-m5-13-359a86",
+   "label": "Trending: macbook air m5 13",
+   "category": "macbook air m5 13",
+   "broadCategory": "Electronics",
+   "subCategory": "Laptops",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-ps5-disc-console-c0bcde",
+   "label": "Trending: ps5 disc console",
+   "category": "ps5 disc console",
+   "broadCategory": "Electronics",
+   "subCategory": "Gaming",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-macbook-air-m5-15-bc4094",
+   "label": "Trending: macbook air m5 15",
+   "category": "macbook air m5 15",
+   "broadCategory": "Electronics",
+   "subCategory": "Laptops",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-samsung-z-fold-8-screen-protector-4f2a53",
+   "label": "Trending: samsung z fold 8 screen protector",
+   "category": "samsung z fold 8 screen protector",
+   "broadCategory": "Electronics",
+   "subCategory": "Computer Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-dishwasher-powder-08866a",
+   "label": "Trending: dishwasher powder",
+   "category": "dishwasher powder",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Large Appliances",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-power-bank-20000-fast-charging-ca15ab",
+   "label": "Trending: power bank 20000 fast charging",
+   "category": "power bank 20000 fast charging",
+   "broadCategory": "Electronics",
+   "subCategory": "Computer Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-daewoo-fridge-da85fb",
+   "label": "Trending: daewoo fridge",
+   "category": "daewoo fridge",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Large Appliances",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-boat-earbuds-f0997b",
+   "label": "Trending: boat earbuds",
+   "category": "boat earbuds",
+   "broadCategory": "Electronics",
+   "subCategory": "Audio & Headphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-honor-pad-20-e39094",
+   "label": "Trending: honor pad 20",
+   "category": "honor pad 20",
+   "broadCategory": "Electronics",
+   "subCategory": "Tablets",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-tp-link-extender-b4dd5d",
+   "label": "Trending: tp link extender",
+   "category": "tp link extender",
+   "broadCategory": "Office",
+   "subCategory": "Peripherals",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-newborn-diapers-643f97",
+   "label": "Trending: newborn diapers",
+   "category": "newborn diapers",
+   "broadCategory": "Baby & Kids",
+   "subCategory": "Baby Essentials",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-mp3-player-with-bluetooth-7e28a0",
+   "label": "Trending: mp3 player with bluetooth",
+   "category": "mp3 player with bluetooth",
+   "broadCategory": "Electronics",
+   "subCategory": "Audio & Headphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-protein-isolate-38e520",
+   "label": "Trending: protein isolate",
+   "category": "protein isolate",
+   "broadCategory": "Fitness & Sports",
+   "subCategory": "Supplements & Nutrition",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-oral-b-electric-toothbrush-00bece",
+   "label": "Trending: oral b electric toothbrush",
+   "category": "oral b electric toothbrush",
+   "broadCategory": "Personal Care",
+   "subCategory": "Oral Care",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-gta-6-ps5-9dc7d1",
+   "label": "Trending: gta 6 ps5",
+   "category": "gta 6 ps5",
+   "broadCategory": "Electronics",
+   "subCategory": "Gaming",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-new-balance-530-men-6a8cca",
+   "label": "Trending: new balance 530 men",
+   "category": "new balance 530 men",
+   "broadCategory": "Fashion",
+   "subCategory": "Footwear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-laptop-bags-men-8a3ff1",
+   "label": "Trending: laptop bags men",
+   "category": "laptop bags men",
+   "broadCategory": "Electronics",
+   "subCategory": "Laptops",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-skechers-shoes-men-offer-b2eee6",
+   "label": "Trending: skechers shoes men offer",
+   "category": "skechers shoes men offer",
+   "broadCategory": "Fashion",
+   "subCategory": "Footwear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-second-hand-laptops-27c76d",
+   "label": "Trending: second hand laptops",
+   "category": "second hand laptops",
+   "broadCategory": "Electronics",
+   "subCategory": "Laptops",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-new-balance-shoe-3248be",
+   "label": "Trending: new balance shoe",
+   "category": "new balance shoe",
+   "broadCategory": "Fashion",
+   "subCategory": "Footwear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-rtx-5060-laptop-b77e5d",
+   "label": "Trending: rtx 5060 laptop",
+   "category": "rtx 5060 laptop",
+   "broadCategory": "Electronics",
+   "subCategory": "Laptops",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-watch-casio-men-8828e6",
+   "label": "Trending: watch casio men",
+   "category": "watch casio men",
+   "broadCategory": "Luxury",
+   "subCategory": "Watches",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-ps5-console-digital-b3c4a1",
+   "label": "Trending: ps5 console digital",
+   "category": "ps5 console digital",
+   "broadCategory": "Electronics",
+   "subCategory": "Gaming",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-vibrater-toys-ed2482",
+   "label": "Trending: vibrater toys",
+   "category": "vibrater toys",
+   "broadCategory": "Baby & Kids",
+   "subCategory": "Toys & Games",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-new-born-baby-girl-gift-880522",
+   "label": "Trending: new born baby girl gift",
+   "category": "new born baby girl gift",
+   "broadCategory": "Fashion",
+   "subCategory": "Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-hp-victus-gaming-laptop-ad73de",
+   "label": "Trending: hp victus gaming laptop",
+   "category": "hp victus gaming laptop",
+   "broadCategory": "Electronics",
+   "subCategory": "Laptops",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-torras-iphone-17-pro-max-case-726198",
+   "label": "Trending: torras iphone 17 pro max case",
+   "category": "torras iphone 17 pro max case",
+   "broadCategory": "Electronics",
+   "subCategory": "Computer Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-iphone-18-pro-max-512gb-a5fb7c",
+   "label": "Trending: iphone 18 pro max 512gb",
+   "category": "iphone 18 pro max 512gb",
+   "broadCategory": "Electronics",
+   "subCategory": "Computer Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-iphone-18-pro-f969d8",
+   "label": "Trending: iphone 18 pro",
+   "category": "iphone 18 pro",
+   "broadCategory": "Electronics",
+   "subCategory": "Smartphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-mouse-wireless-type-c-89fc15",
+   "label": "Trending: mouse wireless type c",
+   "category": "mouse wireless type c",
+   "broadCategory": "Electronics",
+   "subCategory": "Computer Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-anker-power-bank-10000-f420f0",
+   "label": "Trending: anker power bank 10000",
+   "category": "anker power bank 10000",
+   "broadCategory": "Electronics",
+   "subCategory": "Computer Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-apple-airpods-5-75b88e",
+   "label": "Trending: apple airpods 5",
+   "category": "apple airpods 5",
+   "broadCategory": "Electronics",
+   "subCategory": "Audio & Headphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-lansinoh-bottle-7576c9",
+   "label": "Trending: lansinoh bottle",
+   "category": "lansinoh bottle",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Kitchen Appliances",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-iphone-17-pro-max-74a241",
+   "label": "Trending: iphone 17 pro max",
+   "category": "iphone 17 pro max",
+   "broadCategory": "Electronics",
+   "subCategory": "Computer Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-guitar-yamaha-7e8b62",
+   "label": "Trending: guitar yamaha",
+   "category": "guitar yamaha",
+   "broadCategory": "General",
+   "subCategory": "Musical Instruments",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-vaseline-moisturizer-4d6ae9",
+   "label": "Trending: vaseline moisturizer",
+   "category": "vaseline moisturizer",
+   "broadCategory": "Personal Care",
+   "subCategory": "Skincare",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-philips-oneblade-pro-2c6e4a",
+   "label": "Trending: philips oneblade pro",
+   "category": "philips oneblade pro",
+   "broadCategory": "Electronics",
+   "subCategory": "Wearables",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-iphone-17-pro-max-256-international-vers-a82112",
+   "label": "Trending: iphone 17 pro max 256 international version",
+   "category": "iphone 17 pro max 256 international version",
+   "broadCategory": "Electronics",
+   "subCategory": "Computer Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-inflatable-mattress-double-144ac0",
+   "label": "Trending: inflatable mattress double",
+   "category": "inflatable mattress double",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Furniture & Bedding",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-sebamed-body-lotion-for-kids-78492b",
+   "label": "Trending: sebamed body lotion for kids",
+   "category": "sebamed body lotion for kids",
+   "broadCategory": "Personal Care",
+   "subCategory": "Skincare",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-selfie-stick-360-b39c6f",
+   "label": "Trending: selfie stick 360",
+   "category": "selfie stick 360",
+   "broadCategory": "Electronics",
+   "subCategory": "Smartphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-iphone-17-pro-max-mobile-256gb-7b074a",
+   "label": "Trending: iphone 17 pro max mobile 256gb",
+   "category": "iphone 17 pro max mobile 256gb",
+   "broadCategory": "Electronics",
+   "subCategory": "Computer Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-ray-ban-meta-gen-3-b69046",
+   "label": "Trending: ray ban meta gen 3",
+   "category": "ray ban meta gen 3",
+   "broadCategory": "Fashion",
+   "subCategory": "Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-ruky-perfume-02a3ba",
+   "label": "Trending: ruky perfume",
+   "category": "ruky perfume",
+   "broadCategory": "Personal Care",
+   "subCategory": "Fragrance",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-kugoo-wish-02-pro-bfd69c",
+   "label": "Trending: kugoo wish 02 pro",
+   "category": "kugoo wish 02 pro",
+   "broadCategory": "Electronics",
+   "subCategory": "Wearables",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-casio-g-shock-watches-men-b283df",
+   "label": "Trending: casio g shock watches men",
+   "category": "casio g shock watches men",
+   "broadCategory": "Luxury",
+   "subCategory": "Watches",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-baby-cribs-d89e6c",
+   "label": "Trending: baby cribs",
+   "category": "baby cribs",
+   "broadCategory": "Baby & Kids",
+   "subCategory": "Baby Gear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-airpods-pro-5-1022a3",
+   "label": "Trending: airpods pro 5",
+   "category": "airpods pro 5",
+   "broadCategory": "Electronics",
+   "subCategory": "Audio & Headphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-label-printer-portable-caf6bc",
+   "label": "Trending: label printer portable",
+   "category": "label printer portable",
+   "broadCategory": "Office",
+   "subCategory": "Printers",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-shoe-rack-closed-cabinet-f1901f",
+   "label": "Trending: shoe rack closed cabinet",
+   "category": "shoe rack closed cabinet",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Furniture & Bedding",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-cerave-face-cleanser-c84019",
+   "label": "Trending: cerave face cleanser",
+   "category": "cerave face cleanser",
+   "broadCategory": "Personal Care",
+   "subCategory": "Skincare",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-bose-speakers-soundlink-9413dd",
+   "label": "Trending: bose speakers soundlink",
+   "category": "bose speakers soundlink",
+   "broadCategory": "Electronics",
+   "subCategory": "Audio & Headphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-bose-portable-speaker-c7a0f8",
+   "label": "Trending: bose portable speaker",
+   "category": "bose portable speaker",
+   "broadCategory": "Electronics",
+   "subCategory": "Audio & Headphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-dark-kiss-body-lotion-81cf9e",
+   "label": "Trending: dark kiss body lotion",
+   "category": "dark kiss body lotion",
+   "broadCategory": "Personal Care",
+   "subCategory": "Skincare",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-earbuds-wireless-b82223",
+   "label": "Trending: earbuds wireless",
+   "category": "earbuds wireless",
+   "broadCategory": "Electronics",
+   "subCategory": "Audio & Headphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-beauty-of-joseon-sunscreen-aqua-95688b",
+   "label": "Trending: beauty of joseon sunscreen aqua",
+   "category": "beauty of joseon sunscreen aqua",
+   "broadCategory": "Personal Care",
+   "subCategory": "Skincare",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-17-pro-max-glass-8aed09",
+   "label": "Trending: 17 pro max glass",
+   "category": "17 pro max glass",
+   "broadCategory": "Electronics",
+   "subCategory": "Computer Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-laptops-renewed-5edd55",
+   "label": "Trending: laptops renewed",
+   "category": "laptops renewed",
+   "broadCategory": "Electronics",
+   "subCategory": "Laptops",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-macbook-pro-oled-a0d022",
+   "label": "Trending: macbook pro oled",
+   "category": "macbook pro oled",
+   "broadCategory": "Electronics",
+   "subCategory": "Laptops",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-black-decker-air-fryer-8-litre-42000e",
+   "label": "Trending: black decker air fryer 8 litre",
+   "category": "black decker air fryer 8 litre",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Kitchen Appliances",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-sauvage-dior-0a7630",
+   "label": "Trending: sauvage dior",
+   "category": "sauvage dior",
+   "broadCategory": "Personal Care",
+   "subCategory": "Fragrance",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-premium-laptop-1bb89f",
+   "label": "Trending: premium laptop",
+   "category": "premium laptop",
+   "broadCategory": "Electronics",
+   "subCategory": "Laptops",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-dark-spot-correcting-glow-toner-81eb0c",
+   "label": "Trending: dark spot correcting glow toner",
+   "category": "dark spot correcting glow toner",
+   "broadCategory": "Personal Care",
+   "subCategory": "Skincare",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-palmolive-body-wash-3240b8",
+   "label": "Trending: palmolive body wash",
+   "category": "palmolive body wash",
+   "broadCategory": "Personal Care",
+   "subCategory": "Skincare",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-apple-watch-12-42mm-ac4be1",
+   "label": "Trending: apple watch 12 42mm",
+   "category": "apple watch 12 42mm",
+   "broadCategory": "Electronics",
+   "subCategory": "Wearables",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-diwali-wall-decor-b60738",
+   "label": "Trending: diwali wall decor",
+   "category": "diwali wall decor",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Home Decor",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-case-for-iphone-14-pro-max-6e7c8f",
+   "label": "Trending: case for iphone 14 pro max",
+   "category": "case for iphone 14 pro max",
+   "broadCategory": "Electronics",
+   "subCategory": "Computer Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-nude-lipsticks-13c41e",
+   "label": "Trending: nude lipsticks",
+   "category": "nude lipsticks",
+   "broadCategory": "Personal Care",
+   "subCategory": "Makeup",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-sweets-gift-f1f21a",
+   "label": "Trending: sweets gift",
+   "category": "sweets gift",
+   "broadCategory": "Fashion",
+   "subCategory": "Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-calvin-klein-pants-fed5af",
+   "label": "Trending: calvin klein pants",
+   "category": "calvin klein pants",
+   "broadCategory": "Fashion",
+   "subCategory": "Men Clothing",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-nintendo-switch-2-zelda-0489a7",
+   "label": "Trending: nintendo switch 2 zelda",
+   "category": "nintendo switch 2 zelda",
+   "broadCategory": "Electronics",
+   "subCategory": "Gaming",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-marmara-french-avenue-9d0b9e",
+   "label": "Trending: marmara french avenue",
+   "category": "marmara french avenue",
+   "broadCategory": "Personal Care",
+   "subCategory": "Fragrance",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-diwali-box-43c9e2",
+   "label": "Trending: diwali box",
+   "category": "diwali box",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Kitchen Appliances",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-kenz-rasasi-452dd1",
+   "label": "Trending: kenz rasasi",
+   "category": "kenz rasasi",
+   "broadCategory": "Personal Care",
+   "subCategory": "Fragrance",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-gbd-200-casio-643f93",
+   "label": "Trending: gbd 200 casio",
+   "category": "gbd 200 casio",
+   "broadCategory": "Luxury",
+   "subCategory": "Watches",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-andriod-tv-box-0855cd",
+   "label": "Trending: andriod tv box",
+   "category": "andriod tv box",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Kitchen Appliances",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-adidas-women-shoes-43b3a5",
+   "label": "Trending: adidas women shoes",
+   "category": "adidas women shoes",
+   "broadCategory": "Fashion",
+   "subCategory": "Footwear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-g06-power-c33055",
+   "label": "Trending: g06 power",
+   "category": "g06 power",
+   "broadCategory": "Baby & Kids",
+   "subCategory": "Toys & Games",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-tecno-20-pro-7fd170",
+   "label": "Trending: tecno 20 pro",
+   "category": "tecno 20 pro",
+   "broadCategory": "Electronics",
+   "subCategory": "Wearables",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-apple-watch-12-46mm-6091e5",
+   "label": "Trending: apple watch 12 46mm",
+   "category": "apple watch 12 46mm",
+   "broadCategory": "Electronics",
+   "subCategory": "Wearables",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-water-dispenser-pump-electric-d1fee8",
+   "label": "Trending: water dispenser pump electric",
+   "category": "water dispenser pump electric",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Kitchen Appliances",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-power-bank-anker-b71188",
+   "label": "Trending: power bank anker",
+   "category": "power bank anker",
+   "broadCategory": "Electronics",
+   "subCategory": "Computer Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-lego-3in1-a76cfe",
+   "label": "Trending: lego 3in1",
+   "category": "lego 3in1",
+   "broadCategory": "Baby & Kids",
+   "subCategory": "Toys & Games",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-skechers-max-cushion-women-320d3f",
+   "label": "Trending: skechers max cushion women",
+   "category": "skechers max cushion women",
+   "broadCategory": "Electronics",
+   "subCategory": "Computer Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-karcher-hose-b3f8f2",
+   "label": "Trending: karcher hose",
+   "category": "karcher hose",
+   "broadCategory": "General",
+   "subCategory": "Garden & Outdoor",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-airpords-pro-90f02d",
+   "label": "Trending: airpords pro",
+   "category": "airpords pro",
+   "broadCategory": "Electronics",
+   "subCategory": "Wearables",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-apple-watch-11-case-5aa896",
+   "label": "Trending: apple watch 11 case",
+   "category": "apple watch 11 case",
+   "broadCategory": "Electronics",
+   "subCategory": "Wearables",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-christmas-lego-ce2014",
+   "label": "Trending: christmas lego",
+   "category": "christmas lego",
+   "broadCategory": "Baby & Kids",
+   "subCategory": "Toys & Games",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-ipad-mini-a20-pro-788c32",
+   "label": "Trending: ipad mini a20 pro",
+   "category": "ipad mini a20 pro",
+   "broadCategory": "Electronics",
+   "subCategory": "Tablets",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-school-shoes-girl-05dedd",
+   "label": "Trending: school shoes girl",
+   "category": "school shoes girl",
+   "broadCategory": "Fashion",
+   "subCategory": "Footwear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-noon-beauty-box-52db60",
+   "label": "Trending: noon beauty box",
+   "category": "noon beauty box",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Kitchen Appliances",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-qc-sneakers-for-men-321b90",
+   "label": "Trending: qc sneakers for men",
+   "category": "qc sneakers for men",
+   "broadCategory": "Fashion",
+   "subCategory": "Footwear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-dark-perfume-e3f409",
+   "label": "Trending: dark perfume",
+   "category": "dark perfume",
+   "broadCategory": "Personal Care",
+   "subCategory": "Fragrance",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-baby-carrier-wrap-f87908",
+   "label": "Trending: baby carrier wrap",
+   "category": "baby carrier wrap",
+   "broadCategory": "Baby & Kids",
+   "subCategory": "Baby Gear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-j36-ultra-gaming-console-caae55",
+   "label": "Trending: j36 ultra gaming console",
+   "category": "j36 ultra gaming console",
+   "broadCategory": "Electronics",
+   "subCategory": "Gaming",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-universal-remote-for-smart-tv-e8124e",
+   "label": "Trending: universal remote for smart tv",
+   "category": "universal remote for smart tv",
+   "broadCategory": "Electronics",
+   "subCategory": "Televisions",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-lunch-box-for-school-dbc8eb",
+   "label": "Trending: lunch box for school",
+   "category": "lunch box for school",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Kitchen Appliances",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-tornado-air-fryer-4e87c3",
+   "label": "Trending: tornado air fryer",
+   "category": "tornado air fryer",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Kitchen Appliances",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-ninja-crispi-pro-a54891",
+   "label": "Trending: ninja crispi pro",
+   "category": "ninja crispi pro",
+   "broadCategory": "Electronics",
+   "subCategory": "Wearables",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-watch-series-11-gps-46mm-4572eb",
+   "label": "Trending: watch series 11 gps 46mm",
+   "category": "watch series 11 gps 46mm",
+   "broadCategory": "Electronics",
+   "subCategory": "Wearables",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-g17-motorola-571857",
+   "label": "Trending: g17 motorola",
+   "category": "g17 motorola",
+   "broadCategory": "Electronics",
+   "subCategory": "Smartphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-jacquard-dress-7164e3",
+   "label": "Trending: jacquard dress",
+   "category": "jacquard dress",
+   "broadCategory": "Fashion",
+   "subCategory": "Clothing",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-xiaomi-sound-bar-24e3a4",
+   "label": "Trending: xiaomi sound bar",
+   "category": "xiaomi sound bar",
+   "broadCategory": "Electronics",
+   "subCategory": "Smartphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-nyx-concealer-serum-d47c88",
+   "label": "Trending: nyx concealer serum",
+   "category": "nyx concealer serum",
+   "broadCategory": "Personal Care",
+   "subCategory": "Skincare",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-centella-skin1004-3b983a",
+   "label": "Trending: centella skin1004",
+   "category": "centella skin1004",
+   "broadCategory": "Personal Care",
+   "subCategory": "Skincare",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-marshall-earbuds-a44bf0",
+   "label": "Trending: marshall earbuds",
+   "category": "marshall earbuds",
+   "broadCategory": "Electronics",
+   "subCategory": "Audio & Headphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-frying-pan-non-stick-492fe1",
+   "label": "Trending: frying pan non stick",
+   "category": "frying pan non stick",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Kitchen Appliances",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-macbook-air-15-inch-case-5f2cac",
+   "label": "Trending: macbook air 15 inch case",
+   "category": "macbook air 15 inch case",
+   "broadCategory": "Electronics",
+   "subCategory": "Laptops",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-puma-shoes-for-men-49081e",
+   "label": "Trending: puma shoes for men",
+   "category": "puma shoes for men",
+   "broadCategory": "Fashion",
+   "subCategory": "Footwear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-jacket-for-men-ea9a6f",
+   "label": "Trending: jacket for men",
+   "category": "jacket for men",
+   "broadCategory": "Fashion",
+   "subCategory": "Men Clothing",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-luggage-bag-set-of-3-d285fb",
+   "label": "Trending: luggage bag set of 3",
+   "category": "luggage bag set of 3",
+   "broadCategory": "General",
+   "subCategory": "Travel",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-optimum-nutrition-whey-protein-04a364",
+   "label": "Trending: optimum nutrition whey protein",
+   "category": "optimum nutrition whey protein",
+   "broadCategory": "Fitness & Sports",
+   "subCategory": "Supplements & Nutrition",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-sofa-bed-with-storage-d8ebd6",
+   "label": "Trending: sofa bed with storage",
+   "category": "sofa bed with storage",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Furniture & Bedding",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-17pro-max-512-8234a9",
+   "label": "Trending: 17pro max 512",
+   "category": "17pro max 512",
+   "broadCategory": "Electronics",
+   "subCategory": "Computer Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-american-eagle-for-women-112703",
+   "label": "Trending: american eagle for women",
+   "category": "american eagle for women",
+   "broadCategory": "Fashion",
+   "subCategory": "Women Clothing",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-dishwasher-bosch-a88c08",
+   "label": "Trending: dishwasher bosch",
+   "category": "dishwasher bosch",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Large Appliances",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-power-bank-magnetic-bb574a",
+   "label": "Trending: power bank magnetic",
+   "category": "power bank magnetic",
+   "broadCategory": "Electronics",
+   "subCategory": "Computer Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-hisense-100-inch-tv-a47ae8",
+   "label": "Trending: hisense 100 inch tv",
+   "category": "hisense 100 inch tv",
+   "broadCategory": "Electronics",
+   "subCategory": "Televisions",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-nine-west-bag-45a1e4",
+   "label": "Trending: nine west bag",
+   "category": "nine west bag",
+   "broadCategory": "Fashion",
+   "subCategory": "Footwear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-royal-canin-wet-cat-611d47",
+   "label": "Trending: royal canin wet cat",
+   "category": "royal canin wet cat",
+   "broadCategory": "General",
+   "subCategory": "Pet Supplies",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-shuhrah-rasasi-b59d5d",
+   "label": "Trending: shuhrah rasasi",
+   "category": "shuhrah rasasi",
+   "broadCategory": "Personal Care",
+   "subCategory": "Fragrance",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-vacuum-car-7ce5f2",
+   "label": "Trending: vacuum car",
+   "category": "vacuum car",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Cleaning Appliances",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-tapo-smart-plug-5dba88",
+   "label": "Trending: tapo smart plug",
+   "category": "tapo smart plug",
+   "broadCategory": "Electronics",
+   "subCategory": "Smart Home",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-plus-size-shirt-men-757fe2",
+   "label": "Trending: plus size shirt men",
+   "category": "plus size shirt men",
+   "broadCategory": "Fashion",
+   "subCategory": "Men Clothing",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-game-boy-lego-09f51c",
+   "label": "Trending: game boy lego",
+   "category": "game boy lego",
+   "broadCategory": "Baby & Kids",
+   "subCategory": "Toys & Games",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-ahmed-al-maghribi-niswah-77c62e",
+   "label": "Trending: ahmed al maghribi niswah",
+   "category": "ahmed al maghribi niswah",
+   "broadCategory": "Personal Care",
+   "subCategory": "Fragrance",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-la-roche-posay-moisturizer-fc78f7",
+   "label": "Trending: la roche posay moisturizer",
+   "category": "la roche posay moisturizer",
+   "broadCategory": "Personal Care",
+   "subCategory": "Skincare",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-iphon17pro-max-955e27",
+   "label": "Trending: iphon17pro max",
+   "category": "iphon17pro max",
+   "broadCategory": "Electronics",
+   "subCategory": "Computer Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-fridge-big-size-3d4034",
+   "label": "Trending: fridge big size",
+   "category": "fridge big size",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Large Appliances",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-blue-tshirt-kids-dc054e",
+   "label": "Trending: blue tshirt kids",
+   "category": "blue tshirt kids",
+   "broadCategory": "Fashion",
+   "subCategory": "Clothing",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-bookshelf-speaker-ae7063",
+   "label": "Trending: bookshelf speaker",
+   "category": "bookshelf speaker",
+   "broadCategory": "Electronics",
+   "subCategory": "Audio & Headphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-tv-unit-55-inch-e291bf",
+   "label": "Trending: tv unit 55 inch",
+   "category": "tv unit 55 inch",
+   "broadCategory": "Electronics",
+   "subCategory": "Televisions",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-yellow-dress-kids-96f89b",
+   "label": "Trending: yellow dress kids",
+   "category": "yellow dress kids",
+   "broadCategory": "Fashion",
+   "subCategory": "Clothing",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-floral-dress-maxi-39bd1a",
+   "label": "Trending: floral dress maxi",
+   "category": "floral dress maxi",
+   "broadCategory": "Fashion",
+   "subCategory": "Women Clothing",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-sneakers-shoes-for-men-ec7d69",
+   "label": "Trending: sneakers shoes for men",
+   "category": "sneakers shoes for men",
+   "broadCategory": "Fashion",
+   "subCategory": "Footwear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-stardust-perfume-a62aef",
+   "label": "Trending: stardust perfume",
+   "category": "stardust perfume",
+   "broadCategory": "Personal Care",
+   "subCategory": "Fragrance",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-roberto-cavalli-florence-9879d7",
+   "label": "Trending: roberto cavalli florence",
+   "category": "roberto cavalli florence",
+   "broadCategory": "Personal Care",
+   "subCategory": "Fragrance",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-romand-lipstick-102f0a",
+   "label": "Trending: romand lipstick",
+   "category": "romand lipstick",
+   "broadCategory": "Personal Care",
+   "subCategory": "Makeup",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-vitamin-c-serum-garnier-957100",
+   "label": "Trending: vitamin c serum garnier",
+   "category": "vitamin c serum garnier",
+   "broadCategory": "Personal Care",
+   "subCategory": "Skincare",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-iphone-17-pro-max-casing-2ffb85",
+   "label": "Trending: iphone 17 pro max casing",
+   "category": "iphone 17 pro max casing",
+   "broadCategory": "Electronics",
+   "subCategory": "Computer Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-la-roche-posay-lipikar-baume-e6c642",
+   "label": "Trending: la roche posay lipikar baume",
+   "category": "la roche posay lipikar baume",
+   "broadCategory": "Personal Care",
+   "subCategory": "Skincare",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-sandisk-1tb-portable-ssd-c4e408",
+   "label": "Trending: sandisk 1tb portable ssd",
+   "category": "sandisk 1tb portable ssd",
+   "broadCategory": "Office",
+   "subCategory": "Storage Devices",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-17-pro-max-256-orange-69749c",
+   "label": "Trending: 17 pro max 256 orange",
+   "category": "17 pro max 256 orange",
+   "broadCategory": "Electronics",
+   "subCategory": "Computer Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-delonghi-air-fryer-405594",
+   "label": "Trending: delonghi air fryer",
+   "category": "delonghi air fryer",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Kitchen Appliances",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-samsung-galaxy-s26-ultra-1tb-e03c11",
+   "label": "Trending: samsung galaxy s26 ultra 1tb",
+   "category": "samsung galaxy s26 ultra 1tb",
+   "broadCategory": "Electronics",
+   "subCategory": "Smartphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-wellman-conception-tablet-4987b8",
+   "label": "Trending: wellman conception tablet",
+   "category": "wellman conception tablet",
+   "broadCategory": "Electronics",
+   "subCategory": "Tablets",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-boxer-shorts-for-men-51b642",
+   "label": "Trending: boxer shorts for men",
+   "category": "boxer shorts for men",
+   "broadCategory": "Fashion",
+   "subCategory": "Men Clothing",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-car-battery-jumper-9e7d99",
+   "label": "Trending: car battery jumper",
+   "category": "car battery jumper",
+   "broadCategory": "General",
+   "subCategory": "Automotive",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-oral-b-979589",
+   "label": "Trending: oral b",
+   "category": "oral b",
+   "broadCategory": "Personal Care",
+   "subCategory": "Oral Care",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-apple-airpods-3-pro-5eb6d9",
+   "label": "Trending: apple airpods 3 pro",
+   "category": "apple airpods 3 pro",
+   "broadCategory": "Electronics",
+   "subCategory": "Audio & Headphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-godzilla-action-figure-878406",
+   "label": "Trending: godzilla action figure",
+   "category": "godzilla action figure",
+   "broadCategory": "Baby & Kids",
+   "subCategory": "Toys & Games",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-kenneth-cole-mens-watch-2d806c",
+   "label": "Trending: kenneth cole mens watch",
+   "category": "kenneth cole mens watch",
+   "broadCategory": "Fashion",
+   "subCategory": "Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-17-pro-max-288e63",
+   "label": "Trending: 17 pro max",
+   "category": "17 pro max",
+   "broadCategory": "Electronics",
+   "subCategory": "Computer Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-nasal-aspirator-electric-9129f8",
+   "label": "Trending: nasal aspirator electric",
+   "category": "nasal aspirator electric",
+   "broadCategory": "Baby & Kids",
+   "subCategory": "Baby Care",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-demon-slayer-manga-f8fbfa",
+   "label": "Trending: demon slayer manga",
+   "category": "demon slayer manga",
+   "broadCategory": "General",
+   "subCategory": "Books & Media",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-rare-beauty-blush-1ab796",
+   "label": "Trending: rare beauty blush",
+   "category": "rare beauty blush",
+   "broadCategory": "Personal Care",
+   "subCategory": "Makeup",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-floriana-perfume-934ada",
+   "label": "Trending: floriana perfume",
+   "category": "floriana perfume",
+   "broadCategory": "Personal Care",
+   "subCategory": "Fragrance",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-headphones-brand-e4d015",
+   "label": "Trending: headphones brand",
+   "category": "headphones brand",
+   "broadCategory": "Electronics",
+   "subCategory": "Audio & Headphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-silicone-ring-1b74ce",
+   "label": "Trending: silicone ring",
+   "category": "silicone ring",
+   "broadCategory": "Fashion",
+   "subCategory": "Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-id-printer-bfed79",
+   "label": "Trending: id printer",
+   "category": "id printer",
+   "broadCategory": "Office",
+   "subCategory": "Peripherals",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-iphone-18pro-max-256-b547b5",
+   "label": "Trending: iphone 18pro max 256",
+   "category": "iphone 18pro max 256",
+   "broadCategory": "Electronics",
+   "subCategory": "Computer Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-lego-arkham-asylum-6bbdbc",
+   "label": "Trending: lego arkham asylum",
+   "category": "lego arkham asylum",
+   "broadCategory": "Baby & Kids",
+   "subCategory": "Toys & Games",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-olivia-lego-533df3",
+   "label": "Trending: olivia lego",
+   "category": "olivia lego",
+   "broadCategory": "Baby & Kids",
+   "subCategory": "Toys & Games",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-pimby-foundation-palette-085115",
+   "label": "Trending: pimby foundation palette",
+   "category": "pimby foundation palette",
+   "broadCategory": "Personal Care",
+   "subCategory": "Makeup",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-halter-neck-dress-563b79",
+   "label": "Trending: halter neck dress",
+   "category": "halter neck dress",
+   "broadCategory": "Fashion",
+   "subCategory": "Clothing",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-speaker-bar-6e85f0",
+   "label": "Trending: speaker bar",
+   "category": "speaker bar",
+   "broadCategory": "Electronics",
+   "subCategory": "Audio & Headphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-xiaomi-tv-a-50-233c88",
+   "label": "Trending: xiaomi tv a 50",
+   "category": "xiaomi tv a 50",
+   "broadCategory": "Electronics",
+   "subCategory": "Televisions",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-kids-pillow-d23eec",
+   "label": "Trending: kids pillow",
+   "category": "kids pillow",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Furniture & Bedding",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-liquid-blush-3b6ae7",
+   "label": "Trending: liquid blush",
+   "category": "liquid blush",
+   "broadCategory": "Personal Care",
+   "subCategory": "Makeup",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-air-jordan-6ff80b",
+   "label": "Trending: air jordan",
+   "category": "air jordan",
+   "broadCategory": "Fashion",
+   "subCategory": "Men Clothing",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-afnan-super-0aa041",
+   "label": "Trending: afnan super",
+   "category": "afnan super",
+   "broadCategory": "General",
+   "subCategory": "Automotive",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-dettol-washing-machine-cleaner-7125fd",
+   "label": "Trending: dettol washing machine cleaner",
+   "category": "dettol washing machine cleaner",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Large Appliances",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-anua-dark-spot-serum-a22719",
+   "label": "Trending: anua dark spot serum",
+   "category": "anua dark spot serum",
+   "broadCategory": "Personal Care",
+   "subCategory": "Skincare",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-egyptian-magic-serum-d3c5fa",
+   "label": "Trending: egyptian magic serum",
+   "category": "egyptian magic serum",
+   "broadCategory": "Personal Care",
+   "subCategory": "Skincare",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-wifi-extender-signal-booster-5g-e07451",
+   "label": "Trending: wifi extender signal booster 5g",
+   "category": "wifi extender signal booster 5g",
+   "broadCategory": "Electronics",
+   "subCategory": "Computer Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-h-processor-laptops-35bd22",
+   "label": "Trending: h processor laptops",
+   "category": "h processor laptops",
+   "broadCategory": "Electronics",
+   "subCategory": "Laptops",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-macbook-m5-pro-372020",
+   "label": "Trending: macbook m5 pro",
+   "category": "macbook m5 pro",
+   "broadCategory": "Electronics",
+   "subCategory": "Laptops",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-tv-50-inch-859e41",
+   "label": "Trending: tv 50 inch",
+   "category": "tv 50 inch",
+   "broadCategory": "Electronics",
+   "subCategory": "Televisions",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-luggage-bag-set-a47cdf",
+   "label": "Trending: luggage bag set",
+   "category": "luggage bag set",
+   "broadCategory": "General",
+   "subCategory": "Travel",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-maybelline-foundation-e47240",
+   "label": "Trending: maybelline foundation",
+   "category": "maybelline foundation",
+   "broadCategory": "Personal Care",
+   "subCategory": "Makeup",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-football-shoes-addidas-b947dc",
+   "label": "Trending: football shoes addidas",
+   "category": "football shoes addidas",
+   "broadCategory": "Fashion",
+   "subCategory": "Footwear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-adidas-shoes-for-ladies-original-50a73a",
+   "label": "Trending: adidas shoes for ladies original",
+   "category": "adidas shoes for ladies original",
+   "broadCategory": "Fashion",
+   "subCategory": "Footwear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-shoe-rack-wooden-with-door-7de887",
+   "label": "Trending: shoe rack wooden with door",
+   "category": "shoe rack wooden with door",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Furniture & Bedding",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-pre-lit-christmas-tree-3f62af",
+   "label": "Trending: pre lit christmas tree",
+   "category": "pre lit christmas tree",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Home Decor",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-home-box-curtains-a0b1d3",
+   "label": "Trending: home box curtains",
+   "category": "home box curtains",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Furniture & Bedding",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-laptop-matt-a27486",
+   "label": "Trending: laptop matt",
+   "category": "laptop matt",
+   "broadCategory": "Electronics",
+   "subCategory": "Laptops",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-washing-machine-dryer-c1dc1a",
+   "label": "Trending: washing machine dryer",
+   "category": "washing machine dryer",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Large Appliances",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-apple-watch-charge-0056b2",
+   "label": "Trending: apple watch charge",
+   "category": "apple watch charge",
+   "broadCategory": "Electronics",
+   "subCategory": "Wearables",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-iphone-pro-max-17-mobail-71589c",
+   "label": "Trending: iphone pro max 17 mobail",
+   "category": "iphone pro max 17 mobail",
+   "broadCategory": "Electronics",
+   "subCategory": "Computer Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-moon-stroller-e16217",
+   "label": "Trending: moon stroller",
+   "category": "moon stroller",
+   "broadCategory": "Baby & Kids",
+   "subCategory": "Baby Gear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-drone-camera-4k-2km-9d6275",
+   "label": "Trending: drone camera 4k 2km",
+   "category": "drone camera 4k 2km",
+   "broadCategory": "Electronics",
+   "subCategory": "Cameras",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-fixing-spray-for-makeup-832cee",
+   "label": "Trending: fixing spray for makeup",
+   "category": "fixing spray for makeup",
+   "broadCategory": "Personal Care",
+   "subCategory": "Makeup",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-toothbrush-philips-935095",
+   "label": "Trending: toothbrush philips",
+   "category": "toothbrush philips",
+   "broadCategory": "Personal Care",
+   "subCategory": "Grooming",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-tiger-shoes-men-dab6db",
+   "label": "Trending: tiger shoes men",
+   "category": "tiger shoes men",
+   "broadCategory": "Fashion",
+   "subCategory": "Footwear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-men-s-sneakers-edf366",
+   "label": "Trending: men s sneakers",
+   "category": "men s sneakers",
+   "broadCategory": "Fashion",
+   "subCategory": "Footwear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-protein-bars-80eec0",
+   "label": "Trending: protein bars",
+   "category": "protein bars",
+   "broadCategory": "Fitness & Sports",
+   "subCategory": "Cardio Equipment",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-whey-protein-isolate-1kg-3e106a",
+   "label": "Trending: whey protein isolate 1kg",
+   "category": "whey protein isolate 1kg",
+   "broadCategory": "Fitness & Sports",
+   "subCategory": "Supplements & Nutrition",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-kitchen-weighing-scale-df13a9",
+   "label": "Trending: kitchen weighing scale",
+   "category": "kitchen weighing scale",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Kitchen Appliances",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-used-laptop-low-price-08859c",
+   "label": "Trending: used laptop low price",
+   "category": "used laptop low price",
+   "broadCategory": "Electronics",
+   "subCategory": "Laptops",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-iphone-17-pro-case-magsafe-f037a9",
+   "label": "Trending: iphone 17 pro case magsafe",
+   "category": "iphone 17 pro case magsafe",
+   "broadCategory": "Electronics",
+   "subCategory": "Computer Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-a4-size-paper-bundle-3b8cdb",
+   "label": "Trending: a4 size paper bundle",
+   "category": "a4 size paper bundle",
+   "broadCategory": "Office",
+   "subCategory": "Peripherals",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-ps5-controller-gta-6-c3d6d7",
+   "label": "Trending: ps5 controller gta 6",
+   "category": "ps5 controller gta 6",
+   "broadCategory": "Electronics",
+   "subCategory": "Gaming",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-porsche-shirt-c5399b",
+   "label": "Trending: porsche shirt",
+   "category": "porsche shirt",
+   "broadCategory": "Fashion",
+   "subCategory": "Clothing",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-moxedo-projector-d385be",
+   "label": "Trending: moxedo projector",
+   "category": "moxedo projector",
+   "broadCategory": "Electronics",
+   "subCategory": "Televisions",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-wreck-this-journal-098cb5",
+   "label": "Trending: wreck this journal",
+   "category": "wreck this journal",
+   "broadCategory": "General",
+   "subCategory": "Books & Media",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-litter-box-for-cat-481d9d",
+   "label": "Trending: litter box for cat",
+   "category": "litter box for cat",
+   "broadCategory": "General",
+   "subCategory": "Pet Supplies",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-abdominal-belt-119342",
+   "label": "Trending: abdominal belt",
+   "category": "abdominal belt",
+   "broadCategory": "Fashion",
+   "subCategory": "Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-capture-card-ps5-cf1cde",
+   "label": "Trending: capture card ps5",
+   "category": "capture card ps5",
+   "broadCategory": "Electronics",
+   "subCategory": "Gaming",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-gaming-laptop-rtx-5060-40f83a",
+   "label": "Trending: gaming laptop rtx 5060",
+   "category": "gaming laptop rtx 5060",
+   "broadCategory": "Electronics",
+   "subCategory": "Laptops",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-xiaomi-18-pro-max-138ac7",
+   "label": "Trending: xiaomi 18 pro max",
+   "category": "xiaomi 18 pro max",
+   "broadCategory": "Electronics",
+   "subCategory": "Computer Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-17-pro-max-512-blue-fb3091",
+   "label": "Trending: 17 pro max 512 blue",
+   "category": "17 pro max 512 blue",
+   "broadCategory": "Electronics",
+   "subCategory": "Computer Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-mac-lipstick-51802a",
+   "label": "Trending: mac lipstick",
+   "category": "mac lipstick",
+   "broadCategory": "Personal Care",
+   "subCategory": "Makeup",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-18-pro-max-f9539f",
+   "label": "Trending: 18 pro max",
+   "category": "18 pro max",
+   "broadCategory": "Electronics",
+   "subCategory": "Computer Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-kids-body-wash-25584e",
+   "label": "Trending: kids body wash",
+   "category": "kids body wash",
+   "broadCategory": "Personal Care",
+   "subCategory": "Skincare",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-kappa-shoes-for-men-b644c4",
+   "label": "Trending: kappa shoes for men",
+   "category": "kappa shoes for men",
+   "broadCategory": "Fashion",
+   "subCategory": "Footwear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-gta-6-xbox-9a168f",
+   "label": "Trending: gta 6 xbox",
+   "category": "gta 6 xbox",
+   "broadCategory": "Electronics",
+   "subCategory": "Gaming",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-kz-edx-pro-x-baf369",
+   "label": "Trending: kz edx pro x",
+   "category": "kz edx pro x",
+   "broadCategory": "Electronics",
+   "subCategory": "Wearables",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-travel-prayer-mat-c9bb8c",
+   "label": "Trending: travel prayer mat",
+   "category": "travel prayer mat",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Home Decor",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-i7-laptop-1tb-ssd-32gb-ram-5ef6b6",
+   "label": "Trending: i7 laptop 1tb ssd 32gb ram",
+   "category": "i7 laptop 1tb ssd 32gb ram",
+   "broadCategory": "Electronics",
+   "subCategory": "Laptops",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-ipad-neo-6b629c",
+   "label": "Trending: ipad neo",
+   "category": "ipad neo",
+   "broadCategory": "Electronics",
+   "subCategory": "Tablets",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-ps5-console-1tb-f9910d",
+   "label": "Trending: ps5 console 1tb",
+   "category": "ps5 console 1tb",
+   "broadCategory": "Electronics",
+   "subCategory": "Gaming",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-ps5-console-disc-version-224f10",
+   "label": "Trending: ps5 console disc version",
+   "category": "ps5 console disc version",
+   "broadCategory": "Electronics",
+   "subCategory": "Gaming",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-huawei-nova-16s-pro-f61d34",
+   "label": "Trending: huawei nova 16s pro",
+   "category": "huawei nova 16s pro",
+   "broadCategory": "Electronics",
+   "subCategory": "Wearables",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-qled-samsung-83b371",
+   "label": "Trending: qled samsung",
+   "category": "qled samsung",
+   "broadCategory": "Electronics",
+   "subCategory": "Televisions",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-iphone-18-pro-max-256-cover-2e36ae",
+   "label": "Trending: iphone 18 pro max 256 cover",
+   "category": "iphone 18 pro max 256 cover",
+   "broadCategory": "Electronics",
+   "subCategory": "Computer Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-rectangle-watch-men-79af6d",
+   "label": "Trending: rectangle watch men",
+   "category": "rectangle watch men",
+   "broadCategory": "Luxury",
+   "subCategory": "Watches",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-gta-6-ps5-ultimate-edition-39bbc4",
+   "label": "Trending: gta 6 ps5 ultimate edition",
+   "category": "gta 6 ps5 ultimate edition",
+   "broadCategory": "Electronics",
+   "subCategory": "Gaming",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-ps5-with-gta-6-6e976f",
+   "label": "Trending: ps5 with gta 6",
+   "category": "ps5 with gta 6",
+   "broadCategory": "Electronics",
+   "subCategory": "Gaming",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-laptop-16gb-ram-1tb-ssd-85b85c",
+   "label": "Trending: laptop 16gb ram 1tb ssd",
+   "category": "laptop 16gb ram 1tb ssd",
+   "broadCategory": "Electronics",
+   "subCategory": "Laptops",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-playstation-5-slim-1tb-b511b4",
+   "label": "Trending: playstation 5 slim 1tb",
+   "category": "playstation 5 slim 1tb",
+   "broadCategory": "Electronics",
+   "subCategory": "Gaming",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-ps5-console-disc-5aa744",
+   "label": "Trending: ps5 console disc",
+   "category": "ps5 console disc",
+   "broadCategory": "Electronics",
+   "subCategory": "Gaming",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-neon-green-shirt-f68d5c",
+   "label": "Trending: neon green shirt",
+   "category": "neon green shirt",
+   "broadCategory": "Fashion",
+   "subCategory": "Clothing",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-dhathri-face-wash-942bb9",
+   "label": "Trending: dhathri face wash",
+   "category": "dhathri face wash",
+   "broadCategory": "Personal Care",
+   "subCategory": "Skincare",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-tanuf-perfume-fb1019",
+   "label": "Trending: tanuf perfume",
+   "category": "tanuf perfume",
+   "broadCategory": "Personal Care",
+   "subCategory": "Fragrance",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-jalabiya-dress-7e1972",
+   "label": "Trending: jalabiya dress",
+   "category": "jalabiya dress",
+   "broadCategory": "Fashion",
+   "subCategory": "Clothing",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-porsche-hoodie-794324",
+   "label": "Trending: porsche hoodie",
+   "category": "porsche hoodie",
+   "broadCategory": "Fashion",
+   "subCategory": "Clothing",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-woman-jeans-eabf0f",
+   "label": "Trending: woman jeans",
+   "category": "woman jeans",
+   "broadCategory": "Fashion",
+   "subCategory": "Clothing",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-adidas-samba-women-shoes-c72647",
+   "label": "Trending: adidas samba women shoes",
+   "category": "adidas samba women shoes",
+   "broadCategory": "Fashion",
+   "subCategory": "Footwear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-razer-blackshark-v2-x-gaming-headset-473014",
+   "label": "Trending: razer blackshark v2 x gaming headset",
+   "category": "razer blackshark v2 x gaming headset",
+   "broadCategory": "Electronics",
+   "subCategory": "Gaming",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-bride-gift-77d5bd",
+   "label": "Trending: bride gift",
+   "category": "bride gift",
+   "broadCategory": "Fashion",
+   "subCategory": "Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-mini-link-3-bd3869",
+   "label": "Trending: mini link 3",
+   "category": "mini link 3",
+   "broadCategory": "Office",
+   "subCategory": "Peripherals",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-gta-6-ps5-ultimate-b81f79",
+   "label": "Trending: gta 6 ps5 ultimate",
+   "category": "gta 6 ps5 ultimate",
+   "broadCategory": "Electronics",
+   "subCategory": "Gaming",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-tree-christmas-8e91af",
+   "label": "Trending: tree christmas",
+   "category": "tree christmas",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Home Decor",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-camping-tent-3-person-bde69f",
+   "label": "Trending: camping tent 3 person",
+   "category": "camping tent 3 person",
+   "broadCategory": "Fitness & Sports",
+   "subCategory": "Sports Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-usb-sd-card-reader-13d48d",
+   "label": "Trending: usb sd card reader",
+   "category": "usb sd card reader",
+   "broadCategory": "Electronics",
+   "subCategory": "Computer Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-ps5-gta6-39ee51",
+   "label": "Trending: ps5 gta6",
+   "category": "ps5 gta6",
+   "broadCategory": "Electronics",
+   "subCategory": "Gaming",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-jigsaw-puzzles-1000-pieces-f844e4",
+   "label": "Trending: jigsaw puzzles 1000 pieces",
+   "category": "jigsaw puzzles 1000 pieces",
+   "broadCategory": "Baby & Kids",
+   "subCategory": "Toys & Games",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-bunny-food-6a5aad",
+   "label": "Trending: bunny food",
+   "category": "bunny food",
+   "broadCategory": "Fitness & Sports",
+   "subCategory": "Supplements & Nutrition",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-iphone-16e-512gb-3dd777",
+   "label": "Trending: iphone 16e 512gb",
+   "category": "iphone 16e 512gb",
+   "broadCategory": "Electronics",
+   "subCategory": "Smartphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-ahmed-al-maghribi-tanuf-2f9642",
+   "label": "Trending: ahmed al maghribi tanuf",
+   "category": "ahmed al maghribi tanuf",
+   "broadCategory": "Personal Care",
+   "subCategory": "Fragrance",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-i-phone-18-256-pro-max-205f5c",
+   "label": "Trending: i phone 18 256 pro max",
+   "category": "i phone 18 256 pro max",
+   "broadCategory": "Electronics",
+   "subCategory": "Computer Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-oppo-a2-pro-5g-024e3f",
+   "label": "Trending: oppo a2 pro 5g",
+   "category": "oppo a2 pro 5g",
+   "broadCategory": "Electronics",
+   "subCategory": "Smartphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-ps5-controllers-gta-2f4f2f",
+   "label": "Trending: ps5 controllers gta",
+   "category": "ps5 controllers gta",
+   "broadCategory": "Electronics",
+   "subCategory": "Gaming",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-smart-20-infinix-81cc6c",
+   "label": "Trending: smart 20 infinix",
+   "category": "smart 20 infinix",
+   "broadCategory": "Electronics",
+   "subCategory": "Smartphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-ps5-console-pro-45aea8",
+   "label": "Trending: ps5 console pro",
+   "category": "ps5 console pro",
+   "broadCategory": "Electronics",
+   "subCategory": "Gaming",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-originote-moisturizer-69ad2a",
+   "label": "Trending: originote moisturizer",
+   "category": "originote moisturizer",
+   "broadCategory": "Personal Care",
+   "subCategory": "Skincare",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-go-walk-skechers-20476e",
+   "label": "Trending: go walk skechers",
+   "category": "go walk skechers",
+   "broadCategory": "Fashion",
+   "subCategory": "Footwear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-mtg-booster-box-e295a9",
+   "label": "Trending: mtg booster box",
+   "category": "mtg booster box",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Kitchen Appliances",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-gaming-chair-pink-9fc327",
+   "label": "Trending: gaming chair pink",
+   "category": "gaming chair pink",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Furniture & Bedding",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-air-mattress-double-08d17e",
+   "label": "Trending: air mattress double",
+   "category": "air mattress double",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Furniture & Bedding",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-national-day-dress-for-boys-70456f",
+   "label": "Trending: national day dress for boys",
+   "category": "national day dress for boys",
+   "broadCategory": "Fashion",
+   "subCategory": "Clothing",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-ugreen-clipbuds-pro-2-579760",
+   "label": "Trending: ugreen clipbuds pro 2",
+   "category": "ugreen clipbuds pro 2",
+   "broadCategory": "Electronics",
+   "subCategory": "Wearables",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-adidas-jellyfish-shoes-34ef04",
+   "label": "Trending: adidas jellyfish shoes",
+   "category": "adidas jellyfish shoes",
+   "broadCategory": "Fashion",
+   "subCategory": "Footwear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-ps5-controllers-gta-6-b701f2",
+   "label": "Trending: ps5 controllers gta 6",
+   "category": "ps5 controllers gta 6",
+   "broadCategory": "Electronics",
+   "subCategory": "Gaming",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-adidas-running-shoes-men-59c79b",
+   "label": "Trending: adidas running shoes men",
+   "category": "adidas running shoes men",
+   "broadCategory": "Fashion",
+   "subCategory": "Footwear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-nike-shoes-men-23f900",
+   "label": "Trending: nike shoes men",
+   "category": "nike shoes men",
+   "broadCategory": "Fashion",
+   "subCategory": "Footwear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-ladies-shoes-skechers-3ad53e",
+   "label": "Trending: ladies shoes skechers",
+   "category": "ladies shoes skechers",
+   "broadCategory": "Fashion",
+   "subCategory": "Footwear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-shoes-for-men-puma-original-acfe64",
+   "label": "Trending: shoes for men puma original",
+   "category": "shoes for men puma original",
+   "broadCategory": "Fashion",
+   "subCategory": "Footwear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-hair-mist-spray-c86606",
+   "label": "Trending: hair mist spray",
+   "category": "hair mist spray",
+   "broadCategory": "Personal Care",
+   "subCategory": "Fragrance",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-ugreen-airpods-861554",
+   "label": "Trending: ugreen airpods",
+   "category": "ugreen airpods",
+   "broadCategory": "Electronics",
+   "subCategory": "Audio & Headphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-pc-gaming-setup-d2945b",
+   "label": "Trending: pc gaming setup",
+   "category": "pc gaming setup",
+   "broadCategory": "Electronics",
+   "subCategory": "Gaming",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-phone-18-pro-max-94ed3c",
+   "label": "Trending: phone 18 pro max",
+   "category": "phone 18 pro max",
+   "broadCategory": "Electronics",
+   "subCategory": "Computer Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-metallic-balloons-19cbf3",
+   "label": "Trending: metallic balloons",
+   "category": "metallic balloons",
+   "broadCategory": "General",
+   "subCategory": "Party & Gifts",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-nova-16s-pro-cbeb32",
+   "label": "Trending: nova 16s pro",
+   "category": "nova 16s pro",
+   "broadCategory": "Electronics",
+   "subCategory": "Wearables",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-uae-t-shirt-kids-0433fe",
+   "label": "Trending: uae t shirt kids",
+   "category": "uae t shirt kids",
+   "broadCategory": "Fashion",
+   "subCategory": "Clothing",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-earring-organizer-8ce19e",
+   "label": "Trending: earring organizer",
+   "category": "earring organizer",
+   "broadCategory": "Baby & Kids",
+   "subCategory": "Toys & Games",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-redmi-2-pro-ed9086",
+   "label": "Trending: redmi 2 pro",
+   "category": "redmi 2 pro",
+   "broadCategory": "Electronics",
+   "subCategory": "Wearables",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-ps4-games-renewed-cfcc06",
+   "label": "Trending: ps4 games renewed",
+   "category": "ps4 games renewed",
+   "broadCategory": "Electronics",
+   "subCategory": "Gaming",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-watch-for-mens-casio-1cdcb8",
+   "label": "Trending: watch for mens casio",
+   "category": "watch for mens casio",
+   "broadCategory": "Luxury",
+   "subCategory": "Watches",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-spider-man-full-dress-dd38ad",
+   "label": "Trending: spider man full dress",
+   "category": "spider man full dress",
+   "broadCategory": "Fashion",
+   "subCategory": "Clothing",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-beaty-box-d06363",
+   "label": "Trending: beaty box",
+   "category": "beaty box",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Kitchen Appliances",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-girls-jalabiya-575db2",
+   "label": "Trending: girls jalabiya",
+   "category": "girls jalabiya",
+   "broadCategory": "Fashion",
+   "subCategory": "Modest Wear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-philips-hair-straightener-brush-b55bb4",
+   "label": "Trending: philips hair straightener brush",
+   "category": "philips hair straightener brush",
+   "broadCategory": "Personal Care",
+   "subCategory": "Hair Care",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-men-shoes-skechers-b31735",
+   "label": "Trending: men shoes skechers",
+   "category": "men shoes skechers",
+   "broadCategory": "Fashion",
+   "subCategory": "Footwear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-huawei-earbuds-5bb574",
+   "label": "Trending: huawei earbuds",
+   "category": "huawei earbuds",
+   "broadCategory": "Electronics",
+   "subCategory": "Audio & Headphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-rtx-5080-laptop-e92229",
+   "label": "Trending: rtx 5080 laptop",
+   "category": "rtx 5080 laptop",
+   "broadCategory": "Electronics",
+   "subCategory": "Laptops",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-iphone-17256gb-6bac94",
+   "label": "Trending: iphone 17256gb",
+   "category": "iphone 17256gb",
+   "broadCategory": "Electronics",
+   "subCategory": "Smartphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-uae-balloons-e8cd8f",
+   "label": "Trending: uae balloons",
+   "category": "uae balloons",
+   "broadCategory": "General",
+   "subCategory": "Party & Gifts",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-christmas-tree-6ft-3e2056",
+   "label": "Trending: christmas tree 6ft",
+   "category": "christmas tree 6ft",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Home Decor",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-weight-scale-for-food-ca4616",
+   "label": "Trending: weight scale for food",
+   "category": "weight scale for food",
+   "broadCategory": "Fitness & Sports",
+   "subCategory": "Supplements & Nutrition",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-formal-boots-for-men-db35cc",
+   "label": "Trending: formal boots for men",
+   "category": "formal boots for men",
+   "broadCategory": "Fashion",
+   "subCategory": "Footwear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-uae-shirt-kids-d458ed",
+   "label": "Trending: uae shirt kids",
+   "category": "uae shirt kids",
+   "broadCategory": "Fashion",
+   "subCategory": "Clothing",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-ogx-serum-c4ed67",
+   "label": "Trending: ogx serum",
+   "category": "ogx serum",
+   "broadCategory": "Personal Care",
+   "subCategory": "Skincare",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-take-two-bra-c3eb98",
+   "label": "Trending: take two bra",
+   "category": "take two bra",
+   "broadCategory": "Fashion",
+   "subCategory": "Women Clothing",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-nike-shoes-jordan-3d4cf6",
+   "label": "Trending: nike shoes jordan",
+   "category": "nike shoes jordan",
+   "broadCategory": "Fashion",
+   "subCategory": "Footwear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-iphone-17-pro-max-orange-case-647023",
+   "label": "Trending: iphone 17 pro max orange case",
+   "category": "iphone 17 pro max orange case",
+   "broadCategory": "Electronics",
+   "subCategory": "Computer Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-nothing-earbuds-pro-2-dd0ce4",
+   "label": "Trending: nothing earbuds pro 2",
+   "category": "nothing earbuds pro 2",
+   "broadCategory": "Electronics",
+   "subCategory": "Audio & Headphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-davidoff-cool-water-42f15d",
+   "label": "Trending: davidoff cool water",
+   "category": "davidoff cool water",
+   "broadCategory": "Baby & Kids",
+   "subCategory": "Baby Care",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-uae-national-dress-889d56",
+   "label": "Trending: uae national dress",
+   "category": "uae national dress",
+   "broadCategory": "Fashion",
+   "subCategory": "Clothing",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-55-inch-smart-tv-5a5477",
+   "label": "Trending: 55 inch smart tv",
+   "category": "55 inch smart tv",
+   "broadCategory": "Electronics",
+   "subCategory": "Televisions",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-ninja-air-fryer-6027b6",
+   "label": "Trending: ninja air fryer",
+   "category": "ninja air fryer",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Kitchen Appliances",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-bedroom-side-table-188d28",
+   "label": "Trending: bedroom side table",
+   "category": "bedroom side table",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Furniture & Bedding",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-uae-traditional-dress-for-kids-ebae0c",
+   "label": "Trending: uae traditional dress for kids",
+   "category": "uae traditional dress for kids",
+   "broadCategory": "Fashion",
+   "subCategory": "Clothing",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-ps5-1tb-disc-257c7c",
+   "label": "Trending: ps5 1tb disc",
+   "category": "ps5 1tb disc",
+   "broadCategory": "Electronics",
+   "subCategory": "Gaming",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-extender-wifi-be3857",
+   "label": "Trending: extender wifi",
+   "category": "extender wifi",
+   "broadCategory": "Electronics",
+   "subCategory": "Computer Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-medicube-peptide-serum-1e778e",
+   "label": "Trending: medicube peptide serum",
+   "category": "medicube peptide serum",
+   "broadCategory": "Personal Care",
+   "subCategory": "Skincare",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-blower-and-vacuum-cleaner-2b29c4",
+   "label": "Trending: blower and vacuum cleaner",
+   "category": "blower and vacuum cleaner",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Cleaning Appliances",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-kids-steel-water-bottle-fe68a1",
+   "label": "Trending: kids steel water bottle",
+   "category": "kids steel water bottle",
+   "broadCategory": "Baby & Kids",
+   "subCategory": "Feeding",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-nike-shoes-men-black-12aacf",
+   "label": "Trending: nike shoes men black",
+   "category": "nike shoes men black",
+   "broadCategory": "Fashion",
+   "subCategory": "Footwear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-wolf-perfume-b17a2c",
+   "label": "Trending: wolf perfume",
+   "category": "wolf perfume",
+   "broadCategory": "Personal Care",
+   "subCategory": "Fragrance",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-adidas-running-shoes-mens-0cd129",
+   "label": "Trending: adidas running shoes mens",
+   "category": "adidas running shoes mens",
+   "broadCategory": "Fashion",
+   "subCategory": "Footwear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-iphone-17-back-2deed9",
+   "label": "Trending: iphone 17 back",
+   "category": "iphone 17 back",
+   "broadCategory": "Electronics",
+   "subCategory": "Smartphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-national-day-gift-bd2051",
+   "label": "Trending: national day gift",
+   "category": "national day gift",
+   "broadCategory": "Fashion",
+   "subCategory": "Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-dr-althea-vitamin-c-serum-8a73cd",
+   "label": "Trending: dr althea vitamin c serum",
+   "category": "dr althea vitamin c serum",
+   "broadCategory": "Personal Care",
+   "subCategory": "Skincare",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-tintish-hair-dye-shampoo-6abc99",
+   "label": "Trending: tintish hair dye shampoo",
+   "category": "tintish hair dye shampoo",
+   "broadCategory": "Personal Care",
+   "subCategory": "Hair Care",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-safety-shoes-men-caterpillar-bec203",
+   "label": "Trending: safety shoes men caterpillar",
+   "category": "safety shoes men caterpillar",
+   "broadCategory": "Fashion",
+   "subCategory": "Footwear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-swiss-arabian-rakaan-164c81",
+   "label": "Trending: swiss arabian rakaan",
+   "category": "swiss arabian rakaan",
+   "broadCategory": "Personal Care",
+   "subCategory": "Fragrance",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-lg-monitor-32-8e68b4",
+   "label": "Trending: lg monitor 32",
+   "category": "lg monitor 32",
+   "broadCategory": "Electronics",
+   "subCategory": "Monitors",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-lg-32-inch-monitor-31fe8f",
+   "label": "Trending: lg 32 inch monitor",
+   "category": "lg 32 inch monitor",
+   "broadCategory": "Electronics",
+   "subCategory": "Monitors",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-lego-car-bugatti-e7e71d",
+   "label": "Trending: lego car bugatti",
+   "category": "lego car bugatti",
+   "broadCategory": "Baby & Kids",
+   "subCategory": "Toys & Games",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-4k-dash-cam-cf7d5c",
+   "label": "Trending: 4k dash cam",
+   "category": "4k dash cam",
+   "broadCategory": "Electronics",
+   "subCategory": "Cameras",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-avengers-tshirt-47295a",
+   "label": "Trending: avengers tshirt",
+   "category": "avengers tshirt",
+   "broadCategory": "Fashion",
+   "subCategory": "Clothing",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-no-camera-smartphone-a407d2",
+   "label": "Trending: no camera smartphone",
+   "category": "no camera smartphone",
+   "broadCategory": "Electronics",
+   "subCategory": "Smartphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-american-eagle-boxer-for-men-ef5ed4",
+   "label": "Trending: american eagle boxer for men",
+   "category": "american eagle boxer for men",
+   "broadCategory": "Fashion",
+   "subCategory": "Women Clothing",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-blue-shoes-for-men-d3c3c0",
+   "label": "Trending: blue shoes for men",
+   "category": "blue shoes for men",
+   "broadCategory": "Fashion",
+   "subCategory": "Footwear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-ipad-honor-45a677",
+   "label": "Trending: ipad honor",
+   "category": "ipad honor",
+   "broadCategory": "Electronics",
+   "subCategory": "Tablets",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-iphone-18-pro-max-512-gb-nano-sim-22ae23",
+   "label": "Trending: iphone 18 pro max 512 gb nano sim",
+   "category": "iphone 18 pro max 512 gb nano sim",
+   "broadCategory": "Electronics",
+   "subCategory": "Computer Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-ddpai-z90-pro-01c444",
+   "label": "Trending: ddpai z90 pro",
+   "category": "ddpai z90 pro",
+   "broadCategory": "Electronics",
+   "subCategory": "Wearables",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-tplink-switch-46682f",
+   "label": "Trending: tplink switch",
+   "category": "tplink switch",
+   "broadCategory": "Electronics",
+   "subCategory": "Audio & Headphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-gta-6-ultimate-edition-xbox-974575",
+   "label": "Trending: gta 6 ultimate edition xbox",
+   "category": "gta 6 ultimate edition xbox",
+   "broadCategory": "Electronics",
+   "subCategory": "Gaming",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-wisam-rasasi-c5ac76",
+   "label": "Trending: wisam rasasi",
+   "category": "wisam rasasi",
+   "broadCategory": "Personal Care",
+   "subCategory": "Fragrance",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-minimalist-serum-vitamin-c-b26797",
+   "label": "Trending: minimalist serum vitamin c",
+   "category": "minimalist serum vitamin c",
+   "broadCategory": "Personal Care",
+   "subCategory": "Skincare",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-xiomi-soundbar-b83ec5",
+   "label": "Trending: xiomi soundbar",
+   "category": "xiomi soundbar",
+   "broadCategory": "Electronics",
+   "subCategory": "Audio & Headphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-rasasi-perfumes-ice-f62700",
+   "label": "Trending: rasasi perfumes ice",
+   "category": "rasasi perfumes ice",
+   "broadCategory": "Personal Care",
+   "subCategory": "Fragrance",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-iphone-17-uae-version-14d970",
+   "label": "Trending: iphone 17 uae version",
+   "category": "iphone 17 uae version",
+   "broadCategory": "Electronics",
+   "subCategory": "Smartphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-kids-digital-camera-6c7978",
+   "label": "Trending: kids digital camera",
+   "category": "kids digital camera",
+   "broadCategory": "Electronics",
+   "subCategory": "Cameras",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-rubiks-cube-magnetic-a26b50",
+   "label": "Trending: rubiks cube magnetic",
+   "category": "rubiks cube magnetic",
+   "broadCategory": "Baby & Kids",
+   "subCategory": "Toys & Games",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-philip-hair-dryer-3132d3",
+   "label": "Trending: philip hair dryer",
+   "category": "philip hair dryer",
+   "broadCategory": "Personal Care",
+   "subCategory": "Hair Care",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-ted-baker-bags-66229a",
+   "label": "Trending: ted baker bags",
+   "category": "ted baker bags",
+   "broadCategory": "Fashion",
+   "subCategory": "Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-reebok-safety-shoes-b5b6ad",
+   "label": "Trending: reebok safety shoes",
+   "category": "reebok safety shoes",
+   "broadCategory": "Fashion",
+   "subCategory": "Footwear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-casio-digital-leather-brown-men-watch-ae-2e2225",
+   "label": "Trending: casio digital leather brown men watch ae 1200whl 5avdf",
+   "category": "casio digital leather brown men watch ae 1200whl 5avdf",
+   "broadCategory": "Luxury",
+   "subCategory": "Watches",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-advent-candles-466543",
+   "label": "Trending: advent candles",
+   "category": "advent candles",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Home Decor",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-tablet-samsung-s11-cf7b55",
+   "label": "Trending: tablet samsung s11",
+   "category": "tablet samsung s11",
+   "broadCategory": "Electronics",
+   "subCategory": "Tablets",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-men-sandals-all-4f8d4c",
+   "label": "Trending: men sandals all",
+   "category": "men sandals all",
+   "broadCategory": "Fashion",
+   "subCategory": "Footwear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-kaftan-dress-52b8a1",
+   "label": "Trending: kaftan dress",
+   "category": "kaftan dress",
+   "broadCategory": "Fashion",
+   "subCategory": "Clothing",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-m5-pro-ipad-dd5f02",
+   "label": "Trending: m5 pro ipad",
+   "category": "m5 pro ipad",
+   "broadCategory": "Electronics",
+   "subCategory": "Tablets",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-rolex-men-s-watch-ebc338",
+   "label": "Trending: rolex men s watch",
+   "category": "rolex men s watch",
+   "broadCategory": "Luxury",
+   "subCategory": "Watches",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-flip-7-screen-protector-eb8896",
+   "label": "Trending: flip 7 screen protector",
+   "category": "flip 7 screen protector",
+   "broadCategory": "Electronics",
+   "subCategory": "Computer Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-runner-shoes-for-men-f871a2",
+   "label": "Trending: runner shoes for men",
+   "category": "runner shoes for men",
+   "broadCategory": "Fashion",
+   "subCategory": "Footwear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-clair-de-lune-perfume-deac2c",
+   "label": "Trending: clair de lune perfume",
+   "category": "clair de lune perfume",
+   "broadCategory": "Personal Care",
+   "subCategory": "Fragrance",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-tinted-lip-balm-4f2df6",
+   "label": "Trending: tinted lip balm",
+   "category": "tinted lip balm",
+   "broadCategory": "Personal Care",
+   "subCategory": "Skincare",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-ps5-disc-console-used-39cb96",
+   "label": "Trending: ps5 disc console used",
+   "category": "ps5 disc console used",
+   "broadCategory": "Electronics",
+   "subCategory": "Gaming",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-asus-tuf-gaming-f16-5060-0b5e55",
+   "label": "Trending: asus tuf gaming f16 5060",
+   "category": "asus tuf gaming f16 5060",
+   "broadCategory": "Electronics",
+   "subCategory": "Gaming",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-18-pro-max-256gb-middle-east-5594d0",
+   "label": "Trending: 18 pro max 256gb middle east",
+   "category": "18 pro max 256gb middle east",
+   "broadCategory": "Electronics",
+   "subCategory": "Computer Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-men-s-jacket-57e4c0",
+   "label": "Trending: men s jacket",
+   "category": "men s jacket",
+   "broadCategory": "Fashion",
+   "subCategory": "Men Clothing",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-drone-camera-4k-214ef5",
+   "label": "Trending: drone camera 4k",
+   "category": "drone camera 4k",
+   "broadCategory": "Electronics",
+   "subCategory": "Cameras",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-hammer-drill-cordless-484d63",
+   "label": "Trending: hammer drill cordless",
+   "category": "hammer drill cordless",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Home Decor",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-paradiso-camping-chair-015ae8",
+   "label": "Trending: paradiso camping chair",
+   "category": "paradiso camping chair",
+   "broadCategory": "General",
+   "subCategory": "Garden & Outdoor",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-fitted-sheet-90x190-c9b3d5",
+   "label": "Trending: fitted sheet 90x190",
+   "category": "fitted sheet 90x190",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Furniture & Bedding",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-skintific-powder-foundation-7f1734",
+   "label": "Trending: skintific powder foundation",
+   "category": "skintific powder foundation",
+   "broadCategory": "Personal Care",
+   "subCategory": "Makeup",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-car-baby-seat-cef78c",
+   "label": "Trending: car baby seat",
+   "category": "car baby seat",
+   "broadCategory": "Baby & Kids",
+   "subCategory": "Safety",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-nothing-phone-international-version-c1f2f6",
+   "label": "Trending: nothing phone international version",
+   "category": "nothing phone international version",
+   "broadCategory": "Electronics",
+   "subCategory": "Smartphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-huawei-16s-pro-06aa58",
+   "label": "Trending: huawei 16s pro",
+   "category": "huawei 16s pro",
+   "broadCategory": "Electronics",
+   "subCategory": "Wearables",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-lenovo-idea-tab-cover-30373e",
+   "label": "Trending: lenovo idea tab cover",
+   "category": "lenovo idea tab cover",
+   "broadCategory": "Electronics",
+   "subCategory": "Tablets",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-dove-serum-bar-soap-223306",
+   "label": "Trending: dove serum bar soap",
+   "category": "dove serum bar soap",
+   "broadCategory": "Personal Care",
+   "subCategory": "Grooming",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-makeup-advent-calendar-70859a",
+   "label": "Trending: makeup advent calendar",
+   "category": "makeup advent calendar",
+   "broadCategory": "Personal Care",
+   "subCategory": "Makeup",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-airpods-pro-5-anc-2a15db",
+   "label": "Trending: airpods pro 5 anc",
+   "category": "airpods pro 5 anc",
+   "broadCategory": "Electronics",
+   "subCategory": "Audio & Headphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-airpods-3-pro-case-leather-black-a93828",
+   "label": "Trending: airpods 3 pro case leather black",
+   "category": "airpods 3 pro case leather black",
+   "broadCategory": "Electronics",
+   "subCategory": "Computer Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-mezmar-perfume-57fd55",
+   "label": "Trending: mezmar perfume",
+   "category": "mezmar perfume",
+   "broadCategory": "Personal Care",
+   "subCategory": "Fragrance",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-dove-serum-bar-b2313b",
+   "label": "Trending: dove serum bar",
+   "category": "dove serum bar",
+   "broadCategory": "Personal Care",
+   "subCategory": "Skincare",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-football-boots-laceless-eb47bb",
+   "label": "Trending: football boots laceless",
+   "category": "football boots laceless",
+   "broadCategory": "Fashion",
+   "subCategory": "Footwear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-medicube-face-cleanser-3bd53a",
+   "label": "Trending: medicube face cleanser",
+   "category": "medicube face cleanser",
+   "broadCategory": "Personal Care",
+   "subCategory": "Skincare",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-dove-radiant-care-serum-bar-d5519b",
+   "label": "Trending: dove radiant care serum bar",
+   "category": "dove radiant care serum bar",
+   "broadCategory": "Personal Care",
+   "subCategory": "Skincare",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-summits-skechers-81c616",
+   "label": "Trending: summits skechers",
+   "category": "summits skechers",
+   "broadCategory": "Fashion",
+   "subCategory": "Footwear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-e-ink-reader-410a9a",
+   "label": "Trending: e ink reader",
+   "category": "e ink reader",
+   "broadCategory": "Electronics",
+   "subCategory": "Tablets",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-versace-perfumes-for-ladies-e1febd",
+   "label": "Trending: versace perfumes for ladies",
+   "category": "versace perfumes for ladies",
+   "broadCategory": "Personal Care",
+   "subCategory": "Fragrance",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-ipad-9th-gen-keyboard-6226ec",
+   "label": "Trending: ipad 9th gen keyboard",
+   "category": "ipad 9th gen keyboard",
+   "broadCategory": "Electronics",
+   "subCategory": "Tablets",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-military-dress-for-kids-4657a2",
+   "label": "Trending: military dress for kids",
+   "category": "military dress for kids",
+   "broadCategory": "Fashion",
+   "subCategory": "Clothing",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-colgate-harry-potter-toothpaste-795258",
+   "label": "Trending: colgate harry potter toothpaste",
+   "category": "colgate harry potter toothpaste",
+   "broadCategory": "Personal Care",
+   "subCategory": "Oral Care",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-car-dsp-amplifier-60c429",
+   "label": "Trending: car dsp amplifier",
+   "category": "car dsp amplifier",
+   "broadCategory": "General",
+   "subCategory": "Automotive",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-wavytalk-steam-hair-straightener-8fdac9",
+   "label": "Trending: wavytalk steam hair straightener",
+   "category": "wavytalk steam hair straightener",
+   "broadCategory": "Personal Care",
+   "subCategory": "Hair Care",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-christmas-cushion-cover-13bb5b",
+   "label": "Trending: christmas cushion cover",
+   "category": "christmas cushion cover",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Home Decor",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-usb-c-to-lightning-cable-anker-88e6a1",
+   "label": "Trending: usb c to lightning cable anker",
+   "category": "usb c to lightning cable anker",
+   "broadCategory": "Electronics",
+   "subCategory": "Computer Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-apple-watch-se-3-strap-ea442a",
+   "label": "Trending: apple watch se 3 strap",
+   "category": "apple watch se 3 strap",
+   "broadCategory": "Electronics",
+   "subCategory": "Wearables",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-christmas-elf-54e6ee",
+   "label": "Trending: christmas elf",
+   "category": "christmas elf",
+   "broadCategory": "Personal Care",
+   "subCategory": "Makeup",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-sketchers-women-shoes-3448af",
+   "label": "Trending: sketchers women shoes",
+   "category": "sketchers women shoes",
+   "broadCategory": "Fashion",
+   "subCategory": "Footwear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-sandal-whitening-beauty-cream-796865",
+   "label": "Trending: sandal whitening beauty cream",
+   "category": "sandal whitening beauty cream",
+   "broadCategory": "Personal Care",
+   "subCategory": "Skincare",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-garnier-face-wash-d3b034",
+   "label": "Trending: garnier face wash",
+   "category": "garnier face wash",
+   "broadCategory": "Personal Care",
+   "subCategory": "Skincare",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-zealot-speakers-ec11ae",
+   "label": "Trending: zealot speakers",
+   "category": "zealot speakers",
+   "broadCategory": "Electronics",
+   "subCategory": "Audio & Headphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-iphone-17-pro-max512gb-0c8fe8",
+   "label": "Trending: iphone 17 pro max512gb",
+   "category": "iphone 17 pro max512gb",
+   "broadCategory": "Electronics",
+   "subCategory": "Smartphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-vivo-x500-pro-max-with-kit-70eb52",
+   "label": "Trending: vivo x500 pro max with kit",
+   "category": "vivo x500 pro max with kit",
+   "broadCategory": "Electronics",
+   "subCategory": "Computer Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-christmas-wall-stickers-0cca45",
+   "label": "Trending: christmas wall stickers",
+   "category": "christmas wall stickers",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Home Decor",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-baggy-jeans-for-men-189971",
+   "label": "Trending: baggy jeans for men",
+   "category": "baggy jeans for men",
+   "broadCategory": "Fashion",
+   "subCategory": "Men Clothing",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-under-armour-shoe-cef14f",
+   "label": "Trending: under armour shoe",
+   "category": "under armour shoe",
+   "broadCategory": "Fashion",
+   "subCategory": "Men Clothing",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-rare-reef-cd5b69",
+   "label": "Trending: rare reef",
+   "category": "rare reef",
+   "broadCategory": "Luxury",
+   "subCategory": "Fragrances",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-liquid-brun-perfume-9b2257",
+   "label": "Trending: liquid brun perfume",
+   "category": "liquid brun perfume",
+   "broadCategory": "Personal Care",
+   "subCategory": "Fragrance",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-loyal-fabric-conditioner-136b70",
+   "label": "Trending: loyal fabric conditioner",
+   "category": "loyal fabric conditioner",
+   "broadCategory": "Personal Care",
+   "subCategory": "Hair Care",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-speaker-with-mic-8a8c96",
+   "label": "Trending: speaker with mic",
+   "category": "speaker with mic",
+   "broadCategory": "Electronics",
+   "subCategory": "Audio & Headphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-earbuds-under-40-a9766c",
+   "label": "Trending: earbuds under 40",
+   "category": "earbuds under 40",
+   "broadCategory": "Electronics",
+   "subCategory": "Audio & Headphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-vivo-500-pro-max-26ff01",
+   "label": "Trending: vivo 500 pro max",
+   "category": "vivo 500 pro max",
+   "broadCategory": "Electronics",
+   "subCategory": "Computer Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-oppo-find-x10-case-706664",
+   "label": "Trending: oppo find x10 case",
+   "category": "oppo find x10 case",
+   "broadCategory": "Electronics",
+   "subCategory": "Smartphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-iphone-pro-18-5b26f5",
+   "label": "Trending: iphone pro 18",
+   "category": "iphone pro 18",
+   "broadCategory": "Electronics",
+   "subCategory": "Smartphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-mclaren-cap-77bbe7",
+   "label": "Trending: mclaren cap",
+   "category": "mclaren cap",
+   "broadCategory": "Fashion",
+   "subCategory": "Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-borrego-projector-7bd624",
+   "label": "Trending: borrego projector",
+   "category": "borrego projector",
+   "broadCategory": "Electronics",
+   "subCategory": "Televisions",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-turbo-keychain-0d1974",
+   "label": "Trending: turbo keychain",
+   "category": "turbo keychain",
+   "broadCategory": "Fashion",
+   "subCategory": "Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-the-man-company-black-perfume-cace95",
+   "label": "Trending: the man company black perfume",
+   "category": "the man company black perfume",
+   "broadCategory": "Personal Care",
+   "subCategory": "Skincare",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-toilet-air-freshener-0dd1ec",
+   "label": "Trending: toilet air freshener",
+   "category": "toilet air freshener",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Air Treatment",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-vitamin-d-now-84b854",
+   "label": "Trending: vitamin d now",
+   "category": "vitamin d now",
+   "broadCategory": "Pharmacy",
+   "subCategory": "Vitamins & Supplements",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-magnetic-earrings-4beb9e",
+   "label": "Trending: magnetic earrings",
+   "category": "magnetic earrings",
+   "broadCategory": "Fashion",
+   "subCategory": "Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-charcoal-chimney-starter-82e8c9",
+   "label": "Trending: charcoal chimney starter",
+   "category": "charcoal chimney starter",
+   "broadCategory": "Fashion",
+   "subCategory": "Men Clothing",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-laptop-ai-c478f3",
+   "label": "Trending: laptop ai",
+   "category": "laptop ai",
+   "broadCategory": "Electronics",
+   "subCategory": "Laptops",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-vinko-power-bank-7c3e36",
+   "label": "Trending: vinko power bank",
+   "category": "vinko power bank",
+   "broadCategory": "Electronics",
+   "subCategory": "Computer Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-girl-toys-8-years-8a9a87",
+   "label": "Trending: girl toys 8 years",
+   "category": "girl toys 8 years",
+   "broadCategory": "Baby & Kids",
+   "subCategory": "Toys & Games",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-chukku-coffee-9ca790",
+   "label": "Trending: chukku coffee",
+   "category": "chukku coffee",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Home Decor",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-iphone-pro-max-16-8e7912",
+   "label": "Trending: iphone pro max 16",
+   "category": "iphone pro max 16",
+   "broadCategory": "Electronics",
+   "subCategory": "Computer Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-xiaomi-redmi-note-15-pro-5g-36660b",
+   "label": "Trending: xiaomi redmi note 15 pro 5g",
+   "category": "xiaomi redmi note 15 pro 5g",
+   "broadCategory": "Electronics",
+   "subCategory": "Smartphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-coffee-manual-grinder-aef8ae",
+   "label": "Trending: coffee manual grinder",
+   "category": "coffee manual grinder",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Kitchen Appliances",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-car-radio-stereo-bluetooth-cd621a",
+   "label": "Trending: car radio stereo bluetooth",
+   "category": "car radio stereo bluetooth",
+   "broadCategory": "General",
+   "subCategory": "Automotive",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-wind-horse-v8-pro-e77a91",
+   "label": "Trending: wind horse v8 pro",
+   "category": "wind horse v8 pro",
+   "broadCategory": "Fitness & Sports",
+   "subCategory": "Sports Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-ferrari-shirt-887288",
+   "label": "Trending: ferrari shirt",
+   "category": "ferrari shirt",
+   "broadCategory": "Fashion",
+   "subCategory": "Clothing",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-formula-1-cap-d7694a",
+   "label": "Trending: formula 1 cap",
+   "category": "formula 1 cap",
+   "broadCategory": "Fashion",
+   "subCategory": "Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-fine-baby-diapers-size-3-365b3c",
+   "label": "Trending: fine baby diapers size 3",
+   "category": "fine baby diapers size 3",
+   "broadCategory": "Baby & Kids",
+   "subCategory": "Baby Care",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-bumtum-diaper-2c0ef2",
+   "label": "Trending: bumtum diaper",
+   "category": "bumtum diaper",
+   "broadCategory": "Baby & Kids",
+   "subCategory": "Baby Essentials",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-ps5-earbuds-a4c076",
+   "label": "Trending: ps5 earbuds",
+   "category": "ps5 earbuds",
+   "broadCategory": "Electronics",
+   "subCategory": "Audio & Headphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-watch-strap-22mm-481ac8",
+   "label": "Trending: watch strap 22mm",
+   "category": "watch strap 22mm",
+   "broadCategory": "Electronics",
+   "subCategory": "Wearables",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-ferrari-t-shirt-55d32b",
+   "label": "Trending: ferrari t shirt",
+   "category": "ferrari t shirt",
+   "broadCategory": "Fashion",
+   "subCategory": "Clothing",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-ferrari-cap-addf99",
+   "label": "Trending: ferrari cap",
+   "category": "ferrari cap",
+   "broadCategory": "Fashion",
+   "subCategory": "Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-men-watch-branded-4b2fc6",
+   "label": "Trending: men watch branded",
+   "category": "men watch branded",
+   "broadCategory": "Luxury",
+   "subCategory": "Watches",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-perfume-stand-19cf36",
+   "label": "Trending: perfume stand",
+   "category": "perfume stand",
+   "broadCategory": "Personal Care",
+   "subCategory": "Fragrance",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-safety-shoes-men-lightweight-f851ab",
+   "label": "Trending: safety shoes men lightweight",
+   "category": "safety shoes men lightweight",
+   "broadCategory": "Fashion",
+   "subCategory": "Footwear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-black-shoes-for-men-c04356",
+   "label": "Trending: black shoes for men",
+   "category": "black shoes for men",
+   "broadCategory": "Fashion",
+   "subCategory": "Footwear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-christmas-tree-skirt-8dba65",
+   "label": "Trending: christmas tree skirt",
+   "category": "christmas tree skirt",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Home Decor",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-hp-laptop-refurbished-bbed7c",
+   "label": "Trending: hp laptop refurbished",
+   "category": "hp laptop refurbished",
+   "broadCategory": "Electronics",
+   "subCategory": "Laptops",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-wavytalk-steamline-pro-b76b3d",
+   "label": "Trending: wavytalk steamline pro",
+   "category": "wavytalk steamline pro",
+   "broadCategory": "Electronics",
+   "subCategory": "Wearables",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-small-fridge-double-door-b0af89",
+   "label": "Trending: small fridge double door",
+   "category": "small fridge double door",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Large Appliances",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-felix-wet-food-d30af9",
+   "label": "Trending: felix wet food",
+   "category": "felix wet food",
+   "broadCategory": "Fitness & Sports",
+   "subCategory": "Supplements & Nutrition",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-realmep4-6fbfc3",
+   "label": "Trending: realmep4",
+   "category": "realmep4",
+   "broadCategory": "Electronics",
+   "subCategory": "Smartphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-mercedes-f1-shirt-0808c5",
+   "label": "Trending: mercedes f1 shirt",
+   "category": "mercedes f1 shirt",
+   "broadCategory": "Fashion",
+   "subCategory": "Clothing",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-red-bull-shirt-32085a",
+   "label": "Trending: red bull shirt",
+   "category": "red bull shirt",
+   "broadCategory": "Fashion",
+   "subCategory": "Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-christmas-tree-180cm-34843a",
+   "label": "Trending: christmas tree 180cm",
+   "category": "christmas tree 180cm",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Home Decor",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-mars-candylicious-lip-gloss-288d68",
+   "label": "Trending: mars candylicious lip gloss",
+   "category": "mars candylicious lip gloss",
+   "broadCategory": "Personal Care",
+   "subCategory": "Makeup",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-jbl-speaker-party-box-900ff9",
+   "label": "Trending: jbl speaker party box",
+   "category": "jbl speaker party box",
+   "broadCategory": "Electronics",
+   "subCategory": "Audio & Headphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-router-tp-link-7d4a3d",
+   "label": "Trending: router tp link",
+   "category": "router tp link",
+   "broadCategory": "Office",
+   "subCategory": "Peripherals",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-inglot-eyeliner-0489b0",
+   "label": "Trending: inglot eyeliner",
+   "category": "inglot eyeliner",
+   "broadCategory": "Personal Care",
+   "subCategory": "Makeup",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-red-dragon-keyboard-2a4758",
+   "label": "Trending: red dragon keyboard",
+   "category": "red dragon keyboard",
+   "broadCategory": "Electronics",
+   "subCategory": "Computer Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-iphone-17-pro-back-cover-aee2af",
+   "label": "Trending: iphone 17 pro back cover",
+   "category": "iphone 17 pro back cover",
+   "broadCategory": "Electronics",
+   "subCategory": "Smartphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-jbl-speaker-with-mic-71a685",
+   "label": "Trending: jbl speaker with mic",
+   "category": "jbl speaker with mic",
+   "broadCategory": "Electronics",
+   "subCategory": "Audio & Headphones",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-girls-gift-dffa8d",
+   "label": "Trending: girls gift",
+   "category": "girls gift",
+   "broadCategory": "Fashion",
+   "subCategory": "Accessories",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-slippers-for-men-25a6a6",
+   "label": "Trending: slippers for men",
+   "category": "slippers for men",
+   "broadCategory": "Fashion",
+   "subCategory": "Footwear",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  },
+  {
+   "key": "t-water-dispenser-small-ad1398",
+   "label": "Trending: water dispenser small",
+   "category": "water dispenser small",
+   "broadCategory": "Home & Kitchen",
+   "subCategory": "Kitchen Appliances",
+   "count": 300,
+   "platforms": [
+    "amazon",
+    "noon"
+   ],
+   "variants": false
+  }
+ ]
+}

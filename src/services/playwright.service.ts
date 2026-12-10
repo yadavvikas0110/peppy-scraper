@@ -180,6 +180,8 @@ export interface SiteOutcome {
   links?: number;
   /** Links left unscraped because the platform was paused (kept in the checkpoint for the next run) */
   pending?: number;
+  /** Listing (search/category) pages fetched for this job — the discovery cost */
+  listingPages?: number;
   reason?: string;
 }
 
@@ -238,6 +240,18 @@ export interface BulkScrapeDeps {
    * credit instead of 1–3 credits per product; the product page is read later (POST /api/shopping/enrich).
    */
   listingOnly?: boolean;
+  /**
+   * With discoverPastFresh: stop paging once this many pages in a row brought fewer than `minNewShare` new products
+   * (default 0.15 over 2 pages) — deep pages of a saturated search cost credits and find almost nothing.
+   */
+  minNewShare?: number;
+  lowYieldPages?: number;
+}
+
+/** Early stop for discovery: true when the last `pages` shares are all below `minShare`. */
+export function mostlyKnown(shares: number[], minShare: number, pages: number): boolean {
+  if (minShare <= 0 || pages < 1 || shares.length < pages) return false;
+  return shares.slice(-pages).every(s => s < minShare);
 }
 
 export const defaultBulkScrapeDeps: BulkScrapeDeps = {
@@ -336,6 +350,7 @@ async function scrapeOneSite(opts: ScrapeOneSiteOptions, deps: BulkScrapeDeps): 
 
   // Links passed over while collecting because their product is still fresh (discoverPastFresh)
   const skippedFresh = new Set<string>();
+  let listingPagesFetched = 0;
   if (!checkpoint.links[site]) {
     let allLinks: string[];
     let searchError: string | undefined;
@@ -353,6 +368,9 @@ async function scrapeOneSite(opts: ScrapeOneSiteOptions, deps: BulkScrapeDeps): 
     } else {
       const collectedLinks = new Set<string>();
       const batchSize = Math.max(1, Math.floor(deps.listingConcurrency ?? 1));
+      const newShares: number[] = [];
+      const minNewShare = deps.minNewShare ?? 0.15;
+      const lowYieldPages = Math.max(1, deps.lowYieldPages ?? 2);
       let pageNum = 1;
       let done = false;
 
@@ -370,7 +388,9 @@ async function scrapeOneSite(opts: ScrapeOneSiteOptions, deps: BulkScrapeDeps): 
           const searchUrl = listingPageUrl(site, { category, categoryKey, sort, priceBand, listingUrl }, n);
           console.log(`[${site}] Fetching page ${n}: ${searchUrl}`);
           try {
-            return { n, searchUrl, html: await deps.fetchSearchHtml(searchUrl, narrowSearch ? { page: n, allowEmpty: true } : { page: n }) };
+            const html = await deps.fetchSearchHtml(searchUrl, narrowSearch ? { page: n, allowEmpty: true } : { page: n });
+            listingPagesFetched++;
+            return { n, searchUrl, html };
           } catch (e: any) {
             return { n, searchUrl, error: e };
           }
@@ -420,6 +440,15 @@ async function scrapeOneSite(opts: ScrapeOneSiteOptions, deps: BulkScrapeDeps): 
             done = true;
             break;
           }
+          // Discovery: a search whose pages are now mostly products we already have is not worth paging deeper
+          if (deeper) {
+            newShares.push((collectedLinks.size - prevSize) / newLinks.length);
+            if (mostlyKnown(newShares, minNewShare, lowYieldPages)) {
+              console.log(`[${site}] Last ${lowYieldPages} page(s) were mostly known products (< ${Math.round(minNewShare * 100)}% new) — stopping pagination.`);
+              done = true;
+              break;
+            }
+          }
         }
 
         pageNum += pages.length;
@@ -433,12 +462,12 @@ async function scrapeOneSite(opts: ScrapeOneSiteOptions, deps: BulkScrapeDeps): 
 
     if (allLinks.length === 0 && skippedFresh.size > 0) {
       console.log(`[${site}] Every product found (${skippedFresh.size}) was scraped recently — nothing to pay for.`);
-      return { site, status: 'complete', scraped: 0, failed: 0, skipped: skippedFresh.size, links: 0, reason: 'all products still fresh' };
+      return { site, status: 'complete', scraped: 0, failed: 0, skipped: skippedFresh.size, links: 0, listingPages: listingPagesFetched, reason: 'all products still fresh' };
     }
     if (allLinks.length === 0) {
       const reason = searchError ? `search failed: ${searchError}` : 'no product links found';
       console.warn(`[${site}] No links collected — ${reason}.`);
-      return { site, status: searchError && isAccessRefusal(searchError) ? 'unsupported' : 'failed', scraped: 0, failed: 0, reason };
+      return { site, status: searchError && isAccessRefusal(searchError) ? 'unsupported' : 'failed', scraped: 0, failed: 0, listingPages: listingPagesFetched, reason };
     }
 
     checkpoint.links[site] = allLinks;
@@ -505,7 +534,7 @@ async function scrapeOneSite(opts: ScrapeOneSiteOptions, deps: BulkScrapeDeps): 
   const handled = new Set([...checkpoint.scraped.filter(s => s.site === site).map(s => s.url), ...checkpoint.failed.map(f => f.url)]);
   const pending = remaining.filter(l => !handled.has(l)).length;
   console.log(`[${site}] Done: ${ok} ok, ${fail} errors${pending ? `, ${pending} pending` : ''}.`);
-  const counts = { scraped: ok, failed: fail, skipped, links: allLinks.length };
+  const counts = { scraped: ok, failed: fail, skipped, links: allLinks.length, listingPages: listingPagesFetched };
   if (run.halt === 'stop') return { site, status: 'stopped', ...counts, pending, reason: run.reason };
   if (run.halt === 'pause') {
     const reason = `paused: ${run.reason} (${pending} link(s) left for the next run)`;

@@ -10,7 +10,7 @@ dotenv.config();
 
 import * as fs from 'fs';
 import * as crypto from 'crypto';
-import { Collection, MongoClient } from 'mongodb';
+import { Collection, MongoClient, ObjectId } from 'mongodb';
 import axios from 'axios';
 import { BundledProduct, RetailerOffer, StockStatus, toStockStatus, normalizeGtin } from '../parsers/types';
 import { embedBatch, isEmbeddingAvailable } from '../services/embedding.service';
@@ -352,6 +352,11 @@ export interface MergeOptions {
    * upgraded with this run's re-hosted images (own images already stored are kept first).
    */
   isOwnImage?: (url: string) => boolean;
+  /**
+   * Background image mode: images may still be retailer URLs; such products are flagged imagesPending: true for the
+   * image worker. Needs isOwnImage.
+   */
+  deferImages?: boolean;
 }
 
 /** Stored images win (admin edits survive) — unless they are retailer URLs and we now have our own copies. */
@@ -393,6 +398,10 @@ export function mergeProduct(existing: any | null, p: MongoProduct, now: Date, o
     ? [...new Set([...(existing?.images ?? []).filter(Boolean), ...p.images])]
     : mergeImages(existing?.images, p.images, opts);
 
+  // Background image mode: this write still holds retailer image URLs (its own offers or gallery) → the worker uploads them
+  const awaitingUpload = !!(opts.deferImages && opts.isOwnImage) &&
+    [...images, ...merged.map((r: any) => r?.imageUrl)].some(u => typeof u === 'string' && !!u && !opts.isOwnImage!(u));
+
   return dropUndefined({
     name:        fill('name', p.name),
     description: fill('description', p.description),
@@ -410,6 +419,7 @@ export function mergeProduct(existing: any | null, p: MongoProduct, now: Date, o
     gtins:       union(existing?.gtins, p.gtins),
     matchKeys:   union(existing?.matchKeys, p.matchKeys),
     ...derivePricing(retailers, rating, reviewCount),
+    imagesPending: awaitingUpload ? true : existing?.imagesPending ? false : undefined,
     ingestMappingStatus: 'pending',
     ingestPendingAt: now,
     createdAt: existing?.createdAt ?? now,
@@ -419,15 +429,17 @@ export function mergeProduct(existing: any | null, p: MongoProduct, now: Date, o
 
 // ── Matching incoming products to stored documents ────────────────────────────
 
-const ASIN_IN_URL = (asins: string[]) => new RegExp(`/(?:dp|gp/product)/(?:${asins.join('|')})(?:[/?#]|$)`, 'i');
-
-/** One query that finds every stored document an incoming batch could belong to. */
+/**
+ * One query that finds every stored document an incoming batch could belong to. Every clause uses an index.
+ * (An unanchored regex on retailers.productUrl for affiliate-tagged Amazon URLs used to be here: it scanned the whole
+ * collection — 18.8 s per 100 products at 536k documents. Stored offers carry externalId now; run
+ * `npm run ecommerce:identity-backfill` if older rows without it are imported again.)
+ */
 export function buildCandidateQuery(products: MongoProduct[]): Record<string, unknown> {
   const names = new Set<string>();
   const ids = new Set<string>();
   const canonical = new Set<string>();
   const urls = new Set<string>();
-  const asins = new Set<string>();
   const gKeys = new Set<string>();
   const gtins = new Set<string>();
   const matchKeys = new Set<string>();
@@ -440,7 +452,6 @@ export function buildCandidateQuery(products: MongoProduct[]): Record<string, un
       if (r.externalId) ids.add(r.externalId);
       if (r.canonicalUrl) canonical.add(r.canonicalUrl);
       if (r.productUrl) urls.add(r.productUrl);
-      if (r.retailerId === 'amazon' && r.externalId && /^[A-Z0-9]{10}$/.test(r.externalId)) asins.add(r.externalId);
     }
   }
   const or: Record<string, unknown>[] = [{ name: { $in: [...names] } }];
@@ -450,8 +461,6 @@ export function buildCandidateQuery(products: MongoProduct[]): Record<string, un
   if (ids.size) or.push({ 'retailers.externalId': { $in: [...ids] } });
   if (canonical.size) or.push({ 'retailers.canonicalUrl': { $in: [...canonical] } });
   if (urls.size) or.push({ 'retailers.productUrl': { $in: [...urls] } });
-  // Rows seeded before identity fields existed store tagged URLs (…/dp/ASIN?tag=…)
-  if (asins.size) or.push({ 'retailers.productUrl': { $regex: ASIN_IN_URL([...asins]).source, $options: 'i' } });
   return { $or: or };
 }
 
@@ -466,11 +475,26 @@ function storedOfferKeys(doc: any): Set<string> {
   return keys;
 }
 
+/** True when `doc` stores an offer of one of p's retailers under a different marketplace ID (another listing). */
+export function sameRetailerOtherListing(p: MongoProduct, doc: any): boolean {
+  for (const incoming of p.retailers) {
+    if (!incoming.externalId) continue;
+    const mine = incoming.externalId.toUpperCase();
+    for (const r of doc?.retailers ?? []) {
+      if (r?.retailerId !== incoming.retailerId) continue;
+      const id = r.externalId ?? marketplaceIdFor(r.retailerId, r.productUrl);
+      if (id && String(id).toUpperCase() !== mine) return true;
+    }
+  }
+  return false;
+}
+
 /**
  * Stored document for an incoming product: a marketplace-identity match (ASIN/SKU, then canonical
  * URL) wins over a name match, so affiliate-tagged or re-titled rows are updated instead of duplicated.
  */
-export function findExistingDocument(p: MongoProduct, docs: any[]): any | null {
+export function findExistingDocument(p: MongoProduct, docs: any[], opts: { distinctListings?: boolean } = {}): any | null {
+  const distinct = opts.distinctListings !== false;
   const incomingKeys = p.retailers.flatMap(r => [
     r.externalId ? `${r.retailerId}:id:${r.externalId.toUpperCase()}` : null,
     r.canonicalUrl ? `${r.retailerId}:url:${r.canonicalUrl}` : null,
@@ -497,7 +521,9 @@ export function findExistingDocument(p: MongoProduct, docs: any[]): any | null {
     if (byGrocery.length) return byGrocery[0];
   }
   const key = nameKey(p.name);
-  const byName = docs.find(d => typeof d.name === 'string' && nameKey(d.name) === key);
+  // A same-titled product that already holds a DIFFERENT listing of the same retailer is another product:
+  // merging would overwrite that listing's offer (mergeOffer keeps one offer per retailer)
+  const byName = docs.find(d => typeof d.name === 'string' && nameKey(d.name) === key && !(distinct && sameRetailerOtherListing(p, d)));
   if (byName) return byName;
   // The same product listed by another platform under a different title (guarded; see cross-match.ts)
   return p.matchKeys?.length ? findCrossRetailerMatch({ ...p, gtins: [] }, docs) : null;
@@ -507,10 +533,14 @@ export function findExistingDocument(p: MongoProduct, docs: any[]): any | null {
 
 /** The subset of a MongoDB collection the pipeline uses (a fake implements it in tests). */
 export interface ProductsCollection {
-  find(filter: object): { toArray(): Promise<any[]> };
+  find(filter: object, options?: object): { toArray(): Promise<any[]> };
   insertMany(docs: any[], options?: object): Promise<{ insertedCount: number }>;
   updateOne(filter: object, update: object): Promise<{ matchedCount: number; modifiedCount: number }>;
+  /** Used when present: all updates of a batch in one round trip (same updatedAt guard per document) */
+  bulkWrite?(ops: any[], options?: object): Promise<{ matchedCount: number; modifiedCount: number }>;
   createIndex?(spec: object, options?: object): Promise<unknown>;
+  /** Present on real collections ("db.products_clean"); identifies the collection for the once-per-process index check */
+  namespace?: string;
 }
 
 async function withProductsCollection<T>(fn: (col: Collection) => Promise<T>): Promise<T> {
@@ -526,9 +556,197 @@ async function withProductsCollection<T>(fn: (col: Collection) => Promise<T>): P
   }
 }
 
+/** Identity lookups the push relies on; the backend's Mongoose schema owns the other indexes. */
+export const PUSH_INDEX_FIELDS = ['retailers.productUrl', 'retailers.externalId', 'retailers.canonicalUrl', 'name', 'ingestMappingStatus', 'groceryMatchKey', 'gtins', 'retailers.gtin', 'matchKeys'];
+const indexedCollections = new Set<unknown>();
+
+/** createIndex for the identity fields — once per collection per process (it used to run before every push). */
+export async function ensurePushIndexes(col: ProductsCollection): Promise<void> {
+  if (!col.createIndex) return;
+  const key = col.namespace ?? col;
+  if (indexedCollections.has(key)) return;
+  indexedCollections.add(key);
+  for (const field of PUSH_INDEX_FIELDS) {
+    await col.createIndex({ [field]: 1 }, { background: true })
+      .catch((e: any) => console.warn(`[push] Index ${field} not created: ${e.message}`));
+  }
+}
+
+// ── Change detection ──────────────────────────────────────────────────────────
+
+/** Fields the backend's ingest mapping reads (categories, role, variant groups): only a change here re-flags the product. */
+export const MAPPING_INPUT_FIELDS = ['name', 'description', 'brand', 'category', 'subcategory', 'tags'];
+const BOOKKEEPING_FIELDS = new Set(['updatedAt', 'ingestPendingAt', 'ingestMappingStatus', 'createdAt']);
+/** An unchanged offer is re-written only to move lastSeenAt forward when the stored one is older than this (default 6 h). */
+export const DEFAULT_LAST_SEEN_REFRESH_MS = 6 * 3600 * 1000;
+
+/** JSON-like value with object keys sorted, Dates/ObjectIds as strings and undefined dropped — for equality checks. */
+function canonical(v: any): any {
+  if (v === undefined || v === null) return null;
+  if (v instanceof Date) return `D:${v.getTime()}`;
+  if (typeof v === 'object' && typeof v.toHexString === 'function') return `O:${v.toHexString()}`;
+  if (Array.isArray(v)) return v.map(canonical);
+  if (typeof v === 'object') {
+    const out: Record<string, any> = {};
+    for (const k of Object.keys(v).sort()) if (v[k] !== undefined) out[k] = canonical(v[k]);
+    return out;
+  }
+  return v;
+}
+export function sameValue(a: any, b: any): boolean {
+  return JSON.stringify(canonical(a)) === JSON.stringify(canonical(b));
+}
+
+const seenAt = (r: any): number | null => {
+  if (!r?.lastSeenAt) return null;
+  const t = new Date(r.lastSeenAt).getTime();
+  return Number.isFinite(t) ? t : null;
+};
+
+/** Offers are equal apart from lastSeenAt, and no lastSeenAt moved forward by more than refreshMs. */
+export function sameOffers(stored: any[] | undefined, next: any[] | undefined, refreshMs: number): boolean {
+  const key = (r: any) => `${r?.retailerId ?? ''}|${r?.externalId ?? ''}|${r?.productUrl ?? ''}`;
+  const a = [...(stored ?? [])].sort((x, y) => key(x).localeCompare(key(y)));
+  const b = [...(next ?? [])].sort((x, y) => key(x).localeCompare(key(y)));
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) {
+    const { lastSeenAt: _a, ...restA } = a[i] ?? {};
+    const { lastSeenAt: _b, ...restB } = b[i] ?? {};
+    if (!sameValue(restA, restB)) return false;
+    const before = seenAt(a[i]);
+    const after = seenAt(b[i]);
+    if (after !== null && (before === null || after - before > refreshMs)) return false;
+  }
+  return true;
+}
+
+/**
+ * What actually needs writing to an existing document: only the fields whose value changed, or null when nothing did.
+ * Re-seeing a product with the same price and stock no longer rewrites it (and its 40+ index entries); the product is
+ * re-flagged for backend mapping only when a mapping input changed — a price change alone does not re-run variant grouping.
+ */
+export function planUpdate(base: any, fields: Record<string, unknown>, now: Date, refreshMs = DEFAULT_LAST_SEEN_REFRESH_MS): Record<string, unknown> | null {
+  const changed: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(fields)) {
+    if (BOOKKEEPING_FIELDS.has(k)) continue;
+    const same = k === 'retailers' ? sameOffers(base?.retailers, v as any[], refreshMs) : sameValue(base?.[k], v);
+    if (!same) changed[k] = v;
+  }
+  if (!Object.keys(changed).length) return null;
+  const remap = MAPPING_INPUT_FIELDS.some(k => k in changed) || !base?.ingestMappingStatus;
+  return {
+    ...changed,
+    ...(remap ? { ingestMappingStatus: 'pending', ingestPendingAt: now } : {}),
+    updatedAt: now,
+  };
+}
+
+// ── Identity claims (safe parallel inserts) ───────────────────────────────────
+
+/**
+ * One document per marketplace listing ("amazon:id:B0XXXXXXXX" → productId), unique by _id. Writers claim the
+ * listings of a product before inserting it, so two writers — parallel pushes in one process, or two servers —
+ * can never insert the same listing twice. Existing products are found by the candidate query as before; claims
+ * only guard brand-new inserts.
+ */
+export const OFFER_IDENTITY_COLLECTION = 'product_offer_identity';
+
+export interface IdentityClaims {
+  /** Claims every key of every entry; returns the productIds that lost a key to another product (do not insert those). */
+  claim(entries: Array<{ productId: ObjectId; keys: string[] }>): Promise<Set<string>>;
+  /** Drops the claims of products that were not inserted after all. */
+  release(productIds: ObjectId[]): Promise<void>;
+}
+
+export function listingKeys(doc: { retailers?: any[] }): string[] {
+  const keys = new Set<string>();
+  for (const r of doc.retailers ?? []) {
+    const id = r?.externalId ?? marketplaceIdFor(r?.retailerId, r?.productUrl);
+    if (r?.retailerId && id) keys.add(`${r.retailerId}:id:${String(id).toUpperCase()}`);
+  }
+  return [...keys];
+}
+
+const isDuplicateKey = (e: any) => e?.code === 11000 || /E11000/.test(String(e?.errmsg ?? e?.message ?? ''));
+function writeErrorsOf(e: any): Array<{ index: number; code?: number; errmsg?: string }> {
+  const raw = e?.writeErrors ?? e?.result?.writeErrors ?? e?.result?.result?.writeErrors;
+  if (!raw) return [];
+  return (Array.isArray(raw) ? raw : [raw]).map((w: any) => ({ index: w.index ?? w.err?.index, code: w.code ?? w.err?.code, errmsg: w.errmsg ?? w.err?.errmsg }));
+}
+function insertedCountOf(e: any): number {
+  return e?.insertedCount ?? e?.result?.insertedCount ?? e?.result?.nInserted ?? 0;
+}
+
+/** Orphaned claims (the product insert never happened, e.g. a crash) are taken over after this long. */
+const ORPHAN_CLAIM_MS = 10 * 60 * 1000;
+
+export function createIdentityClaims(
+  identity: { insertMany(docs: any[], o?: object): Promise<any>; find(f: object, o?: object): { toArray(): Promise<any[]> }; updateOne(f: object, u: object): Promise<{ matchedCount: number }>; deleteMany(f: object): Promise<unknown>; createIndex?(s: object, o?: object): Promise<unknown> },
+  products: { find(f: object, o?: object): { toArray(): Promise<any[]> } },
+  clock: () => Date = () => new Date(),
+): IdentityClaims {
+  let indexed = false;
+  return {
+    async claim(entries) {
+      const blocked = new Set<string>();
+      if (!indexed) { indexed = true; await identity.createIndex?.({ productId: 1 }).catch(() => {}); }
+      const now = clock();
+      const owner = new Map<string, string>();
+      const docs: any[] = [];
+      for (const e of entries) {
+        for (const k of e.keys) {
+          if (owner.has(k)) { blocked.add(String(e.productId)); continue; } // two new products of one batch share a listing
+          owner.set(k, String(e.productId));
+          docs.push({ _id: k, productId: e.productId, at: now });
+        }
+      }
+      if (!docs.length) return blocked;
+      let lost: string[] = [];
+      try {
+        await identity.insertMany(docs, { ordered: false });
+      } catch (e: any) {
+        const errs = writeErrorsOf(e);
+        if (!errs.length || errs.some(w => !isDuplicateKey(w))) throw e;
+        lost = errs.map(w => docs[w.index]._id);
+      }
+      if (lost.length) {
+        const held = await identity.find({ _id: { $in: lost } }).toArray();
+        const heldBy = new Map(held.map(h => [String(h._id), h]));
+        const owners = [...new Set(held.map(h => h.productId))];
+        const existing = new Set((await products.find({ _id: { $in: owners } }, { projection: { _id: 1 } }).toArray()).map(d => String(d._id)));
+        for (const key of lost) {
+          const h = heldBy.get(key);
+          const mine = owner.get(key)!;
+          const orphan = h && !existing.has(String(h.productId)) && now.getTime() - new Date(h.at).getTime() > ORPHAN_CLAIM_MS;
+          if (orphan) {
+            const r = await identity.updateOne({ _id: key, productId: h.productId }, { $set: { productId: new ObjectId(mine), at: now } });
+            if (r.matchedCount) continue;
+          }
+          blocked.add(mine);
+        }
+      }
+      // A product that lost one listing gives back the others it took
+      if (blocked.size) await identity.deleteMany({ productId: { $in: [...blocked].map(id => new ObjectId(id)) } });
+      return blocked;
+    },
+    async release(productIds) {
+      if (productIds.length) await identity.deleteMany({ productId: { $in: productIds } });
+    },
+  };
+}
+
 // ── Write ─────────────────────────────────────────────────────────────────────
 
 const MATCH_BATCH = 100;
+
+export interface WriteOptions extends MergeOptions {
+  /** Claims listings before inserting, so parallel writers never insert one listing twice */
+  identity?: IdentityClaims | null;
+  /** See DEFAULT_LAST_SEEN_REFRESH_MS */
+  lastSeenRefreshMs?: number;
+  /** false: a same-titled product may absorb another listing of the same retailer (grocery's behaviour) */
+  distinctListings?: boolean;
+}
 
 export interface WriteResult {
   inserted: number;
@@ -537,58 +755,118 @@ export interface WriteResult {
   matched: number;
   conflicts: number;
   skipped: number;
+  /** matched products whose stored document already had the same values (no write) */
+  unchanged?: number;
+  /** new listings not inserted because another product already has the same name (unique name index) */
+  nameCollisions?: number;
 }
 
 /**
  * Upserts products with optimistic concurrency: an update only applies if the stored document's
  * updatedAt is unchanged since it was read, so a concurrent admin edit is never overwritten.
- * Conflicting products are re-read and retried once.
+ * Conflicting products are re-read and retried once. Updates of a batch go in one bulkWrite; documents whose
+ * values did not change are not written at all.
  */
-export async function writeProducts(col: ProductsCollection, products: MongoProduct[], now: Date, opts: MergeOptions = {}): Promise<WriteResult> {
-  const result: WriteResult = { inserted: 0, updated: 0, matched: 0, conflicts: 0, skipped: 0 };
+export async function writeProducts(col: ProductsCollection, products: MongoProduct[], now: Date, opts: WriteOptions = {}): Promise<WriteResult> {
+  const result: WriteResult = { inserted: 0, updated: 0, matched: 0, conflicts: 0, skipped: 0, unchanged: 0, nameCollisions: 0 };
+  const refreshMs = opts.lastSeenRefreshMs ?? DEFAULT_LAST_SEEN_REFRESH_MS;
+  const find = (p: MongoProduct, docs: any[]) => findExistingDocument(p, docs, { distinctListings: opts.distinctListings });
   let pending = products;
+  const ATTEMPTS = 2;
 
-  for (let attempt = 0; attempt < 2 && pending.length > 0; attempt++) {
+  for (let attempt = 0; attempt < ATTEMPTS && pending.length > 0; attempt++) {
+    const lastAttempt = attempt === ATTEMPTS - 1;
     const retry: MongoProduct[] = [];
     for (let i = 0; i < pending.length; i += MATCH_BATCH) {
       const batch = pending.slice(i, i + MATCH_BATCH);
       const docs = await col.find(buildCandidateQuery(batch)).toArray();
       // Several incoming products may land on the same stored document — merge them in order.
       // `fields` holds only what the pipeline owns, so nothing else is ever $set.
-      const working = new Map<string, { base: any; fields: Record<string, unknown> }>();
-      const inserts: any[] = [];
+      const working = new Map<string, { base: any; fields: Record<string, unknown>; sources: MongoProduct[] }>();
+      const inserts: Array<{ doc: any; sources: MongoProduct[] }> = [];
       const current = (d: any) => {
         const w = working.get(String(d._id));
         return w ? { ...w.base, ...w.fields } : d;
       };
 
       for (const p of batch) {
-        const target = findExistingDocument(p, [...docs.map(current), ...inserts]);
-        if (target && inserts.includes(target)) {
-          Object.assign(target, mergeProduct(target, p, now, opts));
+        const target = find(p, [...docs.map(current), ...inserts.map(x => x.doc)]);
+        const pendingInsert = target ? inserts.find(x => x.doc === target) : undefined;
+        if (pendingInsert) {
+          Object.assign(pendingInsert.doc, mergeProduct(pendingInsert.doc, p, now, opts));
+          pendingInsert.sources.push(p);
         } else if (target) {
           if (attempt === 0) result.matched++;
           const id = String(target._id);
-          const base = working.get(id)?.base ?? docs.find(d => String(d._id) === id);
-          working.set(id, { base, fields: { ...working.get(id)?.fields, ...mergeProduct(target, p, now, opts) } });
+          const w = working.get(id);
+          const base = w?.base ?? docs.find(d => String(d._id) === id);
+          working.set(id, { base, fields: { ...w?.fields, ...mergeProduct(target, p, now, opts) }, sources: [...(w?.sources ?? []), p] });
         } else if (isInsertable(p)) {
-          inserts.push(mergeProduct(null, p, now, opts));
+          inserts.push({ doc: mergeProduct(null, p, now, opts), sources: [p] });
         } else {
           result.skipped++;
         }
       }
 
       if (inserts.length) {
-        const r = await col.insertMany(inserts, { ordered: false });
-        result.inserted += r.insertedCount;
+        let toInsert = inserts;
+        if (opts.identity) {
+          for (const x of inserts) x.doc._id = new ObjectId();
+          const blocked = await opts.identity.claim(inserts.map(x => ({ productId: x.doc._id, keys: listingKeys(x.doc) })));
+          toInsert = inserts.filter(x => !blocked.has(String(x.doc._id)));
+          // Another writer is inserting (or just inserted) the same listing: re-read and merge into it next attempt
+          for (const x of inserts) if (blocked.has(String(x.doc._id))) {
+            if (lastAttempt) result.conflicts++; else retry.push(...x.sources);
+          }
+        }
+        if (toInsert.length) {
+          try {
+            const r = await col.insertMany(toInsert.map(x => x.doc), { ordered: false });
+            result.inserted += r.insertedCount;
+          } catch (e: any) {
+            const errs = writeErrorsOf(e);
+            if (!errs.length || errs.some(w => !isDuplicateKey(w))) throw e;
+            result.inserted += insertedCountOf(e);
+            const failed = errs.map(w => toInsert[w.index]).filter(Boolean);
+            await opts.identity?.release(failed.map(x => x.doc._id)).catch(() => {});
+            for (const x of failed) {
+              // Unique name index: a concurrent insert of the same product resolves on the retry; a different listing
+              // with an identical title cannot be stored until the name index is no longer unique
+              if (lastAttempt) result.nameCollisions!++;
+              else retry.push(...x.sources);
+            }
+          }
+        }
       }
-      for (const { base, fields } of working.values()) {
-        const r = await col.updateOne({ _id: base._id, updatedAt: base.updatedAt ?? null }, { $set: fields });
-        if (r.matchedCount === 0) {
+
+      const updates: Array<{ base: any; set: Record<string, unknown>; sources: MongoProduct[] }> = [];
+      for (const { base, fields, sources } of working.values()) {
+        const set = planUpdate(base, fields, now, refreshMs);
+        if (set) updates.push({ base, set, sources });
+        else result.unchanged!++;
+      }
+      if (updates.length) {
+        const filterOf = (u: { base: any }) => ({ _id: u.base._id, updatedAt: u.base.updatedAt ?? null });
+        let conflicted: typeof updates = [];
+        if (col.bulkWrite) {
+          const r = await col.bulkWrite(updates.map(u => ({ updateOne: { filter: filterOf(u), update: { $set: u.set } } })), { ordered: false });
+          result.updated += r.modifiedCount;
+          if (r.matchedCount < updates.length) {
+            // Which ones lost the race: their stored updatedAt is not the one this batch wrote
+            const after = await col.find({ _id: { $in: updates.map(u => u.base._id) } }, { projection: { updatedAt: 1 } }).toArray();
+            const wrote = new Set(after.filter(d => d.updatedAt && new Date(d.updatedAt).getTime() === now.getTime()).map(d => String(d._id)));
+            conflicted = updates.filter(u => !wrote.has(String(u.base._id)));
+          }
+        } else {
+          for (const u of updates) {
+            const r = await col.updateOne(filterOf(u), { $set: u.set });
+            if (r.matchedCount === 0) conflicted.push(u);
+            else if (r.modifiedCount > 0) result.updated++;
+          }
+        }
+        for (const u of conflicted) {
           result.conflicts++;
-          retry.push(...batch.filter(p => findExistingDocument(p, [base])));
-        } else if (r.modifiedCount > 0) {
-          result.updated++;
+          retry.push(...u.sources);
         }
       }
     }
@@ -605,6 +883,10 @@ export interface PushResult {
   mongoUpdated: number;
   /** incoming products merged into existing documents */
   matchedExisting: number;
+  /** matched products that needed no write (same values) */
+  unchanged?: number;
+  /** new listings not inserted: another product has the same name */
+  nameCollisions?: number;
   /** bundles dropped before writing (no name/price/image) or with nothing insertable */
   skipped: number;
   chromaVectors: number;
@@ -615,7 +897,7 @@ export interface PushResult {
 
 export async function pushToDatabase(
   rawBundles: BundledProduct[],
-  opts: { collection?: ProductsCollection; now?: Date; requestMapping?: () => Promise<MappingRequestResult> } & MergeOptions = {},
+  opts: { collection?: ProductsCollection; now?: Date; requestMapping?: () => Promise<MappingRequestResult> } & WriteOptions = {},
 ): Promise<PushResult> {
   const errors: string[] = [];
 
@@ -631,12 +913,12 @@ export async function pushToDatabase(
 
   const now = opts.now ?? new Date();
   const write = async (col: ProductsCollection) => {
-    // Support the identity lookups; the backend's Mongoose schema owns the other indexes
-    for (const field of ['retailers.productUrl', 'retailers.externalId', 'retailers.canonicalUrl', 'name', 'ingestMappingStatus', 'groceryMatchKey', 'gtins', 'retailers.gtin', 'matchKeys']) {
-      await col.createIndex?.({ [field]: 1 }, { background: true })
-        .catch((e: any) => console.warn(`[push] Index ${field} not created: ${e.message}`));
-    }
-    return products.length ? writeProducts(col, products, now, { isOwnImage: opts.isOwnImage }) : { inserted: 0, updated: 0, matched: 0, conflicts: 0, skipped: 0 };
+    await ensurePushIndexes(col);
+    return products.length
+      ? writeProducts(col, products, now, {
+        isOwnImage: opts.isOwnImage, deferImages: opts.deferImages, identity: opts.identity, lastSeenRefreshMs: opts.lastSeenRefreshMs, distinctListings: opts.distinctListings,
+      })
+      : { inserted: 0, updated: 0, matched: 0, conflicts: 0, skipped: 0 };
   };
 
   let written: WriteResult;
@@ -646,7 +928,8 @@ export async function pushToDatabase(
     console.log(`[push] Target: ${getMongoConfig().dbName}.products_clean`);
     written = await withProductsCollection(col => write(col as unknown as ProductsCollection));
   }
-  console.log(`[push] ${written.inserted} new, ${written.updated} updated, ${written.skipped} skipped (no priced offer or no image, and no existing product to join), ${written.conflicts} write conflict(s)`);
+  console.log(`[push] ${written.inserted} new, ${written.updated} updated, ${written.unchanged ?? 0} unchanged, ${written.skipped} skipped (no priced offer or no image, and no existing product to join), ${written.conflicts} write conflict(s)` +
+    (written.nameCollisions ? `, ${written.nameCollisions} not inserted (another product has the same name)` : ''));
   if (written.conflicts) errors.push(`${written.conflicts} write conflict(s) with concurrent edits`);
 
   // Categories, roles and variant groups are owned by the backend — ask it to map pending products
@@ -657,6 +940,8 @@ export async function pushToDatabase(
     mongoInserted: written.inserted,
     mongoUpdated: written.updated,
     matchedExisting: written.matched,
+    unchanged: written.unchanged ?? 0,
+    nameCollisions: written.nameCollisions ?? 0,
     skipped: written.skipped + (bundles.length - products.length),
     mapping,
   };
@@ -666,6 +951,11 @@ export async function pushToDatabase(
 
   if (!isEmbeddingAvailable()) {
     console.warn('[push] OPENAI_API_KEY not set — skipping ChromaDB');
+    return { ...pushed, chromaVectors, errors };
+  }
+  // Chroma Cloud stopped accepting writes on 7 Dec 2026: pushing failed on every call. Opt back in with CHROMA_PUSH_ENABLED=true
+  // once a writable vector store is configured.
+  if (!/^(1|true|yes|on)$/i.test(process.env.CHROMA_PUSH_ENABLED ?? '')) {
     return { ...pushed, chromaVectors, errors };
   }
   if (!isChromaAvailable()) {
@@ -747,6 +1037,57 @@ export async function requestIngestMapping(env: NodeJS.ProcessEnv = process.env)
   } catch (e: any) {
     return { ok: false, message: e.message };
   }
+}
+
+/**
+ * Coalesces mapping requests: parallel pushes used to call the backend after every category, each call mapping the
+ * whole pending queue. Now at most one call runs at a time, at most one per `minIntervalMs`; requests in between are
+ * folded into one trailing call. flush() waits for that trailing call (call it at the end of a run).
+ */
+export function createMappingThrottle(
+  request: () => Promise<MappingRequestResult> = requestIngestMapping,
+  minIntervalMs = 60_000,
+  clock: () => number = () => Date.now(),
+) {
+  let running: Promise<MappingRequestResult> | null = null;
+  let lastStart = -Infinity;
+  let dirty = false;
+  let timer: NodeJS.Timeout | null = null;
+  let last: MappingRequestResult = { ok: true, message: 'not requested yet' };
+
+  const run = (): Promise<MappingRequestResult> => {
+    dirty = false;
+    lastStart = clock();
+    running = request()
+      .then(r => (last = r), (e: any) => (last = { ok: false, message: String(e?.message ?? e) }))
+      .finally(() => { running = null; if (dirty) schedule(); });
+    return running;
+  };
+  const schedule = () => {
+    if (timer || running) return;
+    const wait = Math.max(0, lastStart + minIntervalMs - clock());
+    if (wait === 0) { void run(); return; }
+    timer = setTimeout(() => { timer = null; if (dirty && !running) void run(); }, wait);
+    timer.unref?.();
+  };
+  return {
+    /** Ask for a mapping pass; returns the last known outcome (deferred requests report ok — they run shortly). */
+    async request(): Promise<MappingRequestResult> {
+      dirty = true;
+      if (!running && clock() - lastStart >= minIntervalMs) return run();
+      schedule();
+      return { ok: last.ok, message: last.ok ? 'mapping queued' : last.message };
+    },
+    /** Runs any queued request now and waits for it; resolves with the latest outcome. */
+    async flush(): Promise<MappingRequestResult> {
+      for (;;) {
+        if (timer) { clearTimeout(timer); timer = null; }
+        if (running) { await running; continue; }
+        if (dirty) { await run(); continue; }
+        return last;
+      }
+    },
+  };
 }
 
 // ── Stale offers ──────────────────────────────────────────────────────────────

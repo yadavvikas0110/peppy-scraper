@@ -88,6 +88,55 @@ export async function rehostBundleImages(bundles: BundledProduct[], rehoster: Im
 }
 
 /**
+ * Background image mode (SHOPPING_IMAGES_ASYNC): images already on S3 (persistent map) are swapped in now; every other
+ * image keeps its retailer URL and the product is written with imagesPending: true — the image worker
+ * (shopping-image-worker.ts) uploads them afterwards. Image downloads no longer hold up product writes, and a failed
+ * upload never stops a product from being stored. Hosts that refuse direct downloads (`mustUploadNow`, e.g. Carrefour's
+ * CDN via Scrape.do) are still uploaded before the write, because their URLs cannot be shown as they are.
+ */
+export async function prepareBundleImagesDeferred(
+  bundles: BundledProduct[],
+  rehoster: ImageRehoster,
+  imageMap: ImageMapStore | null | undefined,
+  mustUploadNow: (url: string) => boolean,
+): Promise<BundleImageStats & { deferred: number }> {
+  const sources = [...new Set(bundles.flatMap(b => [...(b.images ?? []), ...b.retailers.map(r => r.imageUrl ?? '')]).filter(u => !!u && !rehoster.isOwnUrl(u) && !rehoster.isKnown(u)))];
+  if (imageMap && sources.length) {
+    try {
+      for (const [source, url] of await imageMap.lookup(sources)) rehoster.seed(source, url);
+    } catch (e: any) {
+      console.warn(`[images] image map lookup failed, deferring as usual: ${e?.message ?? e}`);
+    }
+  }
+  const before = new Set(rehoster.mapping.keys());
+  const deferred = new Set<string>();
+  let bundlesWithoutImages = 0;
+  const resolve = async (url: string): Promise<string | null> => {
+    if (rehoster.isOwnUrl(url) || rehoster.isKnown(url) || mustUploadNow(url)) return rehoster.rehost(url);
+    deferred.add(url);
+    return url;
+  };
+  await Promise.all(bundles.map(async bundle => {
+    const gallery = [...new Set((bundle.images ?? []).filter(Boolean))];
+    bundle.images = (await Promise.all(gallery.map(resolve))).filter((u): u is string => !!u);
+    await Promise.all(bundle.retailers.map(async r => {
+      if (!r.imageUrl) return;
+      r.imageUrl = (await resolve(r.imageUrl)) ?? bundle.images[0] ?? null;
+    }));
+    if (!bundle.images.length) {
+      const fromOffers = bundle.retailers.map(r => r.imageUrl).filter((u): u is string => !!u);
+      bundle.images = [...new Set(fromOffers)];
+    }
+    if (!bundle.images.length) bundlesWithoutImages++;
+  }));
+  if (imageMap) {
+    const fresh = [...rehoster.mapping.entries()].filter(([source]) => !before.has(source));
+    try { await imageMap.save(fresh); } catch (e: any) { console.warn(`[images] image map not saved: ${e?.message ?? e}`); }
+  }
+  return { ...rehoster.stats, bundlesWithoutImages, deferred: deferred.size };
+}
+
+/**
  * Direct download for most CDNs; through Scrape.do for hosts that refuse direct downloads
  * (SCRAPE_DO_IMAGE_HOSTS, default Carrefour's cdn.mafrservices.com — about 1 credit per image).
  */
