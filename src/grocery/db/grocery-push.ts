@@ -62,7 +62,8 @@ export async function pushGroceryToDatabase(
 
   const run = async (col: ProductsCollection) => {
     return products.length
-      ? writeProducts(col, products, now)
+      // Grocery keeps merging same-titled items across stores, and every newer observation still moves lastSeenAt
+      ? writeProducts(col, products, now, { distinctListings: false, lastSeenRefreshMs: 0 })
       : { inserted: 0, updated: 0, matched: 0, conflicts: 0, skipped: 0 };
   };
 

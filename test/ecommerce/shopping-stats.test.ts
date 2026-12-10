@@ -21,7 +21,7 @@ describe('daily statistics', () => {
   test('per platform: links, scraped, failed, credits (Scrape.do images on Carrefour); day totals', () => {
     const inc = dailyIncrements(report);
     assert.equal(inc.day, '2026-11-26');
-    assert.deepEqual(inc.byPlatform.amazon, { links: 5, scraped: 5, failed: 0, pending: 0, credits: 6, pages: 6, categories: 1 });
+    assert.deepEqual(inc.byPlatform.amazon, { links: 5, scraped: 5, failed: 0, pending: 0, credits: 6, pages: 6, categories: 1, inserted: 0, listingPages: 0 }, 'a two-platform search is not attributed to either platform');
     assert.equal(inc.byPlatform.carrefour.credits, 154);
     assert.equal(inc.byPlatform.carrefour.failed, 1);
     assert.equal(inc.all.credits, 160);

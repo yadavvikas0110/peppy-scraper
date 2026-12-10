@@ -131,6 +131,17 @@ export interface SharedBudgetDeps {
   logger?: Pick<Console, 'log' | 'warn'>;
   /** Start the heartbeat timer automatically on first use (off in tests) */
   autoStart?: boolean;
+  /**
+   * Most slots this process may take, whatever its demand (SCRAPE_DO_PROCESS_MAX_CONCURRENCY). Lets a pipeline whose
+   * work saturates (grocery re-reading every store, dining) be held to e.g. 60 so the rest flows to shopping discovery.
+   */
+  maxShare?: number;
+}
+
+/** Per-process cap from SCRAPE_DO_PROCESS_MAX_CONCURRENCY, or undefined when unset/invalid. */
+export function scrapeDoProcessMax(env: NodeJS.ProcessEnv = process.env): number | undefined {
+  const n = Math.floor(Number(env.SCRAPE_DO_PROCESS_MAX_CONCURRENCY));
+  return Number.isFinite(n) && n > 0 ? n : undefined;
 }
 
 export function createSharedBudget(deps: SharedBudgetDeps): SharedBudget {
@@ -143,7 +154,9 @@ export function createSharedBudget(deps: SharedBudgetDeps): SharedBudget {
   let syncing: Promise<void> | null = null;
   let lastLogged = 0;
 
-  const demand = () => limiter.running + limiter.waiting;
+  const cap = deps.maxShare && deps.maxShare > 0 ? Math.floor(deps.maxShare) : Infinity;
+  // Demand above the cap is not reported, so the other processes are offered those slots
+  const demand = () => Math.min(cap, limiter.running + limiter.waiting);
 
   async function syncOnce(): Promise<void> {
     const t = now();
@@ -167,7 +180,7 @@ export function createSharedBudget(deps: SharedBudgetDeps): SharedBudget {
       }
       // Never take slots another process is still using: when a process joins, the others shrink to their new share
       // only as their running requests finish, so the newcomer grows into the freed slots over the next heartbeats
-      const share = Math.max(1, Math.min(allocateShares(deps.total, demands)[id], deps.total - othersRunning));
+      const share = Math.max(1, Math.min(allocateShares(deps.total, demands)[id], deps.total - othersRunning, cap));
       if (share !== limiter.size) {
         limiter.setCapacity(share);
         if (t - lastLogged > 60_000) {
@@ -226,6 +239,6 @@ export function getSharedScrapeDoBudget(env: NodeJS.ProcessEnv = process.env): S
   if (processBudget) return processBudget;
   const total = scrapeDoTotalConcurrency(env);
   if (!total || !env.MONGODB_URI?.trim()) return passThrough;
-  processBudget = createSharedBudget({ total, store: mongoBudgetStore(env) });
+  processBudget = createSharedBudget({ total, store: mongoBudgetStore(env), maxShare: scrapeDoProcessMax(env) });
   return processBudget;
 }

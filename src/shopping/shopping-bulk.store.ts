@@ -30,7 +30,7 @@ export interface DailyIncrements {
 export function dailyIncrements(report: BulkRunReport): DailyIncrements {
   const day = dubaiDay(new Date(report.startedAt));
   const byPlatform: Record<string, Record<string, number>> = {};
-  const p = (site: string) => (byPlatform[site] ??= { links: 0, scraped: 0, failed: 0, pending: 0, credits: 0, pages: 0, categories: 0 });
+  const p = (site: string) => (byPlatform[site] ??= { links: 0, scraped: 0, failed: 0, pending: 0, credits: 0, pages: 0, categories: 0, inserted: 0, listingPages: 0 });
   for (const c of report.categories) {
     for (const s of c.siteResults ?? []) {
       const x = p(s.site);
@@ -38,8 +38,13 @@ export function dailyIncrements(report: BulkRunReport): DailyIncrements {
       x.scraped += s.scraped ?? 0;
       x.failed += s.failed ?? 0;
       x.pending += s.pending ?? 0;
+      x.listingPages += s.listingPages ?? 0;
       x.categories += 1;
     }
+    // New products are written per category for all its platforms together; a single-platform category (every
+    // listing-only search is one) attributes them exactly, so the dashboard can show new products per credit per platform
+    const producing = (c.siteResults ?? []).filter(s => (s.scraped ?? 0) > 0);
+    if (producing.length === 1 && c.push) p(producing[0].site).inserted += c.push.mongoInserted ?? 0;
   }
   const sd: any = report.scrapeDo ?? {};
   for (const [site, u] of Object.entries<any>(sd.byPlatform ?? {})) {
@@ -69,6 +74,13 @@ export function dailyIncrements(report: BulkRunReport): DailyIncrements {
     imagesAlreadyOnS3: t.imagesAlreadyOnS3 ?? 0,
     imagesViaScrapeDo: Number(sd.images?.images) || 0,
     credits: (Number(sd.credits) || 0) + imageCredits,
+    unchanged: report.categories.reduce((n, c) => n + (c.push?.unchanged ?? 0), 0),
+    nameCollisions: report.categories.reduce((n, c) => n + (c.push?.nameCollisions ?? 0), 0),
+    listingPages: report.categories.reduce((n, c) => n + (c.listingPages ?? 0), 0),
+    scrapeMs: report.categories.reduce((n, c) => n + (c.timings?.scrapeMs ?? 0), 0),
+    imagesMs: report.categories.reduce((n, c) => n + (c.timings?.imagesMs ?? 0), 0),
+    writeMs: report.categories.reduce((n, c) => n + (c.timings?.writeMs ?? 0), 0),
+    imagesDeferred: report.categories.reduce((n, c) => n + ((c.images as any)?.deferred ?? 0), 0),
   };
   return { day, byPlatform, all };
 }
@@ -89,10 +101,11 @@ export async function recordBulkRun(
     await cols.runs.insertOne({
       startedAt: new Date(report.startedAt), finishedAt: new Date(report.finishedAt), day: inc.day,
       status: report.status, dryRun: report.dryRun, totals: report.totals, scrapeDo: report.scrapeDo,
+      ...(report.scrapeDoAccount ? { scrapeDoAccount: report.scrapeDoAccount } : {}),
       categories: report.categories.map(c => ({
         key: c.key, status: c.status, scraped: c.scraped, failedPages: c.failedPages, products: c.bundles, comparisons: c.comparisons,
-        push: c.push, images: c.images, error: c.error, durationMs: c.durationMs,
-        sites: c.siteResults.map(s => ({ site: s.site, status: s.status, links: s.links ?? 0, scraped: s.scraped, failed: s.failed, pending: s.pending ?? 0, reason: s.reason })),
+        push: c.push, images: c.images, error: c.error, durationMs: c.durationMs, listingPages: c.listingPages ?? 0, timings: c.timings,
+        sites: c.siteResults.map(s => ({ site: s.site, status: s.status, links: s.links ?? 0, scraped: s.scraped, failed: s.failed, pending: s.pending ?? 0, listingPages: s.listingPages ?? 0, reason: s.reason })),
       })),
     });
     const now = new Date();

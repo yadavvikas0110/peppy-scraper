@@ -154,6 +154,51 @@ known products are skipped and pagination goes deeper (up to `SHOPPING_BULK_MAX_
 `SHOPPING_BULK_COUNT` (now up to 10000) is how many new products one job may collect per platform.
 `--dry-run` no longer stores run statistics.
 
+## Throughput: writes, images, query yield (Dec 2026, phase 2)
+
+The scale audit (`reports/Scale-Audit-1M-New-Products-10-Dec-2026.md`) found the limit was not Scrape.do but the
+write path: a lookup that scanned all of products_clean on every batch (18.8 s), ~19 updates per insert, one write
+at a time per process, image uploads inside the run, and searches re-run long after they stopped finding anything new.
+
+* **Lookup** — the candidate query uses only indexed fields (no ASIN `$regex`). Old Amazon offers stored without
+  `externalId` are filled once by `npm run ecommerce:identity-backfill`; run it after deploying.
+* **Same title, different listing** — a name match is no longer merged into a product that already holds another
+  listing of the same retailer (it overwrote that offer). With the old unique `name_1` index the second listing is
+  counted as a `nameCollisions` and skipped; drop that index (backend `indexes:prune --name-non-unique`) to keep both.
+  Grocery keeps its old name merge.
+* **Writes only what changed** — an update sets only the fields that differ; a refresh that only moves `lastSeenAt`
+  is written at most every `SHOPPING_LAST_SEEN_REFRESH_HOURS` (6). Variant mapping is re-flagged (`pending`) only when
+  name, description, brand, category, sub-category or tags change — not on price or stock. Updates of a batch go in one
+  `bulkWrite`; a lost race (another server changed the product) is re-read and retried. Logs and run stats show
+  `unchanged` and `nameCollisions`.
+* **Parallel writes** — `SHOPPING_WRITE_CONCURRENCY` (4, 1–32) pushes per process. Parallel writers claim each new
+  listing in `product_offer_identity` (`_id` = `retailer:id:EXTERNALID`) before inserting, so two writers (or two
+  servers) never insert the same listing twice; a claim left by a crashed insert is taken over after 10 minutes.
+* **Mapping requests** — the backend's ingest mapping is requested at most once per
+  `SHOPPING_MAPPING_INTERVAL_SECONDS` (60) per process, plus once at the end of each chunk.
+* **Background images** — `SHOPPING_IMAGES_ASYNC` (default on in listing-only mode). Images already on S3 are swapped
+  in at once; hosts that refuse direct downloads (Carrefour via Scrape.do) are still uploaded first; others keep the
+  retailer URL and the product gets `imagesPending: true`. The image worker (started inside the bulk run, or on its own
+  with `npm run shopping:images:worker`; `:once` for one pass, `:status` for the backlog) uploads them, writing only if
+  the product was not changed in between, and gives up on an image after 3 attempts (`imageUploadFailed`).
+* **Query yield** — every search records pages read, products found and new products in `shopping_query_stats`
+  (EMA of new per listing page). With `SHOPPING_QUERY_PRIORITY` (default on in listing-only / new-only mode) searches
+  are run best-yield first, unexplored ones get a prior, and a search below `SHOPPING_QUERY_MIN_YIELD` (1 new per
+  page) rests `SHOPPING_QUERY_REST_HOURS` (24), doubling each time up to `SHOPPING_QUERY_MAX_REST_HOURS` (720).
+  When every search is resting the run waits `SHOPPING_QUERY_IDLE_MINUTES` (30) and exits. `--categories` ignores it.
+  Other knobs: `SHOPPING_QUERY_EMA_ALPHA` (0.5), `SHOPPING_QUERY_PRIOR` (8).
+* **Early stop** — in deeper (new-only) pagination a search stops after `SHOPPING_BULK_LOW_YIELD_PAGES` (2) pages in
+  a row where fewer than `SHOPPING_BULK_MIN_NEW_SHARE` (0.15) of the cards were new. `0` turns it off.
+* **Trending catalog** — `npm run shopping:catalog:trending` builds `config/shopping-catalog-trending.json` from
+  Noon's public trending-searches sitemap (~1,700 terms → ~600 searches with taxonomy; unmatched terms are left out).
+  Add it to `SHOPPING_BULK_CATALOG`.
+* **Scrape.do per process** — `SCRAPE_DO_PROCESS_MAX_CONCURRENCY` caps one process's share of the shared budget (and
+  what it reports as demand), so e.g. grocery and dining cannot take slots the shopping run would use.
+* **Chroma** — products are no longer pushed to Chroma Cloud (read-only since 7 Dec) unless `CHROMA_PUSH_ENABLED=true`.
+* **Run statistics** — per platform: `inserted` (only for single-platform searches) and `listingPages`; per day:
+  `unchanged`, `nameCollisions`, `imagesDeferred`, and time spent scraping / on images / writing. Each run stores a
+  Scrape.do account snapshot. The admin panel **Scrape monitoring → Shopping scale** shows them.
+
 ## Adding a platform or a category
 
 * Category: add an entry to `config/shopping-catalog.json` (validated on load: platforms, taxonomy,

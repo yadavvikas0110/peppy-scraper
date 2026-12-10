@@ -27,7 +27,8 @@ import type { BundledProduct } from '../parsers/types';
 import type { BulkScrapeDeps, BundledBulkResult, JobStatus, SiteOutcome, scrapeBulk } from '../services/playwright.service';
 import type { PushResult } from '../cron/push-pipeline';
 import type { ImageRehoster } from '../custom/core/images-s3';
-import { BundleImageStats, ImageMapStore, rehostBundleImages } from '../services/shopping-images';
+import { BundleImageStats, ImageMapStore, prepareBundleImagesDeferred, rehostBundleImages } from '../services/shopping-images';
+import type { QueryOutcome } from './shopping-query-stats';
 
 // ── Catalog ───────────────────────────────────────────────────────────────────
 
@@ -272,6 +273,16 @@ export interface BulkRunOptions {
   maxListingPages?: number;
   /** Save search-result cards as products instead of opening every product page (see BulkScrapeDeps.listingOnly) */
   listingOnly?: boolean;
+  /**
+   * Category writes at once (default 1). Above 1 the push must be safe for parallel writers: optimistic updates plus
+   * identity claims (pushToDatabase's `identity`), which the CLI wires in.
+   */
+  writeConcurrency?: number;
+  /** Store retailer image URLs now and upload them in the background (see prepareBundleImagesDeferred) */
+  asyncImages?: boolean;
+  /** Early discovery stop (see BulkScrapeDeps.minNewShare / lowYieldPages) */
+  minNewShare?: number;
+  lowYieldPages?: number;
 }
 
 export interface BulkRunDeps {
@@ -290,6 +301,10 @@ export interface BulkRunDeps {
   log: Pick<Console, 'log' | 'warn' | 'error'>;
   /** Credits/pages used by Scrape.do so far (for the report) */
   scrapeDoUsage?: () => unknown;
+  /** With asyncImages: hosts whose images must still be uploaded before the write (no direct download) */
+  mustUploadImageNow?: (url: string) => boolean;
+  /** Discovery yield per catalog key (shopping_query_stats); never throws */
+  recordQuery?: (key: string, outcome: QueryOutcome) => Promise<void>;
 }
 
 export type CategoryStatus = JobStatus | 'skipped' | 'error';
@@ -307,10 +322,14 @@ export interface CategoryRunResult {
   comparisons: number;
   matchReviews: number;
   images?: BundleImageStats;
-  push?: Pick<PushResult, 'mongoInserted' | 'mongoUpdated' | 'matchedExisting' | 'skipped' | 'errors'> & { mapped: boolean };
+  push?: Pick<PushResult, 'mongoInserted' | 'mongoUpdated' | 'matchedExisting' | 'skipped' | 'errors' | 'unchanged' | 'nameCollisions'> & { mapped: boolean };
   outputFile: string | null;
   error?: string;
   durationMs: number;
+  /** Listing pages paid for (all platforms) */
+  listingPages?: number;
+  /** Where the time went: scraping (fetch + parse + bundle), images, database write */
+  timings?: { scrapeMs: number; imagesMs: number; writeMs: number };
 }
 
 export interface BulkRunReport {
@@ -322,6 +341,8 @@ export interface BulkRunReport {
   categories: CategoryRunResult[];
   totals: { scraped: number; failedPages: number; bundles: number; comparisons: number; inserted: number; updated: number; matchedExisting: number; imagesUploaded: number; imagesFailed: number; imagesAlreadyOnS3?: number };
   scrapeDo?: unknown;
+  /** Scrape.do account at the start of the run (remaining credits, concurrency) — for the dashboard */
+  scrapeDoAccount?: { remainingCredits: number; concurrency: number; at: string } | null;
   reportFile?: string;
 }
 
@@ -346,6 +367,17 @@ export function createSerialQueue() {
   };
 }
 
+/** Runs at most `limit` async calls at once; the rest wait in arrival order. */
+export function createLimiter(limit: number) {
+  let active = 0;
+  const queue: Array<() => void> = [];
+  const next = () => { if (active < limit && queue.length) { active++; queue.shift()!(); } };
+  return <T>(fn: () => Promise<T>): Promise<T> => new Promise<T>((resolve, reject) => {
+    queue.push(() => { fn().then(resolve, reject).finally(() => { active--; next(); }); });
+    next();
+  });
+}
+
 export function overallStatus(results: CategoryRunResult[], dryRun: boolean): BulkRunReport['status'] {
   if (results.some(r => r.status === 'stopped')) return 'stopped';
   const ran = results.filter(r => r.status !== 'skipped');
@@ -359,7 +391,9 @@ export async function runShoppingBulk(options: BulkRunOptions, deps: BulkRunDeps
   if (!dryRun && (!deps.rehoster || !deps.push)) throw new Error('A write run needs an S3 rehoster and a push function (or use dryRun)');
   const startedAt = deps.now();
   const productConcurrency = Math.max(1, options.productConcurrency ?? 3);
-  const serialWrite = createSerialQueue();
+  // Writes used to be strictly one at a time (createSerialQueue): with a 19 s lookup per 100 products that serial queue
+  // was the whole pipeline's ceiling. Now a bounded number run together (identity claims keep parallel inserts safe).
+  const writeSlot = createLimiter(Math.max(1, options.writeConcurrency ?? 1));
   const log = deps.log;
 
   log.log(`[bulk] ${options.categories.length} categor${options.categories.length === 1 ? 'y' : 'ies'}, ` +
@@ -396,6 +430,8 @@ export async function runShoppingBulk(options: BulkRunOptions, deps: BulkRunDeps
       }, {
         ...deps.bulkDeps, shouldStop: deps.shouldStop, productConcurrency, listingConcurrency: Math.max(1, options.listingConcurrency ?? 1),
         ...(options.listingOnly ? { listingOnly: true } : {}),
+        ...(options.minNewShare !== undefined ? { minNewShare: options.minNewShare } : {}),
+        ...(options.lowYieldPages !== undefined ? { lowYieldPages: options.lowYieldPages } : {}),
         ...(options.isFresh ? { shouldSkipUrl: options.isFresh, discoverPastFresh: true, maxListingPages: options.maxListingPages } : {}),
       });
     } catch (e: any) {
@@ -403,7 +439,10 @@ export async function runShoppingBulk(options: BulkRunOptions, deps: BulkRunDeps
       return done({ status: 'error', error: String(e?.message ?? e) });
     }
 
+    const tScraped = deps.now().getTime();
+    const listingPages = result.siteResults.reduce((n, r) => n + (r.listingPages ?? 0), 0);
     const scraped = {
+      listingPages,
       siteResults: result.siteResults,
       scraped: result.totalScraped,
       failedPages: result.errors.length,
@@ -424,15 +463,24 @@ export async function runShoppingBulk(options: BulkRunOptions, deps: BulkRunDeps
     }
 
     try {
-      const images = await rehostBundleImages(result.bundles, deps.rehoster!, deps.imageMap);
-      const pushed = await serialWrite(() => deps.push!(result.bundles));
+      const images = options.asyncImages
+        ? await prepareBundleImagesDeferred(result.bundles, deps.rehoster!, deps.imageMap, deps.mustUploadImageNow ?? (() => false))
+        : await rehostBundleImages(result.bundles, deps.rehoster!, deps.imageMap);
+      const tImages = deps.now().getTime();
+      const pushed = await writeSlot(() => deps.push!(result.bundles));
+      const tWritten = deps.now().getTime();
+      const timings = { scrapeMs: tScraped - t0, imagesMs: tImages - tScraped, writeMs: tWritten - tImages };
+      await deps.recordQuery?.(c.key, { pages: listingPages, found: scraped.scraped, inserted: pushed.mongoInserted });
       log.log(`[bulk:${c.key}] ${result.status}: ${scraped.bundles} products (${scraped.comparisons} compared) → ` +
         `${pushed.mongoInserted} new, ${pushed.mongoUpdated} updated, ${pushed.matchedExisting} merged into existing; ` +
         `images (run so far) ${images.uploaded} uploaded, ${images.known ?? 0} already on S3, ${images.failed} failed`);
       const status: CategoryStatus = scrapeStatus === 'complete' && pushed.errors.length === 0 ? 'complete' : 'partial';
       return done({
-        status, ...scraped, images,
-        push: { mongoInserted: pushed.mongoInserted, mongoUpdated: pushed.mongoUpdated, matchedExisting: pushed.matchedExisting, skipped: pushed.skipped, errors: pushed.errors, mapped: pushed.mapping.ok },
+        status, ...scraped, images, timings,
+        push: {
+          mongoInserted: pushed.mongoInserted, mongoUpdated: pushed.mongoUpdated, matchedExisting: pushed.matchedExisting, skipped: pushed.skipped,
+          unchanged: pushed.unchanged ?? 0, nameCollisions: pushed.nameCollisions ?? 0, errors: pushed.errors, mapped: pushed.mapping.ok,
+        },
       });
     } catch (e: any) {
       log.error(`[bulk:${c.key}] write failed: ${e?.message ?? e} (scraped data kept in ${result.outputFile ?? 'no file'})`);
