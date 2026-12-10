@@ -22,10 +22,14 @@ export interface AutoOptions {
   intervalHours?: number;
   /** Skip every product already in the database (no refreshes) */
   newOnly?: boolean;
+  /** Save search-result cards as products (no product pages) — see SHOPPING_BULK_LISTING_ONLY */
+  listingOnly?: boolean;
+  /** This server's share of the categories, "i/n" — see SHOPPING_BULK_SHARD */
+  shard?: string;
 }
 
 const LIMITS = {
-  count: [1, 500], categoryConcurrency: [1, 50], productConcurrency: [1, 50], listingConcurrency: [1, 10],
+  count: [1, 10000], categoryConcurrency: [1, 200], productConcurrency: [1, 50], listingConcurrency: [1, 10],
   maxPages: [1, 200], freshHours: [0, 24 * 30], intervalHours: [0, 24 * 7],
 } as const;
 
@@ -46,6 +50,14 @@ export function parseAutoOptions(body: any): { options: AutoOptions } | { error:
     if (typeof b.newOnly !== 'boolean') return { error: 'newOnly must be true or false' };
     if (b.newOnly) options.newOnly = true;
   }
+  if (b.listingOnly !== undefined) {
+    if (typeof b.listingOnly !== 'boolean') return { error: 'listingOnly must be true or false' };
+    options.listingOnly = b.listingOnly;
+  }
+  if (b.shard !== undefined && b.shard !== null && b.shard !== '') {
+    if (typeof b.shard !== 'string' || !/^\d+\s*\/\s*\d+$/.test(b.shard)) return { error: 'shard must look like "1/2"' };
+    options.shard = b.shard.replace(/\s+/g, '');
+  }
   return { options };
 }
 
@@ -61,6 +73,9 @@ export function cliArgsFor(o: AutoOptions): string[] {
   if (o.maxPages !== undefined) a.push('--max-pages', String(o.maxPages));
   if (o.freshHours !== undefined) a.push('--fresh-hours', String(o.freshHours));
   if (o.newOnly) a.push('--new-only');
+  if (o.listingOnly === true) a.push('--listing-only');
+  if (o.listingOnly === false) a.push('--full-pages');
+  if (o.shard) a.push('--shard', o.shard);
   return a;
 }
 

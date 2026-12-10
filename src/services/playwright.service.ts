@@ -77,11 +77,13 @@ export function withoutEmbeddings(bundles: BundledProduct[]): BundledProduct[] {
 export interface SearchFetchContext {
   /** 1-based listing page number */
   page?: number;
+  /** A first page without products is a real answer here (a narrow price band), not a block to retry */
+  allowEmpty?: boolean;
 }
 
 async function fetchSearchHTML(url: string, ctx: SearchFetchContext = {}): Promise<string> {
   // Platforms switched to Scrape.do (SCRAPE_DO_SITES) use its profiles and retry rules instead
-  if (scrapeDoEnabledForUrl(url)) return fetchListingViaScrapeDo(url, undefined, { allowEmpty: (ctx.page ?? 1) > 1 });
+  if (scrapeDoEnabledForUrl(url)) return fetchListingViaScrapeDo(url, undefined, { allowEmpty: (ctx.page ?? 1) > 1 || !!ctx.allowEmpty });
   const hostname = new URL(url).hostname;
   const isAmazon = STATIC_SEARCH_HOSTS.test(hostname);
 
@@ -230,6 +232,12 @@ export interface BulkScrapeDeps {
    * (empty page, only duplicates, enough links, page cap); at most this many − 1 pages past the end are fetched.
    */
   listingConcurrency?: number;
+  /**
+   * Listing-only ingest: on sites with SITES[site].parseSearchCards, every search-result card becomes a product
+   * (title, price, image, rating — detailLevel 'listing') and no product page is fetched. About 48 products per
+   * credit instead of 1–3 credits per product; the product page is read later (POST /api/shopping/enrich).
+   */
+  listingOnly?: boolean;
 }
 
 export const defaultBulkScrapeDeps: BulkScrapeDeps = {
@@ -250,14 +258,43 @@ interface ScrapeOneSiteOptions {
   category: string;
   categoryKey?: string;
   sort?: string;
+  /** "min-max" AED on sites with a price filter */
+  priceBand?: string;
+  /** A listing URL (e.g. a Noon category from its sitemap) paginated instead of searching */
+  listingUrl?: string;
   broadCategory: string;
   subCategory: string;
   count: number;
   checkpoint: CheckpointData;
 }
 
+/** "100-200" → [100, 200]; null when malformed (min ≥ 0, max > min). */
+export function parsePriceBand(band: string | undefined): [number, number] | null {
+  const m = String(band ?? '').trim().match(/^(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)$/);
+  if (!m) return null;
+  const [min, max] = [Number(m[1]), Number(m[2])];
+  return max > min ? [min, max] : null;
+}
+
+/** Search URL for one listing page: the site's search (with sort and price band where supported) or its category page. */
+export function listingPageUrl(
+  site: SiteKey, opts: { category: string; categoryKey?: string; sort?: string; priceBand?: string; listingUrl?: string }, page: number,
+): string {
+  const siteConfig = SITES[site];
+  if (opts.listingUrl) {
+    if (siteConfig.paginate) return siteConfig.paginate(opts.listingUrl, page);
+    return page > 1 ? `${opts.listingUrl}${opts.listingUrl.includes('?') ? '&' : '?'}page=${page}` : opts.listingUrl;
+  }
+  const categoryUrl = opts.categoryKey ? siteConfig.categories?.[opts.categoryKey] : undefined;
+  if (categoryUrl) return categoryUrl(page);
+  const url = siteConfig.buildSearchUrl(opts.category, page, opts.sort);
+  const band = parsePriceBand(opts.priceBand);
+  if (!band || !siteConfig.priceFilter) return url;
+  return `${url}${url.includes('?') ? '&' : '?'}${siteConfig.priceFilter(band[0], band[1])}`;
+}
+
 async function scrapeOneSite(opts: ScrapeOneSiteOptions, deps: BulkScrapeDeps): Promise<SiteOutcome> {
-  const { site, category, categoryKey, sort, broadCategory, subCategory, count, checkpoint } = opts;
+  const { site, category, categoryKey, sort, priceBand, listingUrl, broadCategory, subCategory, count, checkpoint } = opts;
   const siteConfig = SITES[site];
   const scrapedCount = () => checkpoint.scraped.filter(s => s.site === site).length;
   const stamp = (data: ProductData) => {
@@ -267,7 +304,8 @@ async function scrapeOneSite(opts: ScrapeOneSiteOptions, deps: BulkScrapeDeps): 
   };
 
   // Use category browse URL if the site defines one for this categoryKey
-  const categoryUrlBuilder = categoryKey && siteConfig.categories?.[categoryKey]
+  const categoryUrlBuilder = listingUrl ? (n: number) => listingPageUrl(site, { category, listingUrl }, n)
+    : categoryKey && siteConfig.categories?.[categoryKey]
     ? siteConfig.categories[categoryKey]
     : null;
 
@@ -305,6 +343,10 @@ async function scrapeOneSite(opts: ScrapeOneSiteOptions, deps: BulkScrapeDeps): 
     const maxPages = deeper ? Math.max(1, deps.maxListingPages ?? 15) : Infinity;
 
     const useCollector = !!siteConfig.collectLinks && !(siteConfig.listingPagesOnScrapeDo && scrapeDoEnabledFor(site, deps.env));
+    // Listing-only: the cards on each page are the products (no product page is fetched afterwards)
+    const parseCards = deps.listingOnly && !useCollector ? siteConfig.parseSearchCards : undefined;
+    const cardsByUrl = new Map<string, ProductData>();
+    const narrowSearch = !!(priceBand && siteConfig.priceFilter && !categoryUrlBuilder);
     if (useCollector && siteConfig.collectLinks) {
       console.log(`[${site}] Collecting links via custom collector...`);
       allLinks = await siteConfig.collectLinks(category, count);
@@ -325,10 +367,10 @@ async function scrapeOneSite(opts: ScrapeOneSiteOptions, deps: BulkScrapeDeps): 
         // Fetch the next pages together, then walk them in page order exactly as before
         const pages = Array.from({ length: Math.min(batchSize, maxPages - pageNum + 1) }, (_, k) => pageNum + k);
         const fetched = await Promise.all(pages.map(async n => {
-          const searchUrl = categoryUrlBuilder ? categoryUrlBuilder(n) : siteConfig.buildSearchUrl(category, n, sort);
+          const searchUrl = listingPageUrl(site, { category, categoryKey, sort, priceBand, listingUrl }, n);
           console.log(`[${site}] Fetching page ${n}: ${searchUrl}`);
           try {
-            return { n, searchUrl, html: await deps.fetchSearchHtml(searchUrl, { page: n }) };
+            return { n, searchUrl, html: await deps.fetchSearchHtml(searchUrl, narrowSearch ? { page: n, allowEmpty: true } : { page: n }) };
           } catch (e: any) {
             return { n, searchUrl, error: e };
           }
@@ -346,8 +388,10 @@ async function scrapeOneSite(opts: ScrapeOneSiteOptions, deps: BulkScrapeDeps): 
             break;
           }
           const pageHtml = html!;
-          const newLinks = siteConfig.parseSearchLinks(pageHtml, searchUrl);
-          console.log(`[${site}] Page ${n} → ${newLinks.length} links`);
+          const cards = parseCards ? parseCards(pageHtml, searchUrl).filter(c => !!c.productUrl && !!c.productName) : null;
+          if (cards) for (const c of cards) if (!cardsByUrl.has(c.productUrl!)) cardsByUrl.set(c.productUrl!, c);
+          const newLinks = cards ? [...new Set(cards.map(c => c.productUrl!))] : siteConfig.parseSearchLinks(pageHtml, searchUrl);
+          console.log(`[${site}] Page ${n} → ${newLinks.length} ${cards ? 'products' : 'links'}`);
 
           if (newLinks.length === 0) {
             const title = pageHtml.match(/<title[^>]*>([^<]*)/i)?.[1] ?? 'unknown';
@@ -361,8 +405,14 @@ async function scrapeOneSite(opts: ScrapeOneSiteOptions, deps: BulkScrapeDeps): 
           for (const link of newLinks) {
             if (collectedLinks.size >= count) break;
             if (deeper && !collectedLinks.has(link) && deps.shouldSkipUrl!(site, link)) { skippedFresh.add(link); continue; }
+            if (cards && !collectedLinks.has(link)) {
+              const data = { ...cardsByUrl.get(link)! };
+              stamp(data);
+              checkpoint.scraped.push({ site, url: link, data });
+            }
             collectedLinks.add(link);
           }
+          if (cards) saveCheckpointThrottled(checkpoint);
 
           // All returned links were already seen — pagination exhausted
           if (collectedLinks.size === prevSize && skippedFresh.size === prevFresh) {
@@ -501,6 +551,10 @@ export async function scrapeBulk(options: {
   categoryKey?: string;
   /** Search order on sites that support it (SITES[site].searchSorts); ignored where a category page is browsed */
   sort?: string;
+  /** "min-max" AED: restrict searches to this price band on sites with SITES[site].priceFilter */
+  priceBand?: string;
+  /** Paginate this listing URL (one site only) instead of searching for `category` */
+  listingUrl?: string;
   broadCategory?: string;
   subCategory?: string;
   count: number;
@@ -512,6 +566,8 @@ export async function scrapeBulk(options: {
     category,
     categoryKey,
     sort,
+    priceBand,
+    listingUrl,
     broadCategory = 'Uncategorized',
     subCategory = 'General',
     count,
@@ -526,7 +582,7 @@ export async function scrapeBulk(options: {
   // Init vector tagger + mongo once
   await deps.ensureTagger();
 
-  const jobId = buildJobId(sites, category, count, categoryKey, sort);
+  const jobId = buildJobId(sites, category, count, categoryKey, sort, { priceBand, listingOnly: !!deps.listingOnly, listingUrl });
   // Expired checkpoints are discarded here, so old prices are never resumed
   const existing = loadCheckpoint(jobId, { now: deps.now() });
   const resumed = existing !== null;
@@ -537,6 +593,8 @@ export async function scrapeBulk(options: {
     category,
     categoryKey,
     ...(sort ? { sort } : {}),
+    ...(priceBand ? { priceBand } : {}),
+    ...(listingUrl ? { listingUrl } : {}),
     broadCategory,
     subCategory,
     countPerSite: count,
@@ -561,6 +619,8 @@ export async function scrapeBulk(options: {
         category,
         categoryKey: checkpoint.categoryKey,
         sort: checkpoint.sort,
+        priceBand: checkpoint.priceBand,
+        listingUrl: checkpoint.listingUrl,
         broadCategory: checkpoint.broadCategory,
         subCategory: checkpoint.subCategory,
         count,

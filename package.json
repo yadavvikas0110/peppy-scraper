@@ -46,6 +46,8 @@
     "shopping:bulk:list": "npm run -s build && node --max-http-header-size=131072 --env-file=.env dist/src/shopping/shopping-bulk.cli.js --list",
     "shopping:bulk:stop": "node -e \"require('fs').mkdirSync('output',{recursive:true});require('fs').writeFileSync('output/stop.shopping-bulk.signal','')\"",
     "shopping:stats": "node --env-file=.env dist/src/shopping/shopping-stats.cli.js",
+    "shopping:catalog:noon": "node scripts/catalog-from-noon-sitemap.js",
+    "shopping:catalog:brands": "npm run -s build && node --env-file=.env dist/src/shopping/catalog-from-db.cli.js",
     "shopping:bulk:prod": "npm run -s build && node --max-http-header-size=131072 --env-file=.env.prod dist/src/shopping/shopping-bulk.cli.js",
     "shopping:bulk:list:prod": "npm run -s build && node --max-http-header-size=131072 --env-file=.env.prod dist/src/shopping/shopping-bulk.cli.js --list",
     "shopping:stats:prod": "node --env-file=.env.prod dist/src/shopping/shopping-stats.cli.js",

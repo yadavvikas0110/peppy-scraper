@@ -11,6 +11,10 @@ export interface CheckpointData {
   categoryKey?: string;
   /** Search order (SITES[site].searchSorts key); absent = the site's default order */
   sort?: string;
+  /** Price band "min-max" (AED) on sites with a price filter (SITES[site].priceFilter) */
+  priceBand?: string;
+  /** Listing page taken from the site's sitemap, paginated instead of a search */
+  listingUrl?: string;
   broadCategory: string;
   subCategory: string;
   countPerSite: number;
@@ -46,11 +50,17 @@ function checkpointDir(): string {
   return process.env.SCRAPER_CHECKPOINT_DIR || path.join(process.cwd(), 'output', 'checkpoints');
 }
 
-export function buildJobId(sites: SiteKey[], category: string, countPerSite: number, categoryKey?: string, sort?: string): string {
+export function buildJobId(
+  sites: SiteKey[], category: string, countPerSite: number, categoryKey?: string, sort?: string,
+  extra: { priceBand?: string; listingOnly?: boolean; listingUrl?: string } = {},
+): string {
   let key = [...sites].sort().join(',') + '|' + category.toLowerCase().trim() + '|' + countPerSite;
   // Appended only when set, so existing search-based checkpoints keep their IDs
   if (categoryKey) key += '|' + categoryKey;
   if (sort) key += '|sort:' + sort;
+  if (extra.priceBand) key += '|price:' + extra.priceBand;
+  if (extra.listingOnly) key += '|listing';
+  if (extra.listingUrl) key += '|url:' + extra.listingUrl;
   return crypto.createHash('md5').update(key).digest('hex').slice(0, 12);
 }
 

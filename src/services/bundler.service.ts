@@ -1,6 +1,6 @@
 import { ProductData, RetailerOffer, BundledProduct, toStockStatus, normalizeGtin } from '../parsers/types';
 import { SiteKey } from '../config/sites';
-import { tagBundleWithVectors, getBundleEmbedding } from './vector-tagger.service';
+import { tagBundlesWithVectors, getBundleEmbeddings } from './vector-tagger.service';
 import { canonicalProductUrl, marketplaceIdFor } from './product-identity';
 
 const RETAILER_DISPLAY_NAMES: Record<SiteKey, string> = {
@@ -216,6 +216,7 @@ export function buildOffer(site: SiteKey, data: ProductData): RetailerOffer {
     gtin: normalizeGtin(data.gtin),
     canonicalUrl: canonicalProductUrl(data.productUrl),
     observedAt: data.scrapedAt ?? null,
+    ...(data.detailLevel === 'listing' ? { detailLevel: 'listing' as const } : {}),
     // Only a regular price above what the customer pays is a discount. A parser that reports the
     // field (custom scraper) sends null for "no discount seen" so a stale stored value is cleared;
     // parsers that never report it leave the key absent (stored value untouched, as before).
@@ -354,18 +355,14 @@ export async function bundleProducts(
 
   if (reviews.length) console.log(`[bundler] ${reviews.length} uncertain match(es) left unmatched for manual review.`);
 
-  // Vector tagging — sequential to respect API rate limits
+  // Vector tagging, then bundle embeddings — both in batched OpenAI calls (one request per 200 bundles; one call
+  // per bundle capped a category of a few hundred products at minutes of sequential round trips).
+  // ChromaDB is written once, by pushToDatabase, after cross-query dedupe — writing here too created a second vector.
   console.log(`[bundler] Tagging ${bundles.length} bundles with vector tagger...`);
-  for (const bundle of bundles) {
-    bundle.tags = await tagBundleWithVectors(bundle, broadCategory, subCategory);
-  }
-
-  // Generate bundle embeddings. ChromaDB is written once, by pushToDatabase, after
-  // cross-query dedupe — writing here too created a second vector per product.
-  for (const bundle of bundles) {
-    const embedding = await getBundleEmbedding(bundle);
-    if (embedding) bundle.embedding = embedding;
-  }
+  const tags = await tagBundlesWithVectors(bundles, broadCategory, subCategory);
+  bundles.forEach((b, i) => { b.tags = tags[i]; });
+  const embeddings = await getBundleEmbeddings(bundles);
+  bundles.forEach((b, i) => { if (embeddings[i]) b.embedding = embeddings[i]!; });
 
   // Sort: most retailers first, then lowest price
   bundles.sort((a, b) => {

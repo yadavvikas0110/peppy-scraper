@@ -90,15 +90,14 @@ function anchorCacheVersion(): string {
 export async function tagText(text: string): Promise<string[]> {
   if (!initialized) await initVectorTagger();
   if (anchorVectors.length === 0) return [];
+  return tagsForVector(await embedText(text.slice(0, 1000))); // cap input length
+}
 
-  const vec = await embedText(text.slice(0, 1000)); // cap input length
+/** Anchor tags whose similarity to `vec` reaches their threshold. */
+function tagsForVector(vec: number[]): string[] {
   const tags = new Set<string>();
-
   for (const anchor of anchorVectors) {
-    const sim = cosineSimilarity(vec, anchor.vector);
-    if (sim >= anchor.threshold) {
-      tags.add(anchor.tag);
-    }
+    if (cosineSimilarity(vec, anchor.vector) >= anchor.threshold) tags.add(anchor.tag);
   }
   return [...tags];
 }
@@ -110,24 +109,50 @@ export async function tagBundleWithVectors(
   broadCategory: string,
   subCategory: string,
 ): Promise<string[]> {
-  const tagSet = new Set<string>();
-
-  // 1. Base tags from taxonomy — always applied
-  const baseTags = getBroadCategoryBaseTags(broadCategory, subCategory);
-  baseTags.forEach(t => tagSet.add(t));
-
-  // 2. Vector similarity tags
+  let vectorTags: string[] = [];
   if (isEmbeddingAvailable() && anchorVectors.length > 0) {
-    const searchText = [bundle.name, bundle.description, bundle.category]
-      .filter(Boolean)
-      .join(' ');
     try {
-      const vectorTags = await tagText(searchText);
-      vectorTags.forEach(t => tagSet.add(t));
+      vectorTags = await tagText(tagSearchText(bundle));
     } catch (e: any) {
       console.warn(`[vector-tagger] Tagging failed for "${bundle.name}" — base tags only: ${e.message}`);
     }
   }
+  return composeTags(bundle, broadCategory, subCategory, vectorTags);
+}
+
+/**
+ * Same tags as tagBundleWithVectors for every bundle, with one embeddings request per 200 bundles instead of one
+ * per bundle. A failed batch leaves its bundles with the non-vector tags (base, price tier, social proof).
+ */
+export async function tagBundlesWithVectors(
+  bundles: BundledProduct[],
+  broadCategory: string,
+  subCategory: string,
+): Promise<string[][]> {
+  let vectorTags: string[][] = bundles.map(() => []);
+  if (bundles.length && isEmbeddingAvailable() && anchorVectors.length > 0) {
+    try {
+      const vectors = await embedBatch(bundles.map(b => tagSearchText(b).slice(0, 1000)));
+      vectorTags = vectors.map(v => tagsForVector(v));
+    } catch (e: any) {
+      console.warn(`[vector-tagger] Batch tagging failed for ${bundles.length} bundle(s) — base tags only: ${e.message}`);
+    }
+  }
+  return bundles.map((b, i) => composeTags(b, broadCategory, subCategory, vectorTags[i]));
+}
+
+function tagSearchText(bundle: BundledProduct): string {
+  return [bundle.name, bundle.description, bundle.category].filter(Boolean).join(' ');
+}
+
+function composeTags(bundle: BundledProduct, broadCategory: string, subCategory: string, vectorTags: string[]): string[] {
+  const tagSet = new Set<string>();
+
+  // 1. Base tags from taxonomy — always applied
+  getBroadCategoryBaseTags(broadCategory, subCategory).forEach(t => tagSet.add(t));
+
+  // 2. Vector similarity tags
+  vectorTags.forEach(t => tagSet.add(t));
 
   // 3. Price tier
   const tier = priceTierTag(bundle.lowestPrice);
@@ -153,17 +178,31 @@ function priceTierTag(price: number | null): string | null {
 
 // ── Generate embedding for a bundle (for MongoDB vector search) ───────────────
 
-export async function getBundleEmbedding(bundle: BundledProduct): Promise<number[] | null> {
-  if (!isEmbeddingAvailable()) return null;
-  const text = [bundle.name, bundle.description, ...(bundle.tags ?? []).slice(0, 20)]
+function embeddingText(bundle: BundledProduct): string {
+  return [bundle.name, bundle.description, ...(bundle.tags ?? []).slice(0, 20)]
     .filter(Boolean)
     .join(' ')
     .slice(0, 800);
+}
+
+export async function getBundleEmbedding(bundle: BundledProduct): Promise<number[] | null> {
+  if (!isEmbeddingAvailable()) return null;
   try {
-    return await embedText(text);
+    return await embedText(embeddingText(bundle));
   } catch (e: any) {
     console.warn(`[vector-tagger] Embedding failed for "${bundle.name}": ${e.message}`);
     return null;
+  }
+}
+
+/** getBundleEmbedding for every bundle in batched requests; a failed batch yields nulls (no vector, as before). */
+export async function getBundleEmbeddings(bundles: BundledProduct[]): Promise<Array<number[] | null>> {
+  if (!bundles.length || !isEmbeddingAvailable()) return bundles.map(() => null);
+  try {
+    return await embedBatch(bundles.map(embeddingText));
+  } catch (e: any) {
+    console.warn(`[vector-tagger] Batch embedding failed for ${bundles.length} bundle(s): ${e.message}`);
+    return bundles.map(() => null);
   }
 }
 

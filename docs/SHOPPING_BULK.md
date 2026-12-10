@@ -118,6 +118,42 @@ Each run writes `output/shopping-bulk_<time>.json` (per category: platforms, scr
 products, products compared on 2+ platforms, images uploaded / failed, inserted / updated / merged,
 Scrape.do credits per platform) and one scrape output file per category (`output/<n>sites_<category>_<time>.json`).
 
+## Scale mode: products from search pages (Dec 2026)
+
+Opening every product page costs 1–3 credits per product, and Amazon shows at most 7 pages (~336 products) per
+search. Scale mode changes both:
+
+* **Listing-only ingest** — `SHOPPING_BULK_LISTING_ONLY=true` (or `--listing-only`). On Amazon and Noon every
+  search-result card becomes a product: title, price, struck price, image(s), rating, rating count. No product page
+  is opened. Measured 10 Dec 2026: 16 listing pages → 600 products for 16 credits (~37 products per credit).
+  Offers saved this way carry `detailLevel: 'listing'`. Other platforms still open product pages.
+* **Product page on demand** — when someone opens a listing-only product, the backend calls
+  `POST /api/shopping/enrich { productId }` (fire-and-forget). The scraper reads the product page(s) and pushes
+  them through the normal pipeline: description, brand, barcode and gallery are filled, `detailLevel` is cleared.
+  `GET /api/shopping/enrich/status` shows the queue. Limits: `SHOPPING_ENRICH_CONCURRENCY` (6),
+  `SHOPPING_ENRICH_MAX_QUEUE` (1000), `SHOPPING_ENRICH_COOLDOWN_MINUTES` (360).
+  A card refresh never downgrades an offer whose page was already read.
+* **Amazon price bands** — each Amazon keyword is also searched in 9 price bands (`rh=p_36:<min>-<max>` in fils),
+  each with its own 7 pages. Default on in listing-only mode; `SHOPPING_BULK_PRICE_BANDS` to change, `none` = off.
+* **More catalogs** — `SHOPPING_BULK_CATALOG` takes several files, comma-separated:
+  * `config/shopping-catalog-noon.json` — `node scripts/catalog-from-noon-sitemap.js` (`--brands` for ~120k
+    category × brand pages). One entry per Noon UAE leaf category from Noon's public sitemap, paginated with
+    `?page=N` (`listingUrl` entries, Noon only, no variants). Noon category pages go 40+ pages deep.
+  * `config/shopping-catalog-brands.json` — `node --env-file=.env dist/src/shopping/catalog-from-db.cli.js`.
+    One search per brand already in products_clean (read-only query), plus brand × sub-category searches.
+  Noon's product sitemaps (~40M UAE product URLs) are not used: they carry no prices, so every product would
+  need its own page (1+ credit). Amazon.ae publishes no product sitemap.
+* **Splitting work between servers** — `SHOPPING_BULK_PLATFORMS` (e.g. `amazon` on one server,
+  `noon,centrepoint,homecentre,ounass,carrefour` on the other) and/or `SHOPPING_BULK_SHARD=i/n` (stable hash of
+  the catalog key; all variants of a keyword stay on one server). Two servers on the same platforms and no shard
+  scrape the same pages twice.
+
+Throughput is set by `SHOPPING_BULK_CATEGORY_CONCURRENCY × listing lanes × SHOPPING_BULK_LISTING_CONCURRENCY`
+listing pages in flight, within the shared `SCRAPE_DO_TOTAL_CONCURRENCY` budget. With `SHOPPING_BULK_NEW_ONLY=true`
+known products are skipped and pagination goes deeper (up to `SHOPPING_BULK_MAX_PAGES`) for new ones;
+`SHOPPING_BULK_COUNT` (now up to 10000) is how many new products one job may collect per platform.
+`--dry-run` no longer stores run statistics.
+
 ## Adding a platform or a category
 
 * Category: add an entry to `config/shopping-catalog.json` (validated on load: platforms, taxonomy,

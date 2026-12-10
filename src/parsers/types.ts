@@ -22,7 +22,14 @@ export interface ProductData {
   originalPrice?: number | null;
   /** Barcode (EAN/UPC/GTIN-8..14) when the page states one — the strongest cross-platform identity */
   gtin?: string | null;
+  /**
+   * 'listing' = read from a search-result card only (title, price, one image, rating) — no description, gallery
+   * or barcode yet; the product page is fetched later (POST /api/shopping/enrich). Absent = full product page.
+   */
+  detailLevel?: DetailLevel;
 }
+
+export type DetailLevel = 'listing' | 'full';
 
 export type Parser = (htmlOrJson: any, url: string) => ProductData;
 
@@ -59,6 +66,8 @@ export interface RetailerOffer {
   originalPrice?: number | null;
   /** Barcode of this listing (see ProductData.gtin) */
   gtin?: string | null;
+  /** See ProductData.detailLevel */
+  detailLevel?: DetailLevel;
 }
 
 export interface BundledProduct {

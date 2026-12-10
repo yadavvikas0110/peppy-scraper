@@ -27,6 +27,7 @@ import { scrapeDoEnabledFor } from './services/scrapedo-transport';
 import { QUERIES } from '../scrape-master';
 import { customConfig, customStatus, stopCustomRun, triggerCustomRun } from './custom/custom.control';
 import { shoppingAuto } from './shopping/shopping-bulk.control';
+import { shoppingEnricher } from './shopping/shopping-enrich';
 import { groceryAuto } from './grocery/grocery.control';
 import { diningAuto } from './dining/bulk/dining-auto.control';
 
@@ -288,6 +289,16 @@ app.post('/api/shopping/bulk/start', (req, res) => {
 app.post('/api/shopping/bulk/stop', (_req, res) => {
   const r = shoppingAuto().stop();
   res.status(r.stopped ? 200 : 409).json(r);
+});
+
+// Listing-only products: read the product page(s) now (the backend calls this when such a product is opened)
+app.post('/api/shopping/enrich', (req, res) => {
+  const r = shoppingEnricher().enqueue(req.body?.productId);
+  res.status(r.queued ? 202 : r.reason === 'invalid-id' ? 400 : r.reason === 'queue-full' ? 429 : 200).json(r);
+});
+
+app.get('/api/shopping/enrich/status', (_req, res) => {
+  res.json(shoppingEnricher().status());
 });
 
 app.get('/api/shopping/bulk/status', (_req, res) => {

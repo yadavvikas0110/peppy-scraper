@@ -1,5 +1,6 @@
-import { parseAmazonSearch } from '../parsers/search/amazon.search.parser';
-import { parseNoonSearch } from '../parsers/search/noon.search.parser';
+import { parseAmazonSearch, parseAmazonSearchCards } from '../parsers/search/amazon.search.parser';
+import { parseNoonSearch, parseNoonSearchCards } from '../parsers/search/noon.search.parser';
+import type { ProductData } from '../parsers/types';
 import { parseCarrefourSearch } from '../parsers/search/carrefour.search.parser';
 import { parseSharafDGSearch } from '../parsers/search/sharafdg.search.parser';
 import { parseJumboSearch } from '../parsers/search/jumbo.search.parser';
@@ -36,6 +37,18 @@ export interface SiteConfig {
    */
   searchSorts?: Record<string, string>;
   parseSearchLinks: (html: string, baseUrl: string) => string[];
+  /**
+   * Search-result cards as products (title, price, image, rating) — listing-only ingest reads whole pages of products
+   * without opening each product page. The URLs equal parseSearchLinks', so a later full scrape updates the same offer.
+   */
+  parseSearchCards?: (html: string, baseUrl: string) => ProductData[];
+  /**
+   * Query-string part restricting a search to a price band (AED, min inclusive). Amazon shows at most 7 pages per
+   * search, so the same keyword split into bands reaches products the unsplit search never lists.
+   */
+  priceFilter?: (minAed: number, maxAed: number) => string;
+  /** Page N of a listing URL taken from the site's sitemap (catalog entries with listingUrl). Default: ?page=N */
+  paginate?: (listingUrl: string, page: number) => string;
   collectLinks?: (category: string, count: number) => Promise<string[]>;
   /**
    * Use the search / category pages instead of collectLinks when the site runs on Scrape.do.
@@ -79,7 +92,10 @@ export const SITES: Record<SiteKey, SiteConfig> = {
     buildSearchUrl: (category, page, sort) =>
       `https://www.amazon.ae/s?k=${encodeURIComponent(category)}&page=${page}${sortQuery(AMAZON_SORTS, sort)}`,
     parseSearchLinks: parseAmazonSearch,
+    parseSearchCards: parseAmazonSearchCards,
     searchSorts: AMAZON_SORTS,
+    // p_36 is in fils (AED × 100); verified Dec 2026: "air fryer" + p_36:10000-20000 → 48 cards, all AED 100–200
+    priceFilter: (min, max) => `rh=p_36%3A${Math.round(min * 100)}-${Math.round(max * 100)}`,
   },
 
   noon: {
@@ -87,6 +103,7 @@ export const SITES: Record<SiteKey, SiteConfig> = {
     buildSearchUrl: (category, page, sort) =>
       `https://www.noon.com/uae-en/search/?q=${encodeURIComponent(category)}&page=${page}${sortQuery(NOON_SORTS, sort)}`,
     parseSearchLinks: parseNoonSearch,
+    parseSearchCards: parseNoonSearchCards,
     searchSorts: NOON_SORTS,
   },
 

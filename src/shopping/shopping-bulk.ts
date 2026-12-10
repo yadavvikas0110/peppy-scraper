@@ -47,6 +47,15 @@ export interface CatalogCategory {
   enabled?: boolean;
   /** Search order (SITES[p].searchSorts key) — set on the variants expandSortVariants adds */
   sort?: string;
+  /** Price band "min-max" (AED) — set on the variants expandPriceBands adds */
+  priceBand?: string;
+  /**
+   * A listing page to paginate instead of searching for `category` — e.g. a Noon category from its sitemap
+   * (scripts/catalog-from-noon-sitemap.js). One platform only; `category` is then just a label for reports.
+   */
+  listingUrl?: string;
+  /** false = no extra search orders or price bands for this entry (narrow searches, sitemap listings) */
+  variants?: boolean;
 }
 
 const KEY_RE = /^[a-z0-9][a-z0-9-]*$/;
@@ -67,7 +76,7 @@ export function parseCatalog(raw: unknown, source = 'catalog'): CatalogCategory[
       if (seen.has(c.key)) problems.push(`${id}: duplicate key`);
       seen.add(c.key);
     }
-    if (!Number.isInteger(c?.count) || c.count < 1 || c.count > 500) problems.push(`${id}: count must be an integer 1–500`);
+    if (!Number.isInteger(c?.count) || c.count < 1 || c.count > 10000) problems.push(`${id}: count must be an integer 1–10000`);
     if (!Array.isArray(c?.platforms) || c.platforms.length === 0) problems.push(`${id}: platforms must list at least one site`);
     for (const p of c?.platforms ?? []) {
       if (!SITE_KEYS.includes(p)) problems.push(`${id}: unknown platform "${p}"`);
@@ -75,6 +84,15 @@ export function parseCatalog(raw: unknown, source = 'catalog'): CatalogCategory[
     if (typeof c?.broadCategory === 'string' && typeof c?.subCategory === 'string'
       && getBroadCategoryBaseTags(c.broadCategory, c.subCategory).length === 0) {
       problems.push(`${id}: unknown taxonomy "${c.broadCategory} > ${c.subCategory}" (src/config/taxonomy.ts)`);
+    }
+    if (c?.listingUrl !== undefined) {
+      let host = '';
+      try { host = new URL(c.listingUrl).hostname.replace(/^www\./, ''); } catch { /* reported below */ }
+      const site = Array.isArray(c?.platforms) && c.platforms.length === 1 ? SITES[c.platforms[0] as SiteKey] : null;
+      if (!site) problems.push(`${id}: listingUrl needs exactly one platform`);
+      else if (!/^https:\/\//.test(String(c.listingUrl)) || (host !== site.hostname && !host.endsWith(`.${site.hostname}`))) {
+        problems.push(`${id}: listingUrl must be an https URL on ${site.hostname}`);
+      }
     }
     // A platform without a category page for this key falls back to search — that must be intended
     if (c?.categoryKey) {
@@ -92,8 +110,17 @@ export const DEFAULT_CATALOG_FILE = [
   path.join(__dirname, '..', '..', '..', 'config', 'shopping-catalog.json'),
 ].find(p => fs.existsSync(p)) ?? path.join(process.cwd(), 'config', 'shopping-catalog.json');
 
+/**
+ * One catalog file, or several separated by commas ("config/shopping-catalog.json,config/shopping-catalog-noon.json");
+ * relative paths resolve from the working directory. Keys must be unique across all files.
+ */
 export function loadCatalog(file = DEFAULT_CATALOG_FILE): CatalogCategory[] {
-  return parseCatalog(JSON.parse(fs.readFileSync(file, 'utf8')), file);
+  const files = file.split(',').map(f => f.trim()).filter(Boolean);
+  const all = files.flatMap(f => parseCatalog(JSON.parse(fs.readFileSync(path.resolve(f), 'utf8')), f));
+  const seen = new Set<string>();
+  const dup = all.filter(c => (seen.has(c.key) ? true : (seen.add(c.key), false))).map(c => c.key);
+  if (dup.length) throw new Error(`Duplicate catalog key(s) across ${files.join(', ')}: ${[...new Set(dup)].slice(0, 10).join(', ')}`);
+  return all;
 }
 
 /** Categories to run: enabled ones, optionally narrowed by key and by platform. */
@@ -141,13 +168,85 @@ export function expandSortVariants(categories: CatalogCategory[], variants: Part
   const out: CatalogCategory[] = [];
   for (const c of categories) {
     out.push(c);
-    if (c.sort) continue;
+    if (c.sort || c.variants === false || c.listingUrl) continue;
     for (const order of orders) {
       const platforms = c.platforms.filter(p => variants[p]?.includes(order) && !(c.categoryKey && SITES[p].categories?.[c.categoryKey]));
       if (platforms.length) out.push({ ...c, key: `${c.key}--${order}`, label: `${c.label} (${order})`, platforms, sort: order });
     }
   }
   return out;
+}
+
+/**
+ * "amazon:0-25|25-50|50-100" → { amazon: ['0-25', '25-50', '50-100'] }. Only sites with a price filter
+ * (SITES[p].priceFilter) are accepted, and every band must be "min-max" with max > min.
+ */
+export function parsePriceBands(raw: string | undefined): Partial<Record<SiteKey, string[]>> {
+  const out: Partial<Record<SiteKey, string[]>> = {};
+  for (const part of (raw ?? '').split(',').map(x => x.trim()).filter(Boolean)) {
+    const [site, list = ''] = part.split(':').map(x => x.trim());
+    if (!SITES[site as SiteKey]?.priceFilter) {
+      throw new Error(`SHOPPING_BULK_PRICE_BANDS: "${site}" has no price filter (known: ${SITE_KEYS.filter(k => SITES[k].priceFilter).join(', ')})`);
+    }
+    const bands = list.split('|').map(x => x.trim()).filter(Boolean);
+    const bad = bands.filter(b => { const m = b.match(/^(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)$/); return !m || Number(m[2]) <= Number(m[1]); });
+    if (bad.length) throw new Error(`SHOPPING_BULK_PRICE_BANDS: bad band(s) for ${site}: ${bad.join(', ')} (use "min-max" in AED)`);
+    if (bands.length) out[site as SiteKey] = [...new Set(bands)];
+  }
+  return out;
+}
+
+/** Default price bands (AED) for listing-only runs: 9 bands, so one Amazon keyword reaches up to 9 × 7 pages. */
+export const DEFAULT_PRICE_BANDS = 'amazon:0-25|25-50|50-100|100-200|200-400|400-800|800-1600|1600-5000|5000-1000000';
+
+/**
+ * Adds, after each unsorted category, one variant per price band — `<key>--p<min>-<max>` — on the platforms that
+ * search this category (not those browsing a category page) and have bands configured. Like sort variants, every
+ * band is an ordinary category job with its own checkpoint and statistics row.
+ */
+export function expandPriceBands(categories: CatalogCategory[], bands: Partial<Record<SiteKey, string[]>>): CatalogCategory[] {
+  const all = [...new Set(Object.values(bands).flat())] as string[];
+  if (!all.length) return categories;
+  const out: CatalogCategory[] = [];
+  for (const c of categories) {
+    out.push(c);
+    if (c.sort || c.priceBand || c.variants === false || c.listingUrl) continue;
+    for (const band of all) {
+      const platforms = c.platforms.filter(p => bands[p]?.includes(band) && !(c.categoryKey && SITES[p].categories?.[c.categoryKey]));
+      if (platforms.length) out.push({ ...c, key: `${c.key}--p${band}`, label: `${c.label} (AED ${band})`, platforms, priceBand: band });
+    }
+  }
+  return out;
+}
+
+/** The catalog key a variant was made from ("air-fryers--price-asc" → "air-fryers"). */
+export function baseCategoryKey(key: string): string {
+  return key.split('--')[0];
+}
+
+/** "2/3" → { index: 2, total: 3 } (1-based); null for empty. Throws on anything else. */
+export function parseShard(raw: string | undefined): { index: number; total: number } | null {
+  const v = (raw ?? '').trim();
+  if (!v) return null;
+  const m = v.match(/^(\d+)\s*\/\s*(\d+)$/);
+  const index = m ? Number(m[1]) : NaN;
+  const total = m ? Number(m[2]) : NaN;
+  if (!m || total < 1 || index < 1 || index > total) throw new Error(`SHOPPING_BULK_SHARD must look like "1/2" (got "${v}")`);
+  return { index, total };
+}
+
+/**
+ * This server's share of the categories: a stable hash of the base catalog key, so every server given the same
+ * catalog and "i/n" takes a disjoint part, and all variants (sorts, price bands) of one keyword stay together.
+ */
+export function selectShard<T extends { key: string }>(categories: T[], shard: { index: number; total: number } | null): T[] {
+  if (!shard || shard.total === 1) return categories;
+  const bucket = (key: string) => {
+    let h = 2166136261;
+    for (const ch of baseCategoryKey(key)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+    return h % shard.total;
+  };
+  return categories.filter(c => bucket(c.key) === shard.index - 1);
 }
 
 // ── Run ───────────────────────────────────────────────────────────────────────
@@ -171,6 +270,8 @@ export interface BulkRunOptions {
   isFresh?: (site: SiteKey, url: string) => boolean;
   /** Listing pages per platform per category when isFresh is set (default 15) */
   maxListingPages?: number;
+  /** Save search-result cards as products instead of opening every product page (see BulkScrapeDeps.listingOnly) */
+  listingOnly?: boolean;
 }
 
 export interface BulkRunDeps {
@@ -262,7 +363,8 @@ export async function runShoppingBulk(options: BulkRunOptions, deps: BulkRunDeps
   const log = deps.log;
 
   log.log(`[bulk] ${options.categories.length} categor${options.categories.length === 1 ? 'y' : 'ies'}, ` +
-    `${options.categoryConcurrency ?? 2} at a time, ${productConcurrency} pages at once per platform${dryRun ? ' — DRY RUN (no S3, no DB)' : ''}`);
+    `${options.categoryConcurrency ?? 2} at a time, ${productConcurrency} pages at once per platform` +
+    `${options.listingOnly ? ' — LISTING ONLY (products read from search pages)' : ''}${dryRun ? ' — DRY RUN (no S3, no DB)' : ''}`);
 
   const runOne = async (c: CatalogCategory): Promise<CategoryRunResult> => {
     const t0 = deps.now().getTime();
@@ -285,12 +387,15 @@ export async function runShoppingBulk(options: BulkRunOptions, deps: BulkRunDeps
         category: c.category,
         categoryKey: c.categoryKey,
         ...(c.sort ? { sort: c.sort } : {}),
+        ...(c.priceBand ? { priceBand: c.priceBand } : {}),
+        ...(c.listingUrl ? { listingUrl: c.listingUrl } : {}),
         broadCategory: c.broadCategory,
         subCategory: c.subCategory,
         count: options.countPerPlatform ?? c.count,
         allowUnsupported: true,
       }, {
         ...deps.bulkDeps, shouldStop: deps.shouldStop, productConcurrency, listingConcurrency: Math.max(1, options.listingConcurrency ?? 1),
+        ...(options.listingOnly ? { listingOnly: true } : {}),
         ...(options.isFresh ? { shouldSkipUrl: options.isFresh, discoverPastFresh: true, maxListingPages: options.maxListingPages } : {}),
       });
     } catch (e: any) {

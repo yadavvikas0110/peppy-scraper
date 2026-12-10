@@ -9,12 +9,16 @@
  *   --category-concurrency 2              category jobs at once
  *   --product-concurrency 3               product pages at once per platform lane
  *   --dry-run                             scrape + bundle only; no S3 upload, no database write
- *   --catalog <file>                      catalog file (default config/shopping-catalog.json)
+ *   --catalog <file>[,<file>…]            catalog file(s) (default config/shopping-catalog.json; env SHOPPING_BULK_CATALOG)
  *   --include-disabled                    also run categories with "enabled": false
  *   --list                                print the plan (categories × platforms, data source) and exit
  *   --new-only                            skip every product already in the database (no refreshes)
  *   --sorts "amazon:price-asc|newest"     extra search orders per keyword ("none" = default order only)
  *   --chunk 100                           store run statistics every N categories (0 = once, at the end of the pass)
+ *   --listing-only                        save search-result cards as products (Amazon, Noon) — no product pages
+ *   --full-pages                          open every product page (overrides SHOPPING_BULK_LISTING_ONLY)
+ *   --price-bands "amazon:0-50|50-100"    split each keyword into price bands ("none" = off)
+ *   --shard 1/2                           take only this server's share of the categories
  *
  * Stop: Ctrl+C / SIGTERM, or `npm run shopping:bulk:stop` — the current pages finish, checkpoints are
  * kept, nothing from an interrupted category is written; the next run resumes it.
@@ -36,6 +40,7 @@ import {
 import {
   loadCatalog, runShoppingBulk, selectCategories, DEFAULT_CATALOG_FILE, BulkRunReport, CatalogCategory,
   expandSortVariants, parseSortVariants, DEFAULT_SORT_VARIANTS,
+  expandPriceBands, parsePriceBands, DEFAULT_PRICE_BANDS, parseShard, selectShard,
 } from './shopping-bulk';
 import { envFlag } from './shopping-fresh';
 import { BULK_DAILY, BULK_RUNS, ensureStatsIndexes, recordBulkRun } from './shopping-bulk.store';
@@ -100,6 +105,12 @@ export interface CliArgs {
   sorts: string;
   /** Categories per stored run (statistics are written after each chunk); 0 = the whole pass is one run */
   chunk: number;
+  /** Search-result cards become products; no product page is opened (sites with parseSearchCards) */
+  listingOnly: boolean;
+  /** Price bands per keyword, "amazon:0-50|50-100" ("none" = off) */
+  priceBands: string;
+  /** "i/n": this server's share of the categories (empty = all) */
+  shard: string;
 }
 
 /**
@@ -116,6 +127,13 @@ export interface CliArgs {
  *   SHOPPING_BULK_NEW_ONLY               true = skip every product already in the database (no refreshes)
  *   SHOPPING_BULK_SORTS                  extra search orders per keyword (default "amazon:price-asc|price-desc|newest|reviews"; "none" = off)
  *   SHOPPING_BULK_CHUNK                  store run statistics every N categories (default 100; 0 = once per pass)
+ *   SHOPPING_BULK_LISTING_ONLY           true = save search-result cards as products, no product pages (Amazon, Noon;
+ *                                        other platforms still open product pages). ~48 products per listing request.
+ *   SHOPPING_BULK_PRICE_BANDS            price bands per keyword (default with LISTING_ONLY: DEFAULT_PRICE_BANDS for Amazon;
+ *                                        without it: none; "none" = off)
+ *   SHOPPING_BULK_PLATFORMS              only these platforms on this server, e.g. "amazon" or "noon,centrepoint,homecentre"
+ *   SHOPPING_BULK_SHARD                  "i/n" — this server's share of the categories (e.g. "1/2" and "2/2" on two servers)
+ *   SHOPPING_BULK_CATALOG                catalog file(s), comma-separated (default config/shopping-catalog.json)
  */
 export function parseArgs(argv: string[], env: NodeJS.ProcessEnv = process.env): CliArgs {
   const int = (name: string, v: string | undefined, min: number, max: number) => {
@@ -127,18 +145,26 @@ export function parseArgs(argv: string[], env: NodeJS.ProcessEnv = process.env):
     const raw = env[name]?.trim();
     return raw ? int(name, raw, min, max) : fallback;
   };
-  const envCount = env.SHOPPING_BULK_COUNT?.trim() ? fromEnv('SHOPPING_BULK_COUNT', 0, 1, 500) : undefined;
+  const envCount = env.SHOPPING_BULK_COUNT?.trim() ? fromEnv('SHOPPING_BULK_COUNT', 0, 1, 10000) : undefined;
+  const listingOnly = envFlag(env.SHOPPING_BULK_LISTING_ONLY);
+  const envPlatforms = (env.SHOPPING_BULK_PLATFORMS ?? '').split(',').map(s => s.trim()).filter(Boolean);
+  const badEnvPlatforms = envPlatforms.filter(x => !SITE_KEYS.includes(x as SiteKey));
+  if (badEnvPlatforms.length) throw new Error(`SHOPPING_BULK_PLATFORMS: unknown platform(s) ${badEnvPlatforms.join(', ')} (known: ${SITE_KEYS.join(', ')})`);
   const args: CliArgs = {
     count: envCount,
-    categoryConcurrency: fromEnv('SHOPPING_BULK_CATEGORY_CONCURRENCY', 2, 1, 50),
+    ...(envPlatforms.length ? { platforms: envPlatforms as SiteKey[] } : {}),
+    categoryConcurrency: fromEnv('SHOPPING_BULK_CATEGORY_CONCURRENCY', 2, 1, 200),
     productConcurrency: fromEnv('SHOPPING_BULK_PRODUCT_CONCURRENCY', 3, 1, 50),
     listingConcurrency: fromEnv('SHOPPING_BULK_LISTING_CONCURRENCY', 4, 1, 10),
-    dryRun: false, catalog: DEFAULT_CATALOG_FILE, includeDisabled: false, list: false,
+    dryRun: false, catalog: env.SHOPPING_BULK_CATALOG?.trim() || DEFAULT_CATALOG_FILE, includeDisabled: false, list: false,
     freshHours: fromEnv('SHOPPING_BULK_FRESH_HOURS', 168, 0, 24 * 30),
     maxPages: fromEnv('SHOPPING_BULK_MAX_PAGES', 50, 1, 200),
     newOnly: envFlag(env.SHOPPING_BULK_NEW_ONLY),
     sorts: env.SHOPPING_BULK_SORTS?.trim() || DEFAULT_SORT_VARIANTS,
     chunk: fromEnv('SHOPPING_BULK_CHUNK', 100, 0, 100000),
+    listingOnly,
+    priceBands: env.SHOPPING_BULK_PRICE_BANDS?.trim() || '',
+    shard: env.SHOPPING_BULK_SHARD?.trim() || '',
   };
   const list = (v: string | undefined) => (v ?? '').split(',').map(s => s.trim()).filter(Boolean);
   for (let i = 0; i < argv.length; i++) {
@@ -153,8 +179,8 @@ export function parseArgs(argv: string[], env: NodeJS.ProcessEnv = process.env):
         args.platforms = p as SiteKey[];
         break;
       }
-      case '--count': args.count = int('--count', val(), 1, 500); break;
-      case '--category-concurrency': args.categoryConcurrency = int('--category-concurrency', val(), 1, 50); break;
+      case '--count': args.count = int('--count', val(), 1, 10000); break;
+      case '--category-concurrency': args.categoryConcurrency = int('--category-concurrency', val(), 1, 200); break;
       case '--product-concurrency': args.productConcurrency = int('--product-concurrency', val(), 1, 50); break;
       case '--listing-concurrency': args.listingConcurrency = int('--listing-concurrency', val(), 1, 10); break;
       case '--dry-run': args.dryRun = true; break;
@@ -166,6 +192,10 @@ export function parseArgs(argv: string[], env: NodeJS.ProcessEnv = process.env):
       case '--new-only': args.newOnly = true; break;
       case '--sorts': args.sorts = val() ?? ''; break;
       case '--chunk': args.chunk = int('--chunk', val(), 0, 100000); break;
+      case '--listing-only': args.listingOnly = true; break;
+      case '--full-pages': args.listingOnly = false; break;
+      case '--price-bands': args.priceBands = val() ?? ''; break;
+      case '--shard': args.shard = val() ?? ''; break;
       default: throw new Error(`Unknown option ${a}`);
     }
   }
@@ -181,7 +211,8 @@ export function transportOf(site: SiteKey, env: NodeJS.ProcessEnv = process.env)
 function printPlan(categories: ReturnType<typeof selectCategories>, env: NodeJS.ProcessEnv): void {
   for (const c of categories) {
     const { supported, unsupported } = partitionSites(c.platforms, env);
-    const how = (p: SiteKey) => (c.categoryKey && SITES[p].categories?.[c.categoryKey] ? 'category page' : `search "${c.category}"${c.sort ? ` sorted ${c.sort}` : ''}`);
+    const how = (p: SiteKey) => (c.listingUrl ? `listing ${c.listingUrl}` : c.categoryKey && SITES[p].categories?.[c.categoryKey] ? 'category page'
+      : `search "${c.category}"${c.sort ? ` sorted ${c.sort}` : ''}${c.priceBand && SITES[p].priceFilter ? ` AED ${c.priceBand}` : ''}`);
     console.log(`${c.key}  [${c.broadCategory} > ${c.subCategory}]  ×${c.count}${c.enabled === false ? '  (disabled)' : ''}`);
     for (const p of supported) console.log(`    ✓ ${p.padEnd(12)} ${transportOf(p, env).padEnd(12)} ${how(p)}`);
     for (const u of unsupported) console.log(`    ✗ ${u.site.padEnd(12)} ${u.reason}`);
@@ -190,9 +221,14 @@ function printPlan(categories: ReturnType<typeof selectCategories>, env: NodeJS.
 
 async function main(): Promise<number> {
   const args = parseArgs(process.argv.slice(2));
-  const selected = selectCategories(loadCatalog(args.catalog), { keys: args.categories, platforms: args.platforms, includeDisabled: args.includeDisabled });
-  const categories = expandSortVariants(selected, args.sorts.trim().toLowerCase() === 'none' ? {} : parseSortVariants(args.sorts));
-  if (categories.length > selected.length) console.log(`[bulk] ${selected.length} categories + ${categories.length - selected.length} extra search orders (${args.sorts})`);
+  const shard = parseShard(args.shard);
+  const selected = selectShard(selectCategories(loadCatalog(args.catalog), { keys: args.categories, platforms: args.platforms, includeDisabled: args.includeDisabled }), shard);
+  if (shard) console.log(`[bulk] shard ${shard.index}/${shard.total}: ${selected.length} categories on this server`);
+  const sorted = expandSortVariants(selected, args.sorts.trim().toLowerCase() === 'none' ? {} : parseSortVariants(args.sorts));
+  if (sorted.length > selected.length) console.log(`[bulk] ${selected.length} categories + ${sorted.length - selected.length} extra search orders (${args.sorts})`);
+  const bandSpec = priceBandSpec(args);
+  const categories = expandPriceBands(sorted, bandSpec ? parsePriceBands(bandSpec) : {});
+  if (categories.length > sorted.length) console.log(`[bulk] + ${categories.length - sorted.length} price-band searches (${bandSpec})`);
   if (!categories.length) throw new Error('Nothing to run: no category matches the filters');
   if (args.list) { printPlan(categories, process.env); return 0; }
 
@@ -267,6 +303,7 @@ async function main(): Promise<number> {
       dryRun: args.dryRun,
       isFresh,
       maxListingPages: args.maxPages,
+      listingOnly: args.listingOnly,
     }, {
       scrapeBulk,
       bulkDeps: defaultBulkScrapeDeps,
@@ -292,8 +329,9 @@ async function main(): Promise<number> {
       const usageAfter = report.scrapeDo;
       report.scrapeDo = usageDelta(usageAfter, usageBefore);
       usageBefore = usageAfter;
-      // PM2 (24/7 mode) sets pm_id; a run started by hand is "manual"
-      await storeStats(report, trigger);
+      // PM2 (24/7 mode) sets pm_id; a run started by hand is "manual". A dry run writes nothing — not even
+      // statistics, which would add its scraped counts and credits to the day's dashboard figures.
+      if (!args.dryRun) await storeStats(report, trigger);
       statuses.push(report.status);
       if (report.status === 'stopped') break;
     }
@@ -306,6 +344,13 @@ async function main(): Promise<number> {
     clearStopSignal(SHOPPING_BULK_STOP_FILE);
     await closeMongo().catch(() => {});
   }
+}
+
+/** Price bands to use: the explicit setting, else the default for listing-only runs (cheap pages), else none. */
+export function priceBandSpec(args: Pick<CliArgs, 'priceBands' | 'listingOnly'>): string {
+  const v = args.priceBands.trim();
+  if (v.toLowerCase() === 'none') return '';
+  return v || (args.listingOnly ? DEFAULT_PRICE_BANDS : '');
 }
 
 export function chunkList<T>(items: T[], size: number): T[][] {

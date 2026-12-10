@@ -167,6 +167,8 @@ export interface MongoRetailerOffer {
   originalPrice?: number | null;
   /** Barcode of this listing, when the retailer states one */
   gtin?: string;
+  /** 'listing' = observed on a search page only; the product page has not been read yet (see mergeOffer) */
+  detailLevel?: 'listing';
 }
 
 export interface MongoProduct {
@@ -219,6 +221,7 @@ export function toMongoOffer(r: RetailerOffer): MongoRetailerOffer | null {
     originalPrice: hasPrice && typeof r.originalPrice === 'number' && r.originalPrice > r.price! ? r.originalPrice
       : r.originalPrice === undefined ? undefined : null,
     gtin:         normalizeGtin(r.gtin) ?? undefined,
+    detailLevel:  r.detailLevel === 'listing' ? 'listing' as const : undefined,
   });
 }
 
@@ -337,6 +340,9 @@ export function mergeOffer(existing: any | undefined, incoming: MongoRetailerOff
   if (typeof merged.originalPrice === 'number' && typeof merged.price === 'number' && merged.originalPrice <= merged.price) {
     delete merged.originalPrice;
   }
+  // "Product page not read yet" only while no product page was ever read for this offer: a full scrape clears it,
+  // and a search-page refresh never downgrades an offer that was scraped in full
+  if (incoming.detailLevel !== 'listing' || (existing && existing.detailLevel !== 'listing')) delete merged.detailLevel;
   return merged;
 }
 
@@ -379,6 +385,13 @@ export function mergeProduct(existing: any | null, p: MongoProduct, now: Date, o
   const rating = p.rating ?? existing?.rating;
   const reviewCount = p.reviewCount ?? existing?.reviewCount;
   const fill = <T>(field: string, value: T) => existing?.[field] ?? value;
+  // A product known only from search cards (every stored offer 'listing') gets the gallery of its first product
+  // page added — stored images still come first, so nothing an admin set is dropped
+  const listingOnlyBefore = stored.length > 0 && stored.every(r => r?.detailLevel === 'listing');
+  const fullNow = p.retailers.some(r => r.detailLevel !== 'listing');
+  const images = listingOnlyBefore && fullNow && p.images.length
+    ? [...new Set([...(existing?.images ?? []).filter(Boolean), ...p.images])]
+    : mergeImages(existing?.images, p.images, opts);
 
   return dropUndefined({
     name:        fill('name', p.name),
@@ -387,7 +400,7 @@ export function mergeProduct(existing: any | null, p: MongoProduct, now: Date, o
     sku:         fill('sku', p.sku),
     category:    fill('category', p.category),
     subcategory: fill('subcategory', p.subcategory),
-    images:      mergeImages(existing?.images, p.images, opts),
+    images,
     tags:        [...new Set([...(existing?.tags ?? []), ...p.tags])],
     // Ratings are fresh observations — overwrite when this run has them
     rating,
