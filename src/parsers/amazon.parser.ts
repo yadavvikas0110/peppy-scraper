@@ -84,6 +84,36 @@ export function normalizeAmazonAeCurrency(raw: string | null): 'AED' | null {
   return /^(aed|د\.?إ\.?)$/i.test(raw.trim()) ? 'AED' : null;
 }
 
+const NOT_A_BRAND = /^(generic|unbranded|no ?brand|unknown|n\/?a|none|other)$/i;
+
+/**
+ * Brand of the product: the "Brand" row of the product overview / technical details / detail bullets, else the
+ * byline under the title ("Visit the Philips Store", "Brand: Philips"). Cross-retailer matching (price comparison)
+ * keys on brand + model, so a product page without it can only match by title.
+ */
+export function extractAmazonBrand($: cheerio.CheerioAPI): string | null {
+  const clean = (s: string | undefined | null) => {
+    const v = (s ?? '').replace(/[\u200e\u200f]/g, '').replace(/\s+/g, ' ').trim();
+    return v && v.length <= 40 && !NOT_A_BRAND.test(v) ? v : null;
+  };
+  const rows: Array<[string, string]> = [];
+  $('#productOverview_feature_div tr, #productDetails_techSpec_section_1 tr, #productDetails_detailBullets_sections1 tr, table.prodDetTable tr').each((_, tr) => {
+    rows.push([$(tr).find('th, td').first().text(), $(tr).find('td').last().text()]);
+  });
+  $('#detailBullets_feature_div li').each((_, li) => {
+    const parts = $(li).find('span > span');
+    if (parts.length >= 2) rows.push([$(parts[0]).text(), $(parts[1]).text()]);
+  });
+  for (const label of [/^\s*brand\b/i, /^\s*brand name\b/i]) {
+    const hit = rows.find(([k]) => label.test(k.replace(/[\u200e\u200f:]/g, '')));
+    const v = clean(hit?.[1]);
+    if (v) return v;
+  }
+  const byline = $('#bylineInfo').first().text().replace(/\s+/g, ' ').trim();
+  const m = /^visit the (.+?) store$/i.exec(byline) ?? /^brand:\s*(.+)$/i.exec(byline);
+  return clean(m?.[1]);
+}
+
 export function parseAmazon(html: string, url: string): ProductData {
   const $ = cheerio.load(html);
 
@@ -126,6 +156,7 @@ export function parseAmazon(html: string, url: string): ProductData {
     reviewCount: Number.isFinite(reviewCount) ? reviewCount : null,
     description,
     inStock,
-    category: null
+    category: null,
+    brand: extractAmazonBrand($),
   };
 }

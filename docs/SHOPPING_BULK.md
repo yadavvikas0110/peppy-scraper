@@ -199,6 +199,59 @@ at a time per process, image uploads inside the run, and searches re-run long af
   `unchanged`, `nameCollisions`, `imagesDeferred`, and time spent scraping / on images / writing. Each run stores a
   Scrape.do account snapshot. The admin panel **Scrape monitoring → Shopping scale** shows them.
 
+## Background enrichment: product details and price comparison (Dec 2026)
+
+Listing-only products (about two thirds of the catalogue) have a title, price and 1–3 images, but almost no
+description, brand or barcode, and so almost never a price comparison. The enrichment job fixes that in the background,
+within a daily Scrape.do credit cap.
+
+What one product goes through:
+1. **Pick**: products that still hold a search-card offer (`retailers.detailLevel: 'listing'`), categories in
+   `SHOPPING_ENRICH_CATEGORIES` first (default: Electronics, Personal Care, Home & Kitchen, Baby & Kids, Fitness & Sports,
+   Office, Pharmacy), then the rest. Each product is leased for 30 minutes (`enrichNextAt`), so parallel workers never
+   scrape it twice. A partial index (`enrich_backlog`, built on the first pass) holds only the backlog.
+2. **Scrape** the product page of every listing offer through Scrape.do.
+3. **Write into the same document**: description, brand, barcode, rating and the full gallery, **uploaded to S3 now**
+   (the gallery replaces the card image). The offer stops being listing-level, and the product is flagged for the
+   backend's category / variant mapping. The job never inserts products.
+4. **Price comparison**: looks for the same product stored from another retailer (same barcode, or the guarded brand +
+   model match of `services/cross-match.ts`: no accessory/variant/brand conflict, similar title, prices within 2×) and
+   merges the two documents into the **older** one. The removed document is saved in `product_merges`
+   (`{ _id: removed id, into, at, reason, loser: full snapshot }`); the backend sends old links and cart lines to the
+   product it became. A merge whose documents change meanwhile is undone automatically.
+5. **Failures**: retried after 6 h, then 24 h, then 30 days; a removed listing (404) waits 30 days.
+
+Credits: every Scrape.do credit the job spends (pages + images) goes into `shopping_enrich_daily` (UAE day). No product
+starts once the day reaches `SHOPPING_ENRICH_DAILY_CREDITS`; the products in flight finish, so a pass can go slightly
+over (about concurrency × one product's cost). The job also stops when the Scrape.do account falls below
+`SHOPPING_ENRICH_MIN_ACCOUNT_CREDITS`.
+
+| Env | Default | |
+|---|---|---|
+| `SHOPPING_ENRICH_DAILY_CREDITS` | 50000 | credits per UAE day; 0 = off |
+| `SHOPPING_ENRICH_MIN_ACCOUNT_CREDITS` | 50000 | stop below this many credits left on the account |
+| `SHOPPING_ENRICH_JOB_CONCURRENCY` | 16 | products in flight |
+| `SHOPPING_ENRICH_PASS_MINUTES` | 60 | length of one pass |
+| `SHOPPING_ENRICH_CATEGORIES` | see above | priority order, comma-separated |
+| `SHOPPING_ENRICH_MERGE` | true | cross-retailer merges |
+| `SHOPPING_ENRICH_MAX_ATTEMPTS` | 3 | then retry after 30 days |
+
+Running it:
+* **24/7 (recommended):** admin → System → Scraper Control → "Product details & price comparison" → Start 24/7, or
+  `POST /api/shopping/enrich/auto/start` on the shopping server (body `{ "dailyCredits": 50000 }` optional). Passes run
+  back to back; when the cap is reached or nothing is due, the loop waits `AUTO_LOOP_IDLE_MINUTES` (60) and checks
+  again, so it resumes by itself after UAE midnight. It survives restarts until stopped.
+* **By hand:** `npm run shopping:enrich:job` (one pass), `npm run shopping:enrich:preview` (next products, no
+  scraping), `npm run shopping:enrich:status` (today's numbers and backlog).
+* Progress: admin → Scrape monitoring → Shopping scale → "Product details & price comparison".
+* Amazon product pages now also give the **brand** (product overview / details table, else the "Visit the … Store"
+  byline); Noon pages give brand and barcode from their JSON-LD. Brand + model and barcode are what cross-store matching
+  uses.
+* **End-to-end test** (no credits, no S3, no production data): start a local MongoDB (e.g. `npx mongodb-memory-server`),
+  then `E2E_MONGODB_URI=mongodb://127.0.0.1:<port> npm run test:e2e:enrich`. It runs the real service from an empty
+  folder against mock Scrape.do / S3 / backend and drives start → daily cap → stop → start → stop through the API.
+  `S3_ENDPOINT` (optional, any S3-compatible store) is what lets the test point uploads at the mock.
+
 ## Adding a platform or a category
 
 * Category: add an entry to `config/shopping-catalog.json` (validated on load: platforms, taxonomy,

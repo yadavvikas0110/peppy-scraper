@@ -28,6 +28,7 @@ import { QUERIES } from '../scrape-master';
 import { customConfig, customStatus, stopCustomRun, triggerCustomRun } from './custom/custom.control';
 import { shoppingAuto } from './shopping/shopping-bulk.control';
 import { shoppingEnricher } from './shopping/shopping-enrich';
+import { enrichAuto } from './shopping/shopping-enrich.control';
 import { groceryAuto } from './grocery/grocery.control';
 import { diningAuto } from './dining/bulk/dining-auto.control';
 
@@ -301,6 +302,20 @@ app.get('/api/shopping/enrich/status', (_req, res) => {
   res.json(shoppingEnricher().status());
 });
 
+// Background enrichment, 24/7: product pages of search-card products under a daily credit cap, S3 images, and
+// cross-retailer merges for price comparison. Body (start, optional): { dailyCredits, intervalHours }
+app.post('/api/shopping/enrich/auto/start', (req, res) => {
+  const r = enrichAuto().start(req.body ?? {});
+  res.status(r.started ? 200 : 409).json(r);
+});
+app.post('/api/shopping/enrich/auto/stop', (_req, res) => {
+  const r = enrichAuto().stop();
+  res.status(r.stopped ? 200 : 409).json(r);
+});
+app.get('/api/shopping/enrich/auto/status', (_req, res) => {
+  res.json(enrichAuto().status());
+});
+
 app.get('/api/shopping/bulk/status', (_req, res) => {
   res.json(shoppingAuto().status());
 });
@@ -325,7 +340,7 @@ for (const [name, ctl] of [['grocery', groceryAuto], ['dining', diningAuto]] as 
 
 // One call for the admin panel: all three pipelines' 24/7 status
 app.get('/api/auto/status', (_req, res) => {
-  res.json({ shopping: shoppingAuto().status(), grocery: groceryAuto().status(), dining: diningAuto().status() });
+  res.json({ shopping: shoppingAuto().status(), grocery: groceryAuto().status(), dining: diningAuto().status(), enrich: enrichAuto().status() });
 });
 
 // ─── Custom scraper (own transport, no third party) ───────────────────────────
@@ -524,14 +539,16 @@ server.listen(PORT, () => {
   console.log(`Shopping 24/7:      POST /api/shopping/bulk/start | POST /api/shopping/bulk/stop | GET /api/shopping/bulk/status`);
   console.log(`Grocery 24/7:       POST /api/grocery/auto/start | POST /api/grocery/auto/stop | GET /api/grocery/auto/status`);
   console.log(`Dining 24/7:        POST /api/dining/auto/start  | POST /api/dining/auto/stop  | GET /api/dining/auto/status`);
+  console.log(`Enrichment 24/7:    POST /api/shopping/enrich/auto/start | POST …/stop | GET …/status`);
   shoppingAuto().resume();
   groceryAuto().resume();
   diningAuto().resume();
+  enrichAuto().resume();
 });
 
 async function shutdown() {
   console.log('\nShutting down...');
-  await Promise.all([shoppingAuto().shutdown(), groceryAuto().shutdown(), diningAuto().shutdown()]);
+  await Promise.all([shoppingAuto().shutdown(), groceryAuto().shutdown(), diningAuto().shutdown(), enrichAuto().shutdown()]);
   await closeBrowser();
   server.close(() => process.exit(0));
 }
