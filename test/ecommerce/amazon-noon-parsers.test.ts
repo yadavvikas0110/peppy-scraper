@@ -1,7 +1,8 @@
 /// <reference types="node" />
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseAmazon } from '../../src/parsers/amazon.parser';
+import { extractAmazonBrand, parseAmazon } from '../../src/parsers/amazon.parser';
+import * as cheerioForBrand from 'cheerio';
 import { parseNoon } from '../../src/parsers/noon.parser';
 
 const AMAZON_URL = 'https://www.amazon.ae/dp/B0DGHYDZR9';
@@ -147,5 +148,21 @@ describe('provider credential errors', () => {
     assert.equal(isProviderAuthError('BRIGHT_DATA_API_KEY is not set'), true);
     assert.equal(isProviderAuthError('Unlocker API 502: bad gateway'), false);
     assert.equal(isProviderAuthError('Timeout 60000ms exceeded'), false);
+  });
+});
+
+
+describe('Amazon brand (cross-retailer matching keys on brand + model)', () => {
+  const brandOf = (html: string) => extractAmazonBrand(cheerioForBrand.load(html));
+  test('product overview / technical details row first, then the byline', () => {
+    assert.equal(brandOf('<div id="productOverview_feature_div"><table><tr><td><span>Brand</span></td><td><span>Philips</span></td></tr></table></div>'), 'Philips');
+    assert.equal(brandOf('<table id="productDetails_techSpec_section_1"><tr><th>Brand</th><td>\u200e SanDisk</td></tr></table>'), 'SanDisk');
+    assert.equal(brandOf('<div id="detailBullets_feature_div"><ul><li><span><span>Brand \u200f : \u200e</span><span>Anker</span></span></li></ul></div>'), 'Anker');
+    assert.equal(brandOf('<a id="bylineInfo">Visit the Samsung Store</a>'), 'Samsung');
+    assert.equal(brandOf('<a id="bylineInfo">Brand: Ninja</a>'), 'Ninja');
+  });
+  test('generic or missing → null', () => {
+    assert.equal(brandOf('<a id="bylineInfo">Brand: Generic</a>'), null);
+    assert.equal(brandOf('<div>nothing</div>'), null);
   });
 });

@@ -17,6 +17,8 @@ export const NOON_STOP_FILE = path.join(process.cwd(), 'output', 'stop.grocery.n
 // Shopping bulk pipeline (src/shopping): its own lock and stop signal
 export const SHOPPING_BULK_LOCK_FILE = path.join(process.cwd(), 'output', 'shopping-bulk.lock');
 export const SHOPPING_BULK_STOP_FILE = path.join(process.cwd(), 'output', 'stop.shopping-bulk.signal');
+export const SHOPPING_ENRICH_LOCK_FILE = path.join(process.cwd(), 'output', 'shopping-enrich.lock');
+export const SHOPPING_ENRICH_STOP_FILE = path.join(process.cwd(), 'output', 'stop.shopping-enrich.signal');
 
 export function shouldStop(stopFile: string = STOP_FILE): boolean {
   return fs.existsSync(stopFile);
@@ -26,7 +28,7 @@ export function clearStopSignal(stopFile: string = STOP_FILE): void {
   try { fs.unlinkSync(stopFile); } catch {}
 }
 
-export type LockMode = 'full' | 'demo' | 'grocery' | 'shopping-bulk' | 'dining-auto';
+export type LockMode = 'full' | 'demo' | 'grocery' | 'shopping-bulk' | 'dining-auto' | 'shopping-enrich';
 
 export interface LockInfo { pid: number; startedAt: string; mode?: LockMode; host?: string }
 

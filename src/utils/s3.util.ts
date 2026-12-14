@@ -38,7 +38,9 @@ const getConfig = () => {
 const getClient = (): S3Client => {
     if (!client) {
         const { accessKeyId, secretAccessKey, region } = getConfig();
-        client = new S3Client({ region, credentials: { accessKeyId, secretAccessKey } });
+        // S3_ENDPOINT: an S3-compatible store (MinIO, a local test double). Unset = AWS S3, as before.
+        const endpoint = process.env.S3_ENDPOINT?.trim() || undefined;
+        client = new S3Client({ region, credentials: { accessKeyId, secretAccessKey }, ...(endpoint ? { endpoint, forcePathStyle: true } : {}) });
     }
     return client;
 };

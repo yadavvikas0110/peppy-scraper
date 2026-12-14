@@ -75,7 +75,11 @@
     "custom:images:clean:dry-run": "npm run -s build && node --env-file=.env.custom dist/src/custom/custom-images-cleanup.js --dry-run",
     "custom:images:clean": "npm run -s build && node --env-file=.env.custom dist/src/custom/custom-images-cleanup.js",
     "custom:images:s3:dry-run": "npm run -s build && node --env-file=.env.custom dist/src/custom/custom-images-s3.js --dry-run",
-    "custom:images:s3": "npm run -s build && node --env-file=.env.custom dist/src/custom/custom-images-s3.js"
+    "custom:images:s3": "npm run -s build && node --env-file=.env.custom dist/src/custom/custom-images-s3.js",
+    "shopping:enrich:job": "node --env-file=.env dist/src/shopping/shopping-enrich-job.cli.js",
+    "shopping:enrich:status": "node --env-file=.env dist/src/shopping/shopping-enrich-job.cli.js --status",
+    "shopping:enrich:preview": "node --env-file=.env dist/src/shopping/shopping-enrich-job.cli.js --preview",
+    "test:e2e:enrich": "npm run -s build && node test/e2e/shopping-enrich.e2e.cjs"
   },
   "keywords": [],
   "author": "",

@@ -357,6 +357,12 @@ export interface MergeOptions {
    * image worker. Needs isOwnImage.
    */
   deferImages?: boolean;
+  /**
+   * Product-page enrichment: when a product known only from search cards gets its first product page, the page's
+   * gallery REPLACES the card image(s) instead of being appended (the card image is usually the gallery's first photo
+   * at another size, so appending showed it twice). Own images an admin added are kept after the gallery.
+   */
+  preferPageGallery?: boolean;
 }
 
 /** Stored images win (admin edits survive) — unless they are retailer URLs and we now have our own copies. */
@@ -373,6 +379,11 @@ const union = (a: string[] | undefined, b: string[] | undefined): string[] | und
   const all = [...new Set([...(a ?? []), ...(b ?? [])])];
   return all.length ? all : undefined;
 };
+
+/** A stored own-S3 image that is only the re-hosted copy of a search card's image (the image worker uploads those). */
+function isCardImageCopy(url: string, existing: any): boolean {
+  return (existing?.retailers ?? []).some((r: any) => r?.detailLevel === 'listing' && r?.imageUrl === url);
+}
 
 /**
  * Fields to $set on an existing document (or the full new document when `existing` is null).
@@ -394,8 +405,11 @@ export function mergeProduct(existing: any | null, p: MongoProduct, now: Date, o
   // page added — stored images still come first, so nothing an admin set is dropped
   const listingOnlyBefore = stored.length > 0 && stored.every(r => r?.detailLevel === 'listing');
   const fullNow = p.retailers.some(r => r.detailLevel !== 'listing');
+  const storedImages: string[] = (existing?.images ?? []).filter(Boolean);
   const images = listingOnlyBefore && fullNow && p.images.length
-    ? [...new Set([...(existing?.images ?? []).filter(Boolean), ...p.images])]
+    ? opts.preferPageGallery
+      ? [...new Set([...p.images, ...(opts.isOwnImage ? storedImages.filter(u => opts.isOwnImage!(u) && !isCardImageCopy(u, existing)) : [])])]
+      : [...new Set([...storedImages, ...p.images])]
     : mergeImages(existing?.images, p.images, opts);
 
   // Background image mode: this write still holds retailer image URLs (its own offers or gallery) → the worker uploads them
@@ -917,6 +931,7 @@ export async function pushToDatabase(
     return products.length
       ? writeProducts(col, products, now, {
         isOwnImage: opts.isOwnImage, deferImages: opts.deferImages, identity: opts.identity, lastSeenRefreshMs: opts.lastSeenRefreshMs, distinctListings: opts.distinctListings,
+        preferPageGallery: opts.preferPageGallery,
       })
       : { inserted: 0, updated: 0, matched: 0, conflicts: 0, skipped: 0 };
   };
