@@ -81,6 +81,10 @@ export const DINING_INDEXES: Record<DiningCollectionName, IndexDescription[]> = 
     },
     { name: 'restaurantId_isAvailable', key: { restaurantId: 1, isAvailable: 1 } },
     { name: 'restaurantId_isActive', key: { restaurantId: 1, isActive: 1 } },
+    // Backend GET /dining/items by price / newest. These names are the ones already on prod: another name for
+    // the same key would fail with IndexOptionsConflict.
+    { name: 'isActive_1_price_1__id_1', key: { isActive: 1, price: 1, _id: 1 } },
+    { name: 'isActive_1_firstSeenAt_-1__id_1', key: { isActive: 1, firstSeenAt: -1, _id: 1 } },
     {
       name: 'categoryId',
       key: { categoryId: 1 },
