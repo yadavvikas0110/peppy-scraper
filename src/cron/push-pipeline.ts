@@ -278,6 +278,8 @@ export interface DerivedPricing {
   highestPrice: number | null;
   /** Best price among offers with evidence of availability only */
   bestConfirmedPrice: number | null;
+  /** highestPrice > lowestPrice. Stored because the backend's Best Drops can only use an index on a stored field. */
+  hasPriceDrop: boolean;
   isTrending: boolean;
   isTopRated: boolean;
 }
@@ -293,6 +295,7 @@ export function derivePricing(retailers: any[], rating?: number | null, reviewCo
     lowestPrice: prices.length ? Math.min(...prices) : null,
     highestPrice: prices.length ? Math.max(...prices) : null,
     bestConfirmedPrice: confirmedPrices.length ? Math.min(...confirmedPrices) : null,
+    hasPriceDrop: prices.length > 0 && Math.max(...prices) > Math.min(...prices),
     // Same rule as the backend's migrate:trending — a real comparison plus social proof
     isTrending: comparableRetailers >= 2 && ((rating ?? 0) >= 4 || (reviewCount ?? 0) >= 50),
     isTopRated: (rating ?? 0) >= 4.5 && (reviewCount ?? 0) >= 100,
@@ -629,7 +632,9 @@ export function planUpdate(base: any, fields: Record<string, unknown>, now: Date
   const changed: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(fields)) {
     if (BOOKKEEPING_FIELDS.has(k)) continue;
-    const same = k === 'retailers' ? sameOffers(base?.retailers, v as any[], refreshMs) : sameValue(base?.[k], v);
+    // A product stored before hasPriceDrop existed has no drop: adding "false" is not worth rewriting millions of them
+    const before = k === 'hasPriceDrop' ? base?.[k] ?? false : base?.[k];
+    const same = k === 'retailers' ? sameOffers(base?.retailers, v as any[], refreshMs) : sameValue(before, v);
     if (!same) changed[k] = v;
   }
   if (!Object.keys(changed).length) return null;

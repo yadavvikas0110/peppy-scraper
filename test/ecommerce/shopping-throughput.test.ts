@@ -177,6 +177,11 @@ describe('change detection', () => {
     assert.equal(tagged.ingestMappingStatus, 'pending');
     assert.equal(tagged.ingestPendingAt, NOW);
   });
+  test('a product stored before hasPriceDrop existed is not rewritten just to add "false"; a real drop is', () => {
+    assert.equal(planUpdate(base, { hasPriceDrop: false }, NOW), null);
+    assert.equal(planUpdate(base, { hasPriceDrop: true }, NOW)!.hasPriceDrop, true);
+    assert.equal(planUpdate({ ...base, hasPriceDrop: true }, { hasPriceDrop: false }, NOW)!.hasPriceDrop, false);
+  });
   test('offer order does not count as a change', () => {
     const a = [{ retailerId: 'amazon', price: 1 }, { retailerId: 'noon', price: 2 }];
     assert.ok(sameOffers(a, [...a].reverse(), 0));
