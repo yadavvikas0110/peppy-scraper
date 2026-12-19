@@ -674,6 +674,173 @@
           "url": "https://food.noon.com/_svc/mp-food-api-catalog/api/canonical-zone/The%20Greens"
         }
       }
+    },
+    {
+      "key": "al-sufouh",
+      "name": "Al Sufouh",
+      "lat": 25.113,
+      "lng": 55.176,
+      "listings": {
+        "talabat": {
+          "url": "https://www.talabat.com/uae/restaurants/1231/al-sufouh-1"
+        },
+        "deliveroo": {
+          "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrnze9vvfx8&collection=restaurants"
+        },
+        "careem": {
+          "url": "https://www.careem.com/en-ae/food/city/dubai/l/al-sufouh/"
+        }
+      }
+    },
+    {
+      "key": "bluewaters-island",
+      "name": "Bluewaters Island",
+      "lat": 25.0795,
+      "lng": 55.1215,
+      "listings": {
+        "deliveroo": {
+          "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrnwmd68j9k&collection=restaurants"
+        },
+        "careem": {
+          "url": "https://www.careem.com/en-ae/food/city/dubai/l/bluewaters-island/"
+        }
+      }
+    },
+    {
+      "key": "city-walk",
+      "name": "City Walk",
+      "lat": 25.2075,
+      "lng": 55.262,
+      "listings": {
+        "deliveroo": {
+          "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrr3sbs3ftf&collection=restaurants"
+        },
+        "careem": {
+          "url": "https://www.careem.com/en-ae/food/city/dubai/l/city-walk/"
+        }
+      }
+    },
+    {
+      "key": "difc",
+      "name": "DIFC",
+      "lat": 25.2117,
+      "lng": 55.282,
+      "listings": {
+        "talabat": {
+          "url": "https://www.talabat.com/uae/restaurants/1256/difc"
+        },
+        "deliveroo": {
+          "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrr3vxhgcwb&collection=restaurants"
+        },
+        "careem": {
+          "url": "https://www.careem.com/en-ae/food/city/dubai/l/difc/"
+        }
+      }
+    },
+    {
+      "key": "design-district",
+      "name": "Dubai Design District (d3)",
+      "lat": 25.188,
+      "lng": 55.2985,
+      "listings": {
+        "talabat": {
+          "url": "https://www.talabat.com/uae/restaurants/4577/dubai-design-district"
+        },
+        "deliveroo": {
+          "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrr6374srw0&collection=restaurants"
+        },
+        "careem": {
+          "url": "https://www.careem.com/en-ae/food/city/dubai/l/dubai-design-district/"
+        }
+      }
+    },
+    {
+      "key": "emirates-hills",
+      "name": "Emirates Hills",
+      "lat": 25.0685,
+      "lng": 55.1685,
+      "listings": {
+        "talabat": {
+          "url": "https://www.talabat.com/uae/restaurants/1282/emirates-hills"
+        },
+        "deliveroo": {
+          "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrnx7s6x5p5&collection=restaurants"
+        },
+        "careem": {
+          "url": "https://www.careem.com/en-ae/food/city/dubai/l/emirates-hills/"
+        }
+      }
+    },
+    {
+      "key": "jebel-ali",
+      "name": "Jebel Ali",
+      "lat": 25.028,
+      "lng": 55.127,
+      "listings": {
+        "talabat": {
+          "url": "https://www.talabat.com/uae/restaurants/1293/jebel-ali-1"
+        },
+        "deliveroo": {
+          "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrnqknq8jqe&collection=restaurants"
+        },
+        "careem": {
+          "url": "https://www.careem.com/en-ae/food/city/dubai/l/jebel-ali/"
+        }
+      }
+    },
+    {
+      "key": "jumeirah-golf-estates",
+      "name": "Jumeirah Golf Estates",
+      "lat": 25.0205,
+      "lng": 55.201,
+      "listings": {
+        "talabat": {
+          "url": "https://www.talabat.com/uae/restaurants/1306/jumeirah-golf-estates"
+        },
+        "deliveroo": {
+          "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrq24u4ux2b&collection=restaurants"
+        },
+        "careem": {
+          "url": "https://www.careem.com/en-ae/food/city/dubai/l/jumeirah-golf-estates/"
+        }
+      }
+    },
+    {
+      "key": "meydan",
+      "name": "Meydan",
+      "lat": 25.157,
+      "lng": 55.301,
+      "listings": {
+        "talabat": {
+          "url": "https://www.talabat.com/uae/restaurants/5645/meydan-south"
+        },
+        "deliveroo": {
+          "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrr47synswq&collection=restaurants"
+        },
+        "careem": {
+          "url": "https://www.careem.com/en-ae/food/city/dubai/l/meydan/"
+        }
+      }
+    },
+    {
+      "key": "umm-suqeim",
+      "name": "Umm Suqeim",
+      "lat": 25.151,
+      "lng": 55.21,
+      "listings": {
+        "talabat": {
+          "url": "https://www.talabat.com/uae/restaurants/1358/umm-suqeim-2"
+        },
+        "deliveroo": {
+          "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrr06dennpy&collection=restaurants"
+        },
+        "careem": {
+          "url": "https://www.careem.com/en-ae/food/city/dubai/l/umm-suqeim/"
+        },
+        "noon-food": {
+          "url": "https://food.noon.com/_svc/mp-food-api-catalog/api/canonical-zone/Umm%20Suqeim"
+        }
+      }
     }
   ]
 }

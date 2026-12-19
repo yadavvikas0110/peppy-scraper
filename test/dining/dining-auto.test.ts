@@ -134,7 +134,9 @@ describe('dining auto-import', () => {
     assert.throws(() => parseAreas({ areas: [{ key: 'a', name: 'A', listings: { talabat: { url: 'http://x' } } }] }), /https/);
     const shipped = loadAreas();
     assert.ok(shipped.length >= 30);
-    assert.ok(shipped.every(a => a.listings.talabat && a.listings.deliveroo));
+    assert.ok(shipped.every(a => a.listings.deliveroo));
+    // Talabat has no area page for these two
+    assert.deepEqual(shipped.filter(a => !a.listings.talabat).map(a => a.key), ['bluewaters-island', 'city-walk']);
   });
 
   test('selection fills every platform with a quota, not only Deliveroo/Talabat', () => {
