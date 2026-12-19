@@ -18,6 +18,19 @@ Start bodies (all optional — otherwise the env defaults in `.env.example`):
 * grocery: `platforms` (e.g. `["talabat","noon-minutes"]`), `intervalHours`
 * dining: `areas`, `platforms`, `areasPerPass`, `perPlatform`, `pages`, `maxCredits`, `concurrency`, `intervalHours`
 
+## Bulk speed (grocery and dining using the full Scrape.do plan)
+
+`SCRAPE_DO_TOTAL_CONCURRENCY` only sets the ceiling, shared by every process on every server. How much of it is used depends
+on how much work is in flight:
+
+* Grocery: up to `GROCERY_STORE_CONCURRENCY` × `GROCERY_SUBCATEGORY_CONCURRENCY` requests. Stores at once are lowered to
+  `GROCERY_MAX_REQUESTS` / 300, so a small request cap also slows the pass. Writes run one batch at a time, in the background.
+* Dining: `DINING_AUTO_AREA_CONCURRENCY` areas at once, `DINING_AUTO_CONCURRENCY` restaurants in total. A restaurant spends most
+  of its time on images and writes, so requests in flight stay well below that number.
+* An area whose whole listing was read and imported is skipped for `DINING_AUTO_LISTING_FRESH_HOURS` (6), so reading many
+  listing pages does not spend credits again on every pass.
+* A Talabat store with failed subcategories is tried again in the next passes (3 at most) instead of counting as finished.
+
 ## Refresh after N hours (default: once a week)
 
 | Module | Setting | What is skipped until it is due |

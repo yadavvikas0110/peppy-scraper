@@ -125,7 +125,7 @@ describe('Carrefour Now collector (stubbed fetch)', () => {
 
   test('paginates, stops on empty page and on totalPages, dedupes by product id', async () => {
     const calls: string[] = [];
-    const r = await collectCarrefourNow({ categories: cats, fetchHtml: stub(calls), logger: quiet, requestDelayMs: 0, now: new Date('2026-11-27T00:00:00Z') });
+    const r = await collectCarrefourNow({ categories: cats, fetchHtml: stub(calls), logger: quiet, requestDelayMs: 0, concurrency: 1, now: new Date('2026-11-27T00:00:00Z') });
     assert.deepEqual(calls, [
       carrefourNowCategoryUrl('F6000000', 0),
       carrefourNowCategoryUrl('F6000000', 1),
@@ -157,6 +157,13 @@ describe('Carrefour Now collector (stubbed fetch)', () => {
     // food-to-go items got their own category's subCategory
     const ftg = r.bundles.filter(x => x.subCategory === 'Bakery');
     assert.equal(ftg.length, 6);
+  });
+
+  test('categories read in parallel give the same products and subcategories, whichever page arrives first', async () => {
+    const slowFirst = async (url: string) => { if (url.includes('F6000000')) await new Promise(r => setTimeout(r, 30)); return pages[url]; };
+    const r = await collectCarrefourNow({ categories: cats, fetchHtml: slowFirst, logger: quiet, requestDelayMs: 0, concurrency: 2 });
+    assert.equal(r.bundles.length, 11 + 6);
+    assert.equal(r.bundles.filter(x => x.subCategory === 'Pantry & Staples').length, 11, 'products on both listings keep the first category');
   });
 
   test('max caps page requests across categories', async () => {

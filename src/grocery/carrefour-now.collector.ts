@@ -5,6 +5,7 @@ import { acquireLock, releaseLock, clearStopSignal, shouldStop as stopFileSet } 
 import { loadRefreshTracker, noRefreshTracker, type RefreshTracker } from './grocery-refresh';
 
 import { BundledProduct } from '../parsers/types';
+import { forEachLimit } from '../utils/for-each-limit';
 import { itemToBundle } from './talabat-grocery.collector';
 import { parseCarrefourNow } from './carrefour-now.parser';
 import {
@@ -40,6 +41,8 @@ export interface CarrefourNowCollectOptions {
   /** Max listing-page requests this run (budget cap). */
   max?: number;
   categories?: CarrefourNowCategory[];
+  /** Categories read at once (default CARREFOUR_NOW_CONCURRENCY, 14) */
+  concurrency?: number;
   /** Max pages per category (safety cap; default CARREFOUR_NOW_MAX_PAGES or 100). */
   maxPagesPerCategory?: number;
   /** Injectable fetcher (tests pass a stub; production uses Scrape.do / Bright Data). */
@@ -73,6 +76,7 @@ export async function collectCarrefourNow(opts: CarrefourNowCollectOptions = {})
   const categories = opts.categories ?? resolveCarrefourNowCategories();
   const fetchHtml = opts.fetchHtml ?? defaultFetchHtml();
   const logger = opts.logger ?? console;
+  const concurrency = opts.concurrency ?? CARREFOUR_NOW_CRAWL_DEFAULTS.concurrency;
   const delay = opts.requestDelayMs ?? CARREFOUR_NOW_CRAWL_DEFAULTS.requestDelayMs;
   const observedAt = (opts.now ?? new Date()).toISOString();
   const refresh = opts.refresh ?? noRefreshTracker('carrefour-now');
@@ -84,12 +88,21 @@ export async function collectCarrefourNow(opts: CarrefourNowCollectOptions = {})
   let requests = 0;
   let itemsSeen = 0;
 
-  outer: for (const cat of categories) {
-    if (refresh.isFresh(`cat:${cat.code}`)) continue;
-    let finished = false; // reached the category's end (empty page, last page or page cap) — not cut short
+  // Categories are read several at a time (pages of one category in order) but mapped in category order: the first
+  // category that lists a product decides its subcategory
+  type Page = { page: number; parsed: ReturnType<typeof parseCarrefourNow> };
+  const due = categories.filter(cat => !refresh.isFresh(`cat:${cat.code}`));
+  const pagesOf = new Map<string, Page[]>(due.map(cat => [cat.code, []]));
+  const finishedCats = new Set<string>(); // reached the category's end (empty page, last page or page cap), not cut short
+  let stopped = false;
+  await forEachLimit(due, concurrency, async cat => {
     for (let page = 0; page < maxPages; page++) {
-      if (requests >= max) break outer;
-      if (opts.shouldStop?.()) { warnings.push('stop signal — crawl ended early'); break outer; }
+      if (requests >= max) return false;
+      if (stopped || opts.shouldStop?.()) {
+        if (!stopped) warnings.push('stop signal — crawl ended early');
+        stopped = true;
+        return false;
+      }
       const url = carrefourNowCategoryUrl(cat.code, page);
       let html: string;
       requests++;
@@ -99,19 +112,25 @@ export async function collectCarrefourNow(opts: CarrefourNowCollectOptions = {})
       } catch (e: any) {
         warnings.push(`fetch failed for ${cat.code} p${page}: ${e?.message ?? e}`);
         logger.warn(`[carrefour-now] fetch failed: ${url} — ${e?.message ?? e}`);
-        break; // next category; a failed page usually means the rest would fail too
+        return true; // next category; a failed page usually means the rest would fail too
       }
-
       const parsed = parseCarrefourNow(html, url);
       itemsSeen += parsed.items.length;
+      if (parsed.items.length > 0 || page === 0) warnings.push(...parsed.warnings.map(w => `${cat.code} p${page}: ${w}`));
       if (parsed.items.length === 0) {
-        if (page === 0) warnings.push(...parsed.warnings.map(w => `${cat.code} p${page}: ${w}`));
-        finished = page > 0;
-        break; // empty page → end of this category
+        if (page > 0) finishedCats.add(cat.code);
+        return true; // empty page → end of this category
       }
-      warnings.push(...parsed.warnings.map(w => `${cat.code} p${page}: ${w}`));
+      pagesOf.get(cat.code)!.push({ page, parsed });
+      logger.log(`[carrefour-now] ${cat.code} p${page}${parsed.totalPages ? `/${parsed.totalPages}` : ''} → ${parsed.items.length} items (${requests}/${max} requests)`);
+      if ((parsed.totalPages !== null && page + 1 >= parsed.totalPages) || page + 1 >= maxPages) { finishedCats.add(cat.code); return true; }
+      if (delay > 0) await sleep(delay);
+    }
+    return true;
+  });
 
-      let added = 0;
+  for (const cat of due) {
+    for (const { parsed } of pagesOf.get(cat.code)!) {
       for (const item of parsed.items) {
         if (seen.has(item.id!)) continue;
         seen.add(item.id!);
@@ -123,18 +142,10 @@ export async function collectCarrefourNow(opts: CarrefourNowCollectOptions = {})
           sourceUrl: carrefourNowProductUrl(item.productUrl, item.id!), // ends in /p/<id> → itemUrl keeps it
           observedAt,
         });
-        if (bundle) { bundles.push(bundle); added++; }
+        if (bundle) bundles.push(bundle);
       }
-      logger.log(
-        `[carrefour-now] ${cat.code} p${page}${parsed.totalPages ? `/${parsed.totalPages}` : ''} → ${parsed.items.length} items, ` +
-          `+${added} new (${bundles.length} total, ${requests}/${max} requests)`,
-      );
-
-      if (parsed.totalPages !== null && page + 1 >= parsed.totalPages) { finished = true; break; } // last page reached
-      if (page + 1 >= maxPages) finished = true;
-      if (delay > 0) await sleep(delay);
     }
-    if (finished) refresh.done(`cat:${cat.code}`);
+    if (finishedCats.has(cat.code)) refresh.done(`cat:${cat.code}`);
   }
 
   return { bundles, pagesFetched, itemsSeen, warnings };

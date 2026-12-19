@@ -5,6 +5,7 @@ import { getDiningPlatformModule } from '../platforms/platform.registry';
 import { estimateScrapeDoCredits } from '../cron/dining-cron.targets';
 import type { ImportLocaleResult, ImportQueueItem } from './bulk.types';
 import { stripUndefined } from '../dining.object';
+import type { Semaphore } from '../../utils/semaphore';
 
 /*
  * Imports the queued restaurants of one batch through the normal scrape pipeline (the same runDiningScrape the cron and the
@@ -44,6 +45,8 @@ export interface BulkRunDeps {
   scrapeContext: DiningScrapeContext;
   logger?: Pick<Console, 'log' | 'warn'>;
   now?: () => Date;
+  /** Restaurants imported at once across every batch running in this process (several areas at a time) */
+  slots?: Semaphore;
 }
 
 const HARD_STOP_CODES = new Set(['SCRAPE_DO_QUOTA', 'SCRAPE_DO_AUTH', 'SCRAPE_DO_CONFIG']);
@@ -96,7 +99,7 @@ export async function runBulkImport(deps: BulkRunDeps, options: BulkRunOptions):
       return null;
     }
     const claimed = await queue.findOneAndUpdate(
-      { _id: next._id, status: 'queued' },
+      { _id: next._id, status: 'queued', batchId: options.batchId },
       { $set: { status: 'running', updatedAt: now() }, $inc: { attempts: 1 } },
       { returnDocument: 'after' }
     );
@@ -179,28 +182,32 @@ export async function runBulkImport(deps: BulkRunDeps, options: BulkRunOptions):
   // A worker never rejects: an unexpected error on one restaurant marks it failed and the worker moves on, and an error
   // while claiming ends only that worker. The batch therefore always waits for every import in flight before returning
   // (the caller closes the database afterwards).
-  const workers = Array.from({ length: Math.max(1, options.concurrency) }, async () => {
-    for (;;) {
-      let entry: ImportQueueItem | null;
-      try {
-        entry = await claimNext();
-      } catch (err) {
-        logger.warn(`[bulk] could not claim the next restaurant: ${String((err as Error)?.message ?? err).slice(0, 200)}`);
-        return;
-      }
-      if (!entry) return;
-      try {
-        await importEntry(entry);
-      } catch (err) {
-        const message = `UNEXPECTED ${String((err as Error)?.message ?? err).slice(0, 160)}`;
-        summary.failed++;
-        if (++consecutiveFailures >= maxConsecutiveFailures) stopped = `TOO_MANY_CONSECUTIVE_FAILURES (${consecutiveFailures})`;
-        logger.warn(`[bulk] ${entry.platform} ${entry.platformRestaurantId} "${entry.name.slice(0, 40)}" -> failed | ${message}`);
-        await queue.updateOne({ _id: entry._id }, { $set: { status: 'failed', lastError: message, updatedAt: now() } }).catch(() => {});
-      }
-    }
+  const workers = Array.from({ length: Math.max(1, Math.min(options.concurrency, target || 1)) }, async () => {
+    while (await (deps.slots ? deps.slots.wrap(importOne) : importOne()));
   });
   await Promise.all(workers);
+
+  // Claims and imports one restaurant; false when the batch has nothing more for this worker
+  async function importOne(): Promise<boolean> {
+    let entry: ImportQueueItem | null;
+    try {
+      entry = await claimNext();
+    } catch (err) {
+      logger.warn(`[bulk] could not claim the next restaurant: ${String((err as Error)?.message ?? err).slice(0, 200)}`);
+      return false;
+    }
+    if (!entry) return false;
+    try {
+      await importEntry(entry);
+    } catch (err) {
+      const message = `UNEXPECTED ${String((err as Error)?.message ?? err).slice(0, 160)}`;
+      summary.failed++;
+      if (++consecutiveFailures >= maxConsecutiveFailures) stopped = `TOO_MANY_CONSECUTIVE_FAILURES (${consecutiveFailures})`;
+      logger.warn(`[bulk] ${entry.platform} ${entry.platformRestaurantId} "${entry.name.slice(0, 40)}" -> failed | ${message}`);
+      await queue.updateOne({ _id: entry._id }, { $set: { status: 'failed', lastError: message, updatedAt: now() } }).catch(() => {});
+    }
+    return true;
+  }
 
   summary.stoppedReason = stopped;
   summary.durationMs = Date.now() - started;

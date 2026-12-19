@@ -93,6 +93,8 @@ export const CARREFOUR_NOW_CRAWL_DEFAULTS = {
    * the rung that works; the plain rung usually 502s at 0 credits). NO CAP by default.
    */
   maxRequests: process.env.CARREFOUR_NOW_MAX_REQUESTS ? Number(process.env.CARREFOUR_NOW_MAX_REQUESTS) : Infinity,
+  /** Categories read at once (all 14 by default). */
+  concurrency: Math.max(1, num(process.env.CARREFOUR_NOW_CONCURRENCY, 14)),
   /** Safety cap on pages per category (Frozen Food alone is 20 pages of 60). */
   maxPagesPerCategory: num(process.env.CARREFOUR_NOW_MAX_PAGES, 100),
   /** Polite delay between page requests (ms). */

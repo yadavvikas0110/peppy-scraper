@@ -125,7 +125,9 @@ export const GROCERY_CRAWL_DEFAULTS = {
    * bans that would otherwise burn credits on failed requests and REDUCE total data collected.
    */
   requestDelayMs: Number(process.env.GROCERY_REQUEST_DELAY_MS || 250),
-  /** Talabat stores crawled at once (each store's pages still go one after another) */
+  /** Subcategories of one store read at once (pages of a subcategory go in order) */
+  subcategoryConcurrency: Math.min(20, Math.max(1, Number(process.env.GROCERY_SUBCATEGORY_CONCURRENCY || 4))),
+  /** Talabat stores crawled at once */
   storeConcurrency: Math.min(200, Math.max(1, Number(process.env.GROCERY_STORE_CONCURRENCY || 8))),
 };
 

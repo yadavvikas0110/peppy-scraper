@@ -96,6 +96,8 @@ export const NOON_CRAWL_DEFAULTS = {
    * NO CAP by default — render every category. Re-impose a cap with NOON_MAX_REQUESTS.
    */
   maxRequests: process.env.NOON_MAX_REQUESTS ? Number(process.env.NOON_MAX_REQUESTS) : Infinity,
+  /** Category pages rendered at once. */
+  concurrency: Math.max(1, Number(process.env.NOON_CONCURRENCY) || 15),
   /** Products requested per category page render (higher = more items per render = more data). */
   rowsPerCategory: Number(process.env.NOON_ROWS || 500),
   /** Products pushed to Mongo per batch. */

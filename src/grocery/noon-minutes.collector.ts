@@ -12,6 +12,7 @@ import {
   NOON_STOP_FILE,
 } from '../utils/stop-signal';
 import { BundledProduct } from '../parsers/types';
+import { forEachLimit } from '../utils/for-each-limit';
 import { parseNoonMinutes } from './noon-minutes.parser';
 import { itemToBundle } from './talabat-grocery.collector';
 import type { TalabatGroceryItem } from './talabat-grocery.types';
@@ -41,6 +42,8 @@ export interface NoonCollectOptions {
   fetchHtml?: (url: string) => Promise<string>;
   logger?: Pick<Console, 'log' | 'warn'>;
   now?: Date;
+  /** Checked before each page; returning true stops the crawl */
+  shouldStop?: () => boolean;
   /** Categories refreshed within GROCERY_FRESH_HOURS are skipped */
   refresh?: RefreshTracker;
 }
@@ -75,20 +78,27 @@ export async function collectNoonMinutes(opts: NoonCollectOptions = {}): Promise
   let pagesFetched = 0;
   let itemsSeen = 0;
 
-  for (const cat of categories) {
-    if (pagesFetched >= max) break;
-    if (refresh.isFresh(`cat:${cat.slug}`)) continue;
-    const url = noonCategoryUrl(cat.slug);
-    let html: string;
+  // Pages are fetched several at a time but mapped in category order: the first category that lists a product decides
+  // its subcategory
+  const due = categories.filter(cat => !refresh.isFresh(`cat:${cat.slug}`)).slice(0, max);
+  const pages = new Map<string, string>();
+  await forEachLimit(due, NOON_CRAWL_DEFAULTS.concurrency, async cat => {
+    if (opts.shouldStop?.()) return false;
     try {
-      html = await fetchHtml(url);
+      pages.set(cat.slug, await fetchHtml(noonCategoryUrl(cat.slug)));
       pagesFetched++;
     } catch (e: any) {
       warnings.push(`fetch failed for ${cat.slug}: ${e?.message ?? e}`);
       logger.warn(`[noon] render failed: ${cat.slug} — ${e?.message ?? e}`);
-      continue;
     }
+    if (NOON_CRAWL_DEFAULTS.requestDelayMs > 0) await sleep(NOON_CRAWL_DEFAULTS.requestDelayMs);
+    return true;
+  });
 
+  for (const cat of due) {
+    const html = pages.get(cat.slug);
+    if (html === undefined) continue;
+    const url = noonCategoryUrl(cat.slug);
     const parsed = parseNoonMinutes(html, url);
     warnings.push(...parsed.warnings.map(w => `${cat.slug}: ${w}`));
     itemsSeen += parsed.items.length;
@@ -111,7 +121,6 @@ export async function collectNoonMinutes(opts: NoonCollectOptions = {}): Promise
     }
     if (parsed.items.length) refresh.done(`cat:${cat.slug}`);
     logger.log(`[noon] ${cat.slug} → ${parsed.items.length} items, +${added} new (${bundles.length} total, ${pagesFetched}/${max} renders)`);
-    if (NOON_CRAWL_DEFAULTS.requestDelayMs > 0) await sleep(NOON_CRAWL_DEFAULTS.requestDelayMs);
   }
 
   return { bundles, pagesFetched, itemsSeen, warnings };
@@ -151,6 +160,7 @@ export async function runNoonMinutesJob(opts: NoonRunOptions = {}): Promise<Noon
       categories: opts.categories,
       logger,
       refresh,
+      shouldStop: () => stopFileSet(NOON_STOP_FILE),
     });
     if (refresh?.skipped) logger.log(`[noon] skipped ${refresh.skipped} categor(ies) refreshed within ${refresh.hours} h`);
     logger.log(`[noon] ${pagesFetched} categories, ${itemsSeen} items → ${bundles.length} bundles, dryRun=${dryRun}`);

@@ -38,7 +38,11 @@ const getConfig = () => {
 const getClient = (): S3Client => {
     if (!client) {
         const { accessKeyId, secretAccessKey, region } = getConfig();
-        client = new S3Client({ region, credentials: { accessKeyId, secretAccessKey } });
+        client = new S3Client({
+            region, credentials: { accessKeyId, secretAccessKey },
+            // The SDK default (50 sockets) would queue the uploads of a bulk scrape
+            requestHandler: { httpsAgent: { maxSockets: 200 } },
+        });
     }
     return client;
 };

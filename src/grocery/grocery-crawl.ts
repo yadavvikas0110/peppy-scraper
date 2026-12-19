@@ -1,9 +1,11 @@
 import { fetchHTMLViaUnlocker } from '../services/brightdata.service';
 import { loadRefreshTracker, noRefreshTracker, type RefreshTracker } from './grocery-refresh';
 import { fetchGroceryPageViaScrapeDo, scrapeDoEnabledFor } from '../services/scrapedo-transport';
-import { pushGroceryToDatabase } from './db/grocery-push';
+import { prepareGroceryImages, pushGroceryToDatabase } from './db/grocery-push';
+import { ScrapeDoAccountError, ScrapeDoCircuitOpenError } from '../shared/scrapedo/scrapedo.fetcher';
 import { acquireLock, releaseLock, clearStopSignal, shouldStop as stopFileSet } from '../utils/stop-signal';
 import { BundledProduct } from '../parsers/types';
+import { forEachLimit } from '../utils/for-each-limit';
 import { parseAreaStoreRefs, parseStoreSubcategories, parseStoreSubcategoryHrefs, parseTalabatGrocery } from './talabat-grocery.parser';
 import { itemToBundle } from './talabat-grocery.collector';
 import {
@@ -24,12 +26,18 @@ export interface GroceryCrawlOptions {
   maxStores?: number;
   /** Stores crawled at once (default GROCERY_STORE_CONCURRENCY, 8) */
   storeConcurrency?: number;
+  /** Subcategories of one store read at once (default GROCERY_SUBCATEGORY_CONCURRENCY, 4) */
+  subcategoryConcurrency?: number;
   pushBatchSize?: number;
   /** When true, scrape + map but write nothing to the DB. */
   dryRun?: boolean;
   fetchHtml?: (url: string) => Promise<string>;
   /** Writes a batch of products (default: pushGroceryToDatabase); injectable for tests */
   pushProducts?: (batch: BundledProduct[]) => Promise<{ mongoInserted?: number; mongoUpdated?: number }>;
+  /** Runs on each batch before it is written, several batches at once (default: re-host the images on S3) */
+  prepareProducts?: (batch: BundledProduct[]) => Promise<unknown>;
+  /** Wait while Scrape.do pauses the platform, in ms (default 30 s) */
+  pauseMs?: number;
   logger?: Pick<Console, 'log' | 'warn' | 'error'>;
   now?: Date;
   /** Cooperative stop (e.g. from /api/grocery/stop). */
@@ -83,6 +91,16 @@ export function effectiveStoreConcurrency(requested: number, maxRequests: number
   if (!Number.isFinite(maxRequests) || minPerStore <= 0) return want;
   return Math.max(1, Math.min(want, Math.floor(maxRequests / minPerStore)));
 }
+
+/** Passes in which a store's failed subcategories are tried again before the store counts as finished anyway. */
+export const MAX_STORE_TRIES = 3;
+/** Pauses waited out per request while the platform's circuit breaker is open (20 × 30 s covers the 5-minute pause) */
+const MAX_PAUSES = 20;
+
+/** Area listings read at once (pages of one area stay in order) */
+const AREA_CONCURRENCY = 10;
+/** Product batches waiting to be written before the crawl pauses */
+const MAX_PENDING_BATCHES = 6;
 
 /** Stable key of a subcategory listing: its path without the query (?aid=, ?page=). */
 export function subcategoryKey(url: string): string {
@@ -152,6 +170,8 @@ export async function crawlTalabatGrocery(opts: GroceryCrawlOptions = {}): Promi
   const dryRun = opts.dryRun ?? false;
   const fetchHtml = opts.fetchHtml ?? (scrapeDoEnabledFor('talabat') ? fetchGroceryPageViaScrapeDo : fetchHTMLViaUnlocker);
   const pushProducts = opts.pushProducts ?? pushGroceryToDatabase;
+  const prepareProducts = opts.prepareProducts ?? (opts.pushProducts ? async () => {} : prepareGroceryImages);
+  const subcategoryConcurrency = Math.max(1, opts.subcategoryConcurrency ?? d.subcategoryConcurrency);
   const logger = opts.logger ?? console;
   const observedAt = (opts.now ?? new Date()).toISOString();
   const shouldStop = opts.shouldStop ?? (() => false);
@@ -169,16 +189,30 @@ export async function crawlTalabatGrocery(opts: GroceryCrawlOptions = {}): Promi
   const buffer: BundledProduct[] = [];
   const pushedSkus = new Set<string>();
 
+  // While Scrape.do pauses the platform (circuit breaker), wait instead of failing every remaining store in seconds
+  const fetchPatiently = async (url: string): Promise<string> => {
+    for (let pauses = 0; ; pauses++) {
+      try {
+        return await fetchHtml(url);
+      } catch (e) {
+        if (!(e instanceof ScrapeDoCircuitOpenError) || pauses >= MAX_PAUSES || shouldStop()) throw e;
+        await sleep(opts.pauseMs ?? 30_000);
+      }
+    }
+  };
+
   // fetch wrapper: enforces the budget cap + a polite delay, counts every request.
   const get = async (url: string): Promise<string | null> => {
     if (p.requests >= maxRequests) { p.capReached = true; return null; }
-    if (shouldStop()) { p.stopped = true; return null; }
+    if (p.stopped || shouldStop()) { p.stopped = true; return null; }
     p.requests++;
     try {
-      const html = await fetchHtml(url);
+      const html = await fetchPatiently(url);
       if (d.requestDelayMs > 0) await sleep(d.requestDelayMs);
       return html;
     } catch (e: any) {
+      // No credits or a bad token: every other request would fail too
+      if (e instanceof ScrapeDoAccountError) p.stopped = true;
       p.errors.push(`fetch failed ${url}: ${e?.message ?? e}`);
       logger.warn(`[grocery-crawl] fetch failed: ${url} — ${e?.message ?? e}`);
       return null;
@@ -194,28 +228,52 @@ export async function crawlTalabatGrocery(opts: GroceryCrawlOptions = {}): Promi
     await refresh.save();
   };
 
-  const flush = async (force = false): Promise<void> => {
-    if (buffer.length === 0) { await saveProgress(pendingProgress.splice(0)); return; }
-    if (!force && buffer.length < pushBatchSize) return;
+  // Writes go one after another (two batches never write the same product at once), but re-hosting the images — the
+  // slow part — runs ahead of them for several batches, and crawling continues meanwhile. `MAX_PENDING_BATCHES` waiting
+  // batches hold the crawl back, so products do not pile up in memory when the database is slower than the site.
+  let writeChain: Promise<void> = Promise.resolve();
+  let pendingBatches = 0;
+
+  const enqueue = (): Promise<void> => {
     const batch = buffer.splice(0, buffer.length);
     const marks = pendingProgress.splice(0);
-    if (dryRun) { logger.log(`[grocery-crawl] DRY RUN — would push ${batch.length} products`); return; }
-    try {
-      const res: any = await pushProducts(batch);
-      p.productsPushed += (res.mongoInserted ?? 0) + (res.mongoUpdated ?? 0);
-      logger.log(`[grocery-crawl] pushed batch: ${res.mongoInserted ?? 0} new, ${res.mongoUpdated ?? 0} updated (total ${p.productsPushed})`);
-      await saveProgress(marks);
-    } catch (e: any) {
-      // Not written: those subcategories stay unfinished and are crawled again next pass
-      p.errors.push(`push failed: ${e?.message ?? e}`);
-      logger.error(`[grocery-crawl] push failed: ${e?.message ?? e}`);
-    }
+    if (!batch.length && !marks.length) return writeChain;
+    pendingBatches++;
+    const prepared = batch.length && !dryRun ? prepareProducts(batch) : Promise.resolve();
+    // Handled in the write below; this only keeps Node from reporting it as unhandled before its turn comes
+    prepared.catch(() => {});
+    writeChain = writeChain.then(async () => {
+      try {
+        if (batch.length && dryRun) { logger.log(`[grocery-crawl] DRY RUN — would push ${batch.length} products`); return; }
+        if (batch.length) {
+          await prepared;
+          const res: any = await pushProducts(batch);
+          p.productsPushed += (res.mongoInserted ?? 0) + (res.mongoUpdated ?? 0);
+          logger.log(`[grocery-crawl] pushed batch: ${res.mongoInserted ?? 0} new, ${res.mongoUpdated ?? 0} updated (total ${p.productsPushed})`);
+        }
+        await saveProgress(marks);
+      } catch (e: any) {
+        // Not written: those subcategories and stores stay unfinished and are crawled again next pass
+        p.errors.push(`push failed: ${e?.message ?? e}`);
+        logger.error(`[grocery-crawl] push failed: ${e?.message ?? e}`);
+      } finally {
+        pendingBatches--;
+      }
+    });
+    return writeChain;
+  };
+
+  /** Hands over a full buffer; waits only when too many batches are already waiting to be written */
+  const flushIfFull = async (): Promise<void> => {
+    if (buffer.length < pushBatchSize) return;
+    const written = enqueue();
+    if (pendingBatches > MAX_PENDING_BATCHES) await written;
   };
 
   // ── 1. Enumerate stores across the configured Dubai areas (deduped by branch id) ──
   const stores = new Map<string, StoreRef & { aid: string }>();
-  for (const area of areas) {
-    if (p.requests >= maxRequests || shouldStop()) break;
+  await forEachLimit(areas, AREA_CONCURRENCY, async area => {
+    if (p.requests >= maxRequests || shouldStop()) return false;
     // Area scanned within the refresh window: reuse the stores found then instead of reading its pages again
     if (refresh.isFresh(`area:${area.id}`)) {
       for (const { meta } of refresh.metaFor('store:')) {
@@ -224,7 +282,7 @@ export async function crawlTalabatGrocery(opts: GroceryCrawlOptions = {}): Promi
         }
       }
       p.areasScanned++;
-      continue;
+      return true;
     }
     let complete = false;
     for (let page = 1; page <= d.maxAreaPages; page++) {
@@ -239,15 +297,13 @@ export async function crawlTalabatGrocery(opts: GroceryCrawlOptions = {}): Promi
     }
     if (complete) refresh.done(`area:${area.id}`);
     p.areasScanned++;
-  }
+    return true;
+  });
   await refresh.save();
   p.storesFound = stores.size;
   logger.log(`[grocery-crawl] discovered ${p.storesFound} unique stores across ${p.areasScanned} area(s)`);
 
   // ── 2. Crawl stores → subcategories → paginated listings, `storeConcurrency` stores at a time ──
-  // Pushes run one after another (serial chain) so two stores never write the same product at once.
-  let flushChain: Promise<void> = Promise.resolve();
-  const flushSerial = (force = false) => (flushChain = flushChain.then(() => flush(force)));
 
   const crawlStore = async (store: StoreRef & { aid: string }): Promise<void> => {
     // The catalogue is location-gated: the store page only renders its category tree with ?aid=.
@@ -271,10 +327,11 @@ export async function crawlTalabatGrocery(opts: GroceryCrawlOptions = {}): Promi
     }
 
     let cut = false;
-    for (const base of subUrls) {
-      if (subsDone.has(subcategoryKey(base))) continue;
-      if (p.requests >= maxRequests) { p.capReached = true; cut = true; break; }
-      if (shouldStop()) { p.stopped = true; cut = true; break; }
+    let failed = 0;
+    const todo = subUrls.filter(u => !subsDone.has(subcategoryKey(u)));
+    await forEachLimit(todo, subcategoryConcurrency, async base => {
+      if (p.requests >= maxRequests) { p.capReached = true; cut = true; return false; }
+      if (p.stopped || shouldStop()) { p.stopped = true; cut = true; return false; }
       p.subcategories++;
       let complete = true;
       const categorySlug = categorySlugOf(base);
@@ -283,7 +340,7 @@ export async function crawlTalabatGrocery(opts: GroceryCrawlOptions = {}): Promi
       do {
         const url = withPage(base, page);
         const html = await get(url);
-        if (!html) { complete = false; if (p.capReached || p.stopped) cut = true; break; }
+        if (!html) { complete = false; if (p.capReached || p.stopped) cut = true; else failed++; break; }
         p.pagesFetched++;
         const parsed = parseTalabatGrocery(html, url);
         pageCount = parsed.pageCount || 1;
@@ -302,23 +359,31 @@ export async function crawlTalabatGrocery(opts: GroceryCrawlOptions = {}): Promi
           });
           if (bundle) buffer.push(bundle);
         }
-        await flushSerial();
+        await flushIfFull();
         page++;
       } while (page <= pageCount && page <= MAX_SUBCAT_PAGES); // anti-runaway stop (not a budget cap)
-      if (cut) break;
+      // A finished subcategory is kept even when the cap or a stop cut the store short meanwhile
       if (complete) {
         subsDone.set(subcategoryKey(base), Date.now());
         const snapshot = Object.fromEntries(subsDone);
         pendingProgress.push(() => refresh.remember(unit, { branchId: store.branchId, storeUrl: store.storeUrl, aid: store.aid, subsDone: snapshot }));
-        await flushSerial();
       }
+      return !cut;
+    });
+    if (cut) return;
+    // Every subcategory was tried: the store is finished once its products are written. Failed ones are tried again in
+    // the next passes (the finished ones are skipped then), at most MAX_STORE_TRIES times.
+    const meta = { branchId: store.branchId, storeUrl: store.storeUrl, aid: store.aid };
+    const tries = Number(refresh.metaOf(unit)?.tries ?? 0) + 1;
+    if (failed && tries < MAX_STORE_TRIES) {
+      logger.warn(`[grocery-crawl] store ${store.branchId}: ${failed} subcategories failed — trying them again next pass`);
+      pendingProgress.push(() => refresh.remember(unit, { ...meta, tries }));
+    } else {
+      pendingProgress.push(() => refresh.done(unit, meta));
     }
-    // Whole store done (not cut short by the cap or a stop): save its products, then remember it as refreshed
-    if (!cut) {
-      await flushSerial(true);
-      refresh.done(unit, { branchId: store.branchId, storeUrl: store.storeUrl, aid: store.aid });
-      await refresh.save();
-    }
+    // Written now rather than with the next full batch, so a restart does not lose a finished store
+    const written = enqueue();
+    if (pendingBatches > MAX_PENDING_BATCHES) await written;
   };
 
   const pending = [...stores.values()];
@@ -341,8 +406,7 @@ export async function crawlTalabatGrocery(opts: GroceryCrawlOptions = {}): Promi
     }
   }));
 
-  await flushChain;
-  await flush(true);
+  await enqueue();
   logger.log(`[grocery-crawl] done — stores ${p.storesCrawled}/${p.storesFound}, items seen ${p.itemsSeen} (${p.uniqueItems} unique), resumed subcategories ${p.subcategoriesResumed}, pushed ${p.productsPushed}, requests ${p.requests}${p.capReached ? ' (CAP REACHED)' : ''}${p.stopped ? ' (STOPPED)' : ''}`);
   return p;
 }
