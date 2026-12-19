@@ -84,8 +84,8 @@ describe('Carrefour Now parser (real fixtures)', () => {
 
 describe('Carrefour Now config', () => {
   test('0-based page URLs', () => {
-    assert.equal(carrefourNowCategoryUrl('F1650000'), 'https://www.carrefouruae.com/mafuae/en/c/F1650000?currentPage=0');
-    assert.equal(carrefourNowCategoryUrl('F1650000', 2), 'https://www.carrefouruae.com/mafuae/en/c/F1650000?currentPage=2');
+    assert.equal(carrefourNowCategoryUrl('F1650000'), 'https://www.carrefouruae.com/mafuae/en/c/F1650000?currentPage=0&pageSize=60');
+    assert.equal(carrefourNowCategoryUrl('F1650000', 2), 'https://www.carrefouruae.com/mafuae/en/c/F1650000?currentPage=2&pageSize=60');
   });
   test('product URL from relative card path', () => {
     assert.equal(
@@ -197,7 +197,7 @@ describe('Carrefour Now collector (stubbed fetch)', () => {
 });
 
 describe('Carrefour Now run job (stubbed fetch + push)', () => {
-  const fetchHtml = async (url: string) => (url.endsWith('currentPage=0') ? FTG_P2 : FTG_P3_EMPTY);
+  const fetchHtml = async (url: string) => (url.includes('currentPage=0&') ? FTG_P2 : FTG_P3_EMPTY);
   const categories = [{ code: 'F1650000', subCategory: 'Bakery' }];
 
   test('dry run never pushes', async () => {

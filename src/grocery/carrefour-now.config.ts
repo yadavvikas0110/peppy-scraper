@@ -27,6 +27,8 @@ export interface CarrefourNowCategory {
   subCategory: string;
   /** Human label (logs only). */
   name?: string;
+  /** Skip marketplace products (other sellers, delivered by courier): most of the household and beauty listings */
+  ownOnly?: boolean;
 }
 
 // Subcategories use the Groceries taxonomy in src/config/taxonomy.ts (frozen → Pantry & Staples, as noon).
@@ -48,10 +50,27 @@ export const CARREFOUR_NOW_CATEGORIES: CarrefourNowCategory[] = [
   { code: 'tea-coffee-express', subCategory: 'Beverages', name: 'Tea & Coffee' },
   { code: 'F1500000', subCategory: 'Beverages', name: 'Beverages' },
   { code: 'F1600000', subCategory: 'General', name: 'Fresh Food (meat, dairy, bakery, deli)' },
-  { code: 'F1700000', subCategory: 'Pantry & Staples', name: 'Food Cupboard (pantry, snacks, sweets)' },
+  // Food Cupboard (F1700000, ~6,900 products) is longer than a listing can be paged, so its children are read instead
+  { code: 'F1730000', subCategory: 'Snacks', name: 'Chips, Dips & Snacks' },
+  { code: 'F1740000', subCategory: 'Snacks', name: 'Chocolate & Confectionery' },
+  { code: 'F1710000', subCategory: 'Snacks', name: 'Biscuits & Crackers' },
+  { code: 'F1780000', subCategory: 'Snacks', name: 'Nuts, Dates & Dried Fruits' },
+  { code: 'F1760000', subCategory: 'Pantry & Staples', name: 'Cooking Ingredients' },
+  { code: 'F1714000', subCategory: 'Pantry & Staples', name: 'Tins, Jars & Packets' },
+  { code: 'F1701300', subCategory: 'Pantry & Staples', name: 'Baking Essentials' },
+  { code: 'F1701200', subCategory: 'Pantry & Staples', name: 'Rice, Pasta & Pulses' },
+  { code: 'F1770000', subCategory: 'Pantry & Staples', name: 'Jams, Honey & Spreads' },
+  { code: 'F1750000', subCategory: 'Pantry & Staples', name: 'Sauces & Dressings' },
+  { code: 'F1720000', subCategory: 'Pantry & Staples', name: 'Breakfast Cereals & Bars' },
+  { code: 'F1790000', subCategory: 'Pantry & Staples', name: 'World Specialities' },
   { code: 'F6000000', subCategory: 'Pantry & Staples', name: 'Frozen Food' },
   { code: 'F1000000', subCategory: 'Baby', name: 'Baby Products' },
   { code: 'NF3030000', subCategory: 'Household', name: 'Disposables' },
+  // Children of Cleaning & Household (NF3000000) and Beauty & Personal Care (NF2000000), found live 19 Dec 2026
+  ...['NF3010000', 'NF3020000', 'NF3040000', 'NF3050000', 'NF3060000', 'NF3070000', 'NF3080000', 'NF3090000', 'NF3100000']
+    .map(code => ({ code, subCategory: 'Household', name: 'Cleaning & Household', ownOnly: true })),
+  ...['NF2010000', 'NF2011000', 'NF2020000', 'NF2030000', 'NF2040000', 'NF2050000', 'NF2070000', 'NF2080000', 'NF2100000']
+    .map(code => ({ code, subCategory: 'General', name: 'Beauty & Personal Care', ownOnly: true })),
 ];
 
 /**
@@ -73,9 +92,12 @@ export function resolveCarrefourNowCategories(env: NodeJS.ProcessEnv = process.e
   return CARREFOUR_NOW_CATEGORIES;
 }
 
-/** Listing URL for a category page. `page` is 0-based, exactly as Carrefour's currentPage. */
+/**
+ * Listing URL for a category page. `page` is 0-based, exactly as Carrefour's currentPage. pageSize is asked for because
+ * the site's default dropped from 60 to 28 (19 Dec 2026), which doubled the credits per product.
+ */
 export function carrefourNowCategoryUrl(code: string, page = 0): string {
-  return `${CARREFOUR_NOW_ORIGIN}${CARREFOUR_NOW_LOCALE_PATH}/c/${encodeURIComponent(code)}?currentPage=${page}`;
+  return `${CARREFOUR_NOW_ORIGIN}${CARREFOUR_NOW_LOCALE_PATH}/c/${encodeURIComponent(code)}?currentPage=${page}&pageSize=60`;
 }
 
 /** Absolute product URL from a card's relative productUrl ("/mafuae/en/<slug>/p/<id>"). */
@@ -95,7 +117,9 @@ export const CARREFOUR_NOW_CRAWL_DEFAULTS = {
   maxRequests: process.env.CARREFOUR_NOW_MAX_REQUESTS ? Number(process.env.CARREFOUR_NOW_MAX_REQUESTS) : Infinity,
   /** Categories read at once (all 14 by default). */
   concurrency: Math.max(1, num(process.env.CARREFOUR_NOW_CONCURRENCY, 14)),
-  /** Safety cap on pages per category (Frozen Food alone is 20 pages of 60). */
+  /** Categories collected and saved together: a stop or crash loses at most this many */
+  categoriesPerSave: 8,
+  /** Cap on pages per category. Page 90 still lists products, page 110 does not, whatever totalPages says. */
   maxPagesPerCategory: num(process.env.CARREFOUR_NOW_MAX_PAGES, 100),
   /** Polite delay between page requests (ms). */
   requestDelayMs: num(process.env.GROCERY_REQUEST_DELAY_MS, 400),

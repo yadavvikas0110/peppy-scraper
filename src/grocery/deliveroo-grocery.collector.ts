@@ -12,13 +12,16 @@ import {
   DELIVEROO_STOP_FILE,
 } from '../utils/stop-signal';
 import { BundledProduct } from '../parsers/types';
-import { parseDeliverooGrocery } from './deliveroo-grocery.parser';
+import { forEachLimit } from '../utils/for-each-limit';
+import { deliverooCategoryIds, parseDeliverooGrocery } from './deliveroo-grocery.parser';
 import { itemToBundle, itemUrl } from './talabat-grocery.collector';
 import {
   DELIVEROO_CRAWL_DEFAULTS,
   DELIVEROO_PILOT_STORES,
   DELIVEROO_RETAILER_ID,
   DELIVEROO_RETAILER_NAME,
+  resolveDeliverooStores,
+  type DeliverooStore,
 } from './deliveroo-grocery.config';
 
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
@@ -45,8 +48,25 @@ export function ensureEnglish(url: string): string {
   }
 }
 
+const asStore = (s: string | DeliverooStore): DeliverooStore =>
+  typeof s === 'string' ? { url: s, retailerId: DELIVEROO_RETAILER_ID, retailerName: DELIVEROO_RETAILER_NAME } : s;
+
+/** Refresh-state unit of a store. Not "store:": that one was marked done when only the front page had been read. */
+export const deliverooUnit = (url: string) => `aisles:${url}`;
+
+function aisleUrl(storeUrl: string, categoryId: string): string {
+  const u = new URL(storeUrl);
+  u.searchParams.set('category_id', categoryId);
+  return u.toString();
+}
+
 export interface DeliverooCollectOptions {
+  /** Most products to collect */
   max?: number;
+  /** Most page requests (default DELIVEROO_MAX_REQUESTS) */
+  maxRequests?: number;
+  /** Checked before each page; returning true stops the crawl */
+  shouldStop?: () => boolean;
   fetchHtml?: (url: string) => Promise<string>;
   logger?: Pick<Console, 'log' | 'warn'>;
   now?: Date;
@@ -57,19 +77,21 @@ export interface DeliverooCollectOptions {
 export interface DeliverooCollectResult {
   bundles: BundledProduct[];
   storesFetched: number;
+  requests: number;
   itemsSeen: number;
   warnings: string[];
 }
 
 /**
- * Crawl a set of Deliveroo (Hop) grocery store menus → BundledProducts tagged "Groceries".
- * One Bright Data Unlocker request per store menu (server-rendered __NEXT_DATA__). Dedupes by SKU.
+ * Crawl a set of Deliveroo grocery stores → BundledProducts tagged "Groceries": the menu page gives the aisles, then
+ * each aisle is read (1 credit per page, server-rendered __NEXT_DATA__). Dedupes by SKU.
  */
 export async function collectDeliverooGrocery(
-  storeUrls: string[] = DELIVEROO_PILOT_STORES,
+  stores: Array<string | DeliverooStore> = DELIVEROO_PILOT_STORES,
   opts: DeliverooCollectOptions = {},
 ): Promise<DeliverooCollectResult> {
-  const max = opts.max ?? DELIVEROO_CRAWL_DEFAULTS.maxRequests;
+  const max = opts.max ?? Infinity;
+  const maxRequests = opts.maxRequests ?? DELIVEROO_CRAWL_DEFAULTS.maxRequests;
   const fetchHtml = opts.fetchHtml ?? (scrapeDoEnabledFor('deliveroo') ? fetchGroceryPageViaScrapeDo : fetchHTMLViaUnlocker);
   const logger = opts.logger ?? console;
   const observedAt = (opts.now ?? new Date()).toISOString();
@@ -81,26 +103,50 @@ export async function collectDeliverooGrocery(
   let storesFetched = 0;
   let itemsSeen = 0;
 
-  for (const storeUrl of storeUrls) {
-    if (bundles.length >= max) break;
-    const url = ensureEnglish(storeUrl);
-    if (refresh.isFresh(`store:${url}`)) continue;
-    let html: string;
-    try {
-      html = await fetchHtml(url);
-      storesFetched++;
-    } catch (e: any) {
-      warnings.push(`fetch failed for ${url}: ${e?.message ?? e}`);
-      logger.warn(`[deliveroo] fetch failed: ${url} — ${e?.message ?? e}`);
-      continue;
-    }
+  let requests = 0;
 
-    const parsed = parseDeliverooGrocery(html, url);
-    warnings.push(...parsed.warnings.map(w => `${url}: ${w}`));
-    itemsSeen += parsed.items.length;
+  for (const store of stores.map(asStore)) {
+    if (bundles.length >= max || requests >= maxRequests || opts.shouldStop?.()) break;
+    const url = ensureEnglish(store.url);
+    if (refresh.isFresh(deliverooUnit(url))) continue;
+    let complete = true;
+    const readPage = async (pageUrl: string): Promise<string | null> => {
+      if (requests >= maxRequests || opts.shouldStop?.()) { complete = false; return null; }
+      requests++;
+      try {
+        return await fetchHtml(pageUrl);
+      } catch (e: any) {
+        complete = false;
+        warnings.push(`fetch failed for ${pageUrl}: ${e?.message ?? e}`);
+        logger.warn(`[deliveroo] fetch failed: ${pageUrl} — ${e?.message ?? e}`);
+        return null;
+      } finally {
+        if (DELIVEROO_CRAWL_DEFAULTS.requestDelayMs > 0) await sleep(DELIVEROO_CRAWL_DEFAULTS.requestDelayMs);
+      }
+    };
 
-    for (const item of parsed.items) {
-      if (bundles.length >= max) break;
+    const front = await readPage(url);
+    if (front === null) continue;
+    storesFetched++;
+    const first = parseDeliverooGrocery(front, url);
+    warnings.push(...first.warnings.map(w => `${url}: ${w}`));
+    const items = [...first.items];
+    const aisles = deliverooCategoryIds(front);
+    await forEachLimit(aisles, DELIVEROO_CRAWL_DEFAULTS.concurrency, async id => {
+      const pageUrl = aisleUrl(url, id);
+      const html = await readPage(pageUrl);
+      if (html !== null) {
+        const parsed = parseDeliverooGrocery(html, pageUrl);
+        if (!parsed.items.length) warnings.push(`${pageUrl}: no items`);
+        items.push(...parsed.items);
+      }
+      return true;
+    });
+    itemsSeen += items.length;
+
+    const before = bundles.length;
+    for (const item of items) {
+      if (bundles.length >= max) { complete = false; break; }
       if (item.sku) {
         if (seenSku.has(item.sku)) continue;
         seenSku.add(item.sku);
@@ -108,25 +154,24 @@ export async function collectDeliverooGrocery(
       const bundle = itemToBundle(item, {
         subCategory: 'Groceries',
         tags: ['grocery', 'groceries', 'deliveroo'],
-        retailerId: DELIVEROO_RETAILER_ID,
-        retailerName: DELIVEROO_RETAILER_NAME,
+        retailerId: store.retailerId,
+        retailerName: store.retailerName,
         sourceUrl: itemUrl(url, item), // unique per item so distinct SKUs aren't collapsed
         observedAt,
       });
       if (bundle) bundles.push(bundle);
     }
-    if (parsed.items.length && bundles.length < max) refresh.done(`store:${url}`);
-    logger.log(`[deliveroo] ${url} → ${parsed.items.length} items (${bundles.length}/${max} collected)`);
-    if (DELIVEROO_CRAWL_DEFAULTS.requestDelayMs > 0) await sleep(DELIVEROO_CRAWL_DEFAULTS.requestDelayMs);
+    if (items.length && complete) refresh.done(deliverooUnit(url));
+    logger.log(`[deliveroo] ${store.retailerName}: ${aisles.length} aisles, ${bundles.length - before} products (${url})`);
   }
 
-  return { bundles, storesFetched, itemsSeen, warnings };
+  return { bundles, storesFetched, requests, itemsSeen, warnings };
 }
 
 export interface DeliverooRunOptions {
   dryRun?: boolean;
   max?: number;
-  storeUrls?: string[];
+  storeUrls?: Array<string | DeliverooStore>;
   logger?: Pick<Console, 'log' | 'warn' | 'error'>;
 }
 
@@ -155,25 +200,36 @@ export async function runDeliverooGroceryJob(opts: DeliverooRunOptions = {}): Pr
   clearStopSignal(DELIVEROO_STOP_FILE);
   try {
     const refresh = dryRun ? undefined : await loadRefreshTracker('deliveroo');
-    const { bundles, storesFetched, itemsSeen, warnings } = await collectDeliverooGrocery(
-      opts.storeUrls ?? DELIVEROO_PILOT_STORES,
-      { max: opts.max, logger, refresh },
-    );
-    if (refresh?.skipped) logger.log(`[deliveroo] skipped ${refresh.skipped} store(s) refreshed within ${refresh.hours} h`);
-    logger.log(`[deliveroo] ${storesFetched} stores, ${itemsSeen} items → ${bundles.length} bundles, dryRun=${dryRun}`);
-    for (const w of warnings.slice(0, 20)) logger.warn(`[deliveroo] warn: ${w}`);
-
-    let productsPushed = 0;
-    if (!dryRun && bundles.length) {
-      const res: any = await pushGroceryToDatabase(bundles);
-      productsPushed = (res.mongoInserted ?? 0) + (res.mongoUpdated ?? 0);
+    const total: DeliverooRunResult = { storesFetched: 0, itemsSeen: 0, productsPushed: 0, bundles: 0, warnings: [] };
+    const max = opts.max ?? Infinity;
+    const stopped = () => stopFileSet(DELIVEROO_STOP_FILE);
+    let requests = 0;
+    // Saved store by store, so products appear early and a crash loses one store at most
+    for (const store of opts.storeUrls ?? resolveDeliverooStores()) {
+      if (stopped() || total.bundles >= max) break;
+      const part = await collectDeliverooGrocery([store], {
+        max: max - total.bundles, maxRequests: DELIVEROO_CRAWL_DEFAULTS.maxRequests - requests, logger, refresh, shouldStop: stopped,
+      });
+      requests += part.requests;
+      total.storesFetched += part.storesFetched;
+      total.itemsSeen += part.itemsSeen;
+      total.bundles += part.bundles.length;
+      total.warnings.push(...part.warnings);
+      if (!part.bundles.length) continue;
+      if (dryRun) {
+        logger.log(`[deliveroo] DRY RUN — ${part.bundles.length} products NOT pushed`);
+        for (const b of part.bundles.slice(0, 3)) logger.log(`   • ${b.name} — ${b.retailers[0]?.currency} ${b.retailers[0]?.price}`);
+        continue;
+      }
+      const res: any = await pushGroceryToDatabase(part.bundles);
+      total.productsPushed += (res.mongoInserted ?? 0) + (res.mongoUpdated ?? 0);
       logger.log(`[deliveroo] pushed: ${res.mongoInserted ?? 0} new, ${res.mongoUpdated ?? 0} updated`);
       await refresh?.save();
-    } else if (dryRun) {
-      logger.log(`[deliveroo] DRY RUN — ${bundles.length} products NOT pushed`);
-      for (const b of bundles.slice(0, 10)) logger.log(`   • ${b.name} — ${b.retailers[0]?.currency} ${b.retailers[0]?.price}`);
     }
-    return { storesFetched, itemsSeen, productsPushed, bundles: bundles.length, warnings };
+    if (refresh?.skipped) logger.log(`[deliveroo] skipped ${refresh.skipped} store(s) refreshed within ${refresh.hours} h`);
+    logger.log(`[deliveroo] ${total.storesFetched} stores, ${requests} pages, ${total.itemsSeen} items → ${total.bundles} bundles, dryRun=${dryRun}`);
+    for (const w of total.warnings.slice(0, 20)) logger.warn(`[deliveroo] warn: ${w}`);
+    return total;
   } finally {
     releaseLock(DELIVEROO_LOCK_FILE);
     clearStopSignal(DELIVEROO_STOP_FILE);

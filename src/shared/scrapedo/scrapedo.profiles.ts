@@ -80,10 +80,11 @@ export const SCRAPE_DO_PROFILES: Record<string, PlatformProfile> = {
   talabat: { name: 'Talabat', hosts: /(^|\.)talabat\.com$/, listing: STANDARD, product: STANDARD },
   // deliveroo.ae: grocery (HOP) and dining — plain timed out for restaurants, UAE IP worked (1 credit)
   deliveroo: { name: 'Deliveroo', hosts: /(^|\.)deliveroo\.ae$/, listing: [uae(), residential()], product: [uae(), residential()] },
-  // minutes.noon.com: location-gated app, needs a browser with a UAE exit
+  // minutes.noon.com: a plain UAE request already carries the whole page's products (measured 19 Dec 2026, 1 credit);
+  // the browser is the fallback
   'noon-minutes': {
     name: 'Noon Minutes', hosts: /(^|\.)minutes\.noon\.com$/,
-    listing: [browser({ waitSelector: 'a[href*="/now-product/"]' }), browserResidential({ waitSelector: 'a[href*="/now-product/"]' })],
+    listing: [uae(), browser({ waitSelector: 'a[href*="/now-product/"]' }), browserResidential({ waitSelector: 'a[href*="/now-product/"]' })],
     product: [browser(), browserResidential()],
   },
 };

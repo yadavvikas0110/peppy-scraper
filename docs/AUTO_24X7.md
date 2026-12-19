@@ -59,6 +59,6 @@ By hand (same code, one pass): `node dist/src/shopping/shopping-bulk.cli.js`, `n
 
 Platforms per module (Priority 1):
 
-* Grocery: Talabat Mart, noon Minutes, Deliveroo Hop, Carrefour Now (`carrefour-now`, ~10 credits per listing page of ~60 products; cap with `CARREFOUR_NOW_MAX_REQUESTS`).
+* Grocery: Talabat Mart; noon Minutes (every page of every category, 1 credit per page of 200 products); Deliveroo (every aisle of the three HOP stores and of the supermarkets in `DELIVEROO_PARTNER_STORES`, 1 credit per aisle; a supermarket's offers are stored as their own retailer, e.g. `deliveroo-spinneys`); Carrefour Now (`carrefour-now`, ~10 credits per listing page of ~60 products; cap with `CARREFOUR_NOW_MAX_REQUESTS`). All but Talabat save as they go.
 * Dining: Deliveroo, Talabat, Careem (`careem`, 1 credit per menu page), noon Food (`noon-food`, menu from noon's own JSON API by POST, ~10 credits per language).
 * Not possible from the public web (app-only or location-gated): Careem Quik and Amazon Now (grocery), Keeta menus (dining; its listing parser exists for coverage only).

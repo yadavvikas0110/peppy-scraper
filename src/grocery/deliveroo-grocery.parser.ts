@@ -85,6 +85,20 @@ function readItems(root: Record<string, any>, warnings: string[]): TalabatGrocer
 }
 
 /**
+ * Category ids of a store menu ("#AISLE-menus.l1.fruit", "986451563"…). The menu page itself only carries a few items of
+ * each; `&category_id=<id>` on the same URL returns all of them (verified 19 Dec 2026: 202 items → 195 in Snacks alone).
+ */
+export function deliverooCategoryIds(html: string): string[] {
+  try {
+    const root = JSON.parse(cheerio.load(html)(NEXT_DATA_SELECTOR).first().text())?.props?.initialState?.menuPage?.menu?.metas?.root;
+    const ids: string[] = (Array.isArray(root?.categories) ? root.categories : []).map((c: any) => c?.id).filter((id: unknown): id is string => typeof id === 'string' && !!id);
+    return [...new Set(ids)].filter(id => id !== '#AISLE-OFFERS' && id !== '#AISLE-FRESHNESS-PROMISE'); // repeats of other aisles
+  } catch {
+    return [];
+  }
+}
+
+/**
  * Pure Deliveroo grocery-page parser: HTML in, store + products out. Never fetches, never persists.
  * Returns an empty item list (with a warning) when the __NEXT_DATA__ menu payload is missing.
  */
