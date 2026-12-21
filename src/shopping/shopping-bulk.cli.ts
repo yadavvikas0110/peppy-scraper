@@ -35,6 +35,7 @@ import { isOwnS3Url } from '../utils/s3.util';
 import { createMongoImageMap, createS3Rehoster } from '../services/shopping-images';
 import { scrapeDoImageUsage } from '../services/scrapedo-images';
 import { scrapeDoEnabledFor, scrapeDoUsage } from '../services/scrapedo-transport';
+import { closeSharedCrawl, crawlUsage, startSharedCrawl, takeJobLock } from '../shared/crawl/page-fetcher';
 import { fetchScrapeDoAccountInfo } from '../dining/bulk/bulk.credits';
 import {
   acquireLock, clearStopSignal, releaseLock, shouldStop as stopFileExists,
@@ -234,6 +235,7 @@ async function main(): Promise<number> {
   if (categories.length > sorted.length) console.log(`[bulk] + ${categories.length - sorted.length} price-band searches (${bandSpec})`);
   if (!categories.length) throw new Error('Nothing to run: no category matches the filters');
   if (args.list) { printPlan(categories, process.env); return 0; }
+  startSharedCrawl();
   const scale = scaleSettings(args);
   console.log(`[bulk] writes ${scale.writeConcurrency} at a time; images ${scale.asyncImages ? 'uploaded in the background' : 'uploaded before each write'}; ` +
     `search priority ${scale.prioritize ? 'on' : 'off'}; paging stops below ${Math.round(scale.minNewShare * 100)}% new for ${scale.lowYieldPages} page(s)`);
@@ -333,6 +335,14 @@ async function main(): Promise<number> {
   }
 
   if (!acquireLock('shopping-bulk', SHOPPING_BULK_LOCK_FILE)) return 2;
+  // The lock file only knows this server. The parts of a run split with --shard may work side by side.
+  const jobLock = await takeJobLock('shopping-bulk', platforms.map(p => (shard ? `${p}.shard-${shard.index}-of-${shard.total}` : p)))
+    .catch(e => { releaseLock(SHOPPING_BULK_LOCK_FILE); throw e; });
+  if (!jobLock) {
+    console.warn('[bulk] another server is running this for at least one of the platforms — not starting');
+    releaseLock(SHOPPING_BULK_LOCK_FILE);
+    return 2;
+  }
   clearStopSignal(SHOPPING_BULK_STOP_FILE);
   let interrupted = 0;
   const onSignal = () => {
@@ -343,7 +353,7 @@ async function main(): Promise<number> {
   process.on('SIGINT', onSignal);
   process.on('SIGTERM', onSignal);
 
-  const stop = () => interrupted > 0 || stopFileExists(SHOPPING_BULK_STOP_FILE);
+  const stop = () => interrupted > 0 || jobLock.lost || stopFileExists(SHOPPING_BULK_STOP_FILE);
   const trigger = process.env.pm_id !== undefined || process.env.SHOPPING_BULK_TRIGGER === 'cron' ? 'cron' : 'manual';
   const chunks = chunkList(categories, args.chunk > 0 ? args.chunk : categories.length);
   const runChunk = (list: CatalogCategory[], chunkRehoster: typeof rehoster) => runShoppingBulk({
@@ -371,6 +381,7 @@ async function main(): Promise<number> {
       env: process.env,
       log: console,
       scrapeDoUsage: () => ({ ...scrapeDoUsage(), images: { ...scrapeDoImageUsage } }),
+      crawlUsage,
       mustUploadImageNow: url => needsScrapeDoForImage(url),
       ...(queryStats ? { recordQuery: (key: string, o: Parameters<NonNullable<typeof queryStats>['record']>[1]) => queryStats!.record(key, o) } : {}),
     });
@@ -380,6 +391,7 @@ async function main(): Promise<number> {
     // Scrape.do counters are process-wide: each chunk stores only what it added.
     const statuses: BulkRunReport['status'][] = [];
     let usageBefore: unknown = { ...scrapeDoUsage(), images: { ...scrapeDoImageUsage } };
+    let crawlBefore = crawlUsage();
     for (const [i, list] of chunks.entries()) {
       if (stop()) { statuses.push('stopped'); break; }
       if (chunks.length > 1) console.log(`[bulk] chunk ${i + 1}/${chunks.length}: ${list.length} categories`);
@@ -393,6 +405,9 @@ async function main(): Promise<number> {
       const usageAfter = report.scrapeDo;
       report.scrapeDo = usageDelta(usageAfter, usageBefore);
       usageBefore = usageAfter;
+      const crawlAfter = report.crawl;
+      report.crawl = usageDelta(crawlAfter, crawlBefore);
+      crawlBefore = crawlAfter ?? crawlBefore;
       // PM2 (24/7 mode) sets pm_id; a run started by hand is "manual". A dry run writes nothing — not even
       // statistics, which would add its scraped counts and credits to the day's dashboard figures.
       if (!args.dryRun) await storeStats(report, trigger);
@@ -411,6 +426,8 @@ async function main(): Promise<number> {
     }
     releaseLock(SHOPPING_BULK_LOCK_FILE);
     clearStopSignal(SHOPPING_BULK_STOP_FILE);
+    await jobLock.release();
+    await closeSharedCrawl().catch(() => {});
     await closeMongo().catch(() => {});
   }
 }

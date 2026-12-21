@@ -9,6 +9,8 @@
  * SCRAPE_DO_SITES no longer narrows the list: an old narrow value on a server left the shopping sites on a
  * dead Bright Data account (Dec 2026: 111/113 daily queries failed with Bright Data 401/403).
  * This module never imports Bright Data.
+ * Scrape.do can be replaced per platform by our own HTTP client (CRAWL_PROVIDER, see shared/crawl/crawl.config.ts);
+ * the "ViaScrapeDo" names stay until the migration is done.
  *
  * Every fetch goes through the per-platform profiles and retry rules (shared/scrapedo/), and is
  * validated with OUR parser before it counts as a success, so a cheap option that returns a page
@@ -33,7 +35,8 @@ import { parseLandmark, parseLandmarkSearch } from '../parsers/landmark.parser';
 import { parseOunass, parseOunassSearch } from '../parsers/ounass.parser';
 import { fillFromJsonLd } from '../parsers/jsonld';
 import { profileForUrl, SCRAPE_DO_PROFILES } from '../shared/scrapedo/scrapedo.profiles';
-import { ProfiledFetcher, sharedProfiledFetcher } from '../shared/scrapedo/scrapedo.fetcher';
+import { PageFetcher, sharedPageFetcher } from '../shared/crawl/page-fetcher';
+import { sharedProfiledFetcher } from '../shared/scrapedo/scrapedo.fetcher';
 
 export const SCRAPE_DO_PLATFORM_KEYS = Object.keys(SCRAPE_DO_PROFILES);
 
@@ -102,31 +105,33 @@ export interface ListingFetchOptions {
    * reported as a parser failure.
    */
   allowEmpty?: boolean;
+  /** Crawl settings to use when the host is shared by two pipelines (default: by host) */
+  platform?: string;
 }
 
 /** Search / category listing page: usable when our search parser finds product links. */
 export async function fetchListingViaScrapeDo(
   url: string,
-  fetcher: ProfiledFetcher = sharedProfiledFetcher(),
+  fetcher: PageFetcher = sharedPageFetcher(),
   options: ListingFetchOptions = {},
 ): Promise<string> {
   const key = profileForUrl(url)?.key ?? 'default';
   const parse = SEARCH_PARSERS[key];
   const hasLinks = parse ? (h: string, u: string) => parse(h, u).length > 0 : (h: string) => h.length > 5000;
   const isUsable = options.allowEmpty ? (h: string, u: string) => hasLinks(h, u) || isCompleteEmptyListing(h) : hasLinks;
-  const res = await fetcher.fetch(url, { kind: 'listing', isUsable });
+  const res = await fetcher.fetch(url, { kind: 'listing', isUsable, platform: options.platform });
   return res.html;
 }
 
 /** Product page → ProductData via our site parser, gaps filled from the page's JSON-LD. */
-export async function scrapeProductViaScrapeDo(url: string, fetcher: ProfiledFetcher = sharedProfiledFetcher()): Promise<ProductData> {
+export async function scrapeProductViaScrapeDo(url: string, fetcher: PageFetcher = sharedPageFetcher()): Promise<ProductData> {
   const key = profileForUrl(url)?.key ?? 'default';
   const res = await fetcher.fetch(url, { kind: 'product', isUsable: (h, u) => isProductPage(parseProduct(key, h, u)) });
   return { ...parseProduct(key, res.html, res.finalUrl || url), productUrl: url };
 }
 
 /** Grocery pages (Talabat Mart, Deliveroo HOP, Noon Minutes): usable when the page carries its data. */
-export async function fetchGroceryPageViaScrapeDo(url: string, fetcher: ProfiledFetcher = sharedProfiledFetcher()): Promise<string> {
+export async function fetchGroceryPageViaScrapeDo(url: string, fetcher: PageFetcher = sharedPageFetcher()): Promise<string> {
   const key = profileForUrl(url)?.key;
   const isUsable = key === 'noon-minutes'
     ? (h: string) => h.includes('/now-product/')
@@ -136,7 +141,7 @@ export async function fetchGroceryPageViaScrapeDo(url: string, fetcher: Profiled
 }
 
 /** XML sitemaps (Carrefour product discovery). */
-export async function fetchSitemapViaScrapeDo(url: string, fetcher: ProfiledFetcher = sharedProfiledFetcher()): Promise<string> {
+export async function fetchSitemapViaScrapeDo(url: string, fetcher: PageFetcher = sharedPageFetcher()): Promise<string> {
   const res = await fetcher.fetch(url, { kind: 'listing', isUsable: h => /<(urlset|sitemapindex)\b/i.test(h) || h.includes('<loc>') });
   return res.html;
 }

@@ -22,11 +22,16 @@ export function shouldStop(stopFile: string = STOP_FILE): boolean {
   return fs.existsSync(stopFile);
 }
 
+export function requestStop(stopFile: string = STOP_FILE): void {
+  fs.mkdirSync(path.dirname(stopFile), { recursive: true });
+  fs.writeFileSync(stopFile, JSON.stringify({ requestedAt: new Date().toISOString() }));
+}
+
 export function clearStopSignal(stopFile: string = STOP_FILE): void {
   try { fs.unlinkSync(stopFile); } catch {}
 }
 
-export type LockMode = 'full' | 'demo' | 'grocery' | 'shopping-bulk' | 'dining-auto';
+export type LockMode = 'full' | 'demo' | 'grocery' | 'shopping-bulk' | 'dining-auto' | 'crawl-trial' | 'crawl-local';
 
 export interface LockInfo { pid: number; startedAt: string; mode?: LockMode; host?: string }
 
@@ -56,7 +61,7 @@ export function isLockHeld(lock: LockInfo | null, host: string = os.hostname()):
 }
 
 /** Script name each CLI-run pipeline's process carries in its command line. */
-const LOCK_SCRIPT: Partial<Record<LockMode, string>> = { 'shopping-bulk': 'shopping-bulk.cli', 'dining-auto': 'dining-auto.cli' };
+const LOCK_SCRIPT: Partial<Record<LockMode, string>> = { 'shopping-bulk': 'shopping-bulk.cli', 'dining-auto': 'dining-auto.cli', 'crawl-trial': 'trial.cli', 'crawl-local': 'local-test.cli' };
 
 export function acquireLock(mode: LockMode = 'full', lockFile: string = LOCK_FILE): boolean {
   try {

@@ -48,7 +48,7 @@ Category page (categoryKey) or search → link collection → per-product scrape
 - **Browser sessions / blocked sites**: one Bright Data Scraping Browser session per hostname (a shared session hits `navigate_domains_limit`). `src/config/transport-policy.ts` lists sites without an authorized data source — currently **Noon** (Bright Data refuses it: robots.txt/KYC). `/scrape-bulk` refuses such sites with 422 unless `allowPartial: true`; the cron runs the other sites and reports the run as partial (never success). Set `BRIGHT_DATA_APPROVED_SITES=noon` only once Bright Data approves access. A host refused mid-run is reported `unsupported`. Anti-bot block pages are retried on a fresh session.
 - **Checkpoint system / job status**: each job reports per-site `complete | failed | unsupported | stopped` and a job status (`complete` only if every requested site completed). Jobs resume from `output/checkpoints/{jobId}.json`; checkpoints and cron state older than `CHECKPOINT_MAX_AGE_HOURS` / `CRON_STATE_MAX_AGE_HOURS` (default 20) are discarded. A stop signal keeps the checkpoint and cron state, publishes nothing, skips stale expiry and reports the run as not successful. Uncertain cross-retailer matches (price ratio > 2×, near-miss titles) stay unmatched and are listed in the job output's `matchReviews`.
 - **Taxonomy**: `broadCategory` + `subCategory` stamped on each product at scrape time; `inferTaxonomy()` as fallback regex. Every pair used in `QUERIES` must exist in `src/config/taxonomy.ts` (enforced by `test/ecommerce/config.test.ts`).
-- **Auth**: set `SCRAPER_API_KEY` (same value in peppy-be) to require `x-api-key` on every route except `/`, and `?key=` on `/ws/logs`. Unset = open (a startup warning is logged).
+- **Auth**: set `SCRAPER_API_KEY` (same value in peppy-be) to require `x-api-key` on every route except `/`, and `?key=` on `/ws/logs`. Unset = every route except `/` answers 503 (an error is logged at startup). Local development can opt out with `NODE_ENV=development` + `SCRAPER_ALLOW_UNAUTHENTICATED=true`, which also limits the service to 127.0.0.1.
 
 ### Shopping worker (Amazon UAE, 24/7)
 Scheduled discovery (24 h per query) + price/stock refresh (12 h) with a Mongo scheduler lock, daily Bright Data budget, persistent job records and resume. See `docs/SHOPPING_WORKER.md` (commands: `npm run shopping:*`; PM2/systemd templates in `deploy/`). Do not run it alongside `ENABLE_CRON=true`.
@@ -70,7 +70,7 @@ OPENAI_API_KEY=...
 BRIGHTDATA_...=...
 PEPPY_BE_URL=https://api.peppy.ae
 CHROMA_API_KEY / CHROMA_TENANT / CHROMA_DATABASE=...   # optional
-SCRAPER_API_KEY=...        # shared with peppy-be; enables endpoint auth
+SCRAPER_API_KEY=...        # REQUIRED; shared with peppy-be. Without it every endpoint except / answers 503
 MONGODB_DB=...             # optional; defaults to the database in MONGODB_URI
 ```
 

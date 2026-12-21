@@ -7,9 +7,17 @@
  *
  * Daily per platform: links found, products scraped, pages failed, Scrape.do credits (pages + images).
  * Daily "_all": runs, categories, products written (new / updated / merged), cross-platform comparisons,
- * images uploaded / failed, credits. Products are written once per category for all platforms together,
+ * images uploaded / failed, credits.
+ *
+ * Every row can also hold `fetch.<provider>` ("internal-http", "scrape-do"): pages, requests, 403s, 429s, timeouts,
+ * retries, fallbacks, response time and budget, counted the same way for both (shared/crawl/crawl.metrics.ts). Added
+ * Dec 2026 next to the older fields, whose meaning is unchanged: `credits` and `pages` count Scrape.do only.
+ *
+ * Products are written once per category for all platforms together,
  * so new/updated counts exist per day and per category, not per platform.
  */
+import { p95FromLatency } from '../shared/crawl/crawl.metrics';
+import type { CrawlUsage } from '../shared/crawl/page-fetcher';
 import type { BulkRunReport } from './shopping-bulk';
 
 export const BULK_RUNS = 'shopping_bulk_runs';
@@ -24,6 +32,19 @@ export interface DailyIncrements {
   day: string;
   byPlatform: Record<string, Record<string, number>>;
   all: Record<string, number>;
+}
+
+/** "amazon/internal-http" counters → { "fetch.internal-http.ok": 12, … } per platform. Dotted names nest in MongoDB. */
+function fetchIncrements(crawl: CrawlUsage): Array<{ platform: string; values: Record<string, number> }> {
+  return Object.entries(crawl).map(([key, counters]) => {
+    const [platform, provider] = key.split('/');
+    const values: Record<string, number> = {};
+    for (const [name, value] of Object.entries(counters)) {
+      if (typeof value === 'number') values[`fetch.${provider}.${name}`] = value;
+      else for (const [part, n] of Object.entries<number>(value ?? {})) values[`fetch.${provider}.${name}.${part}`] = n;
+    }
+    return { platform, values: Object.fromEntries(Object.entries(values).filter(([, n]) => n)) };
+  }).filter(x => Object.keys(x.values).length > 0);
 }
 
 /** What one run adds to the daily counters. Pure, so it is tested without a database. */
@@ -57,7 +78,7 @@ export function dailyIncrements(report: BulkRunReport): DailyIncrements {
   if (imageCredits) p('carrefour').credits += imageCredits;
 
   const t = report.totals;
-  const all = {
+  const all: Record<string, number> = {
     runs: 1,
     dryRuns: report.dryRun ? 1 : 0,
     categories: report.categories.length,
@@ -82,6 +103,13 @@ export function dailyIncrements(report: BulkRunReport): DailyIncrements {
     writeMs: report.categories.reduce((n, c) => n + (c.timings?.writeMs ?? 0), 0),
     imagesDeferred: report.categories.reduce((n, c) => n + ((c.images as any)?.deferred ?? 0), 0),
   };
+  for (const { platform, values } of fetchIncrements(report.crawl ?? {})) {
+    const row = p(platform);
+    for (const [name, n] of Object.entries(values)) {
+      row[name] = (row[name] ?? 0) + n;
+      all[name] = (all[name] ?? 0) + n;
+    }
+  }
   return { day, byPlatform, all };
 }
 
@@ -101,6 +129,7 @@ export async function recordBulkRun(
     await cols.runs.insertOne({
       startedAt: new Date(report.startedAt), finishedAt: new Date(report.finishedAt), day: inc.day,
       status: report.status, dryRun: report.dryRun, totals: report.totals, scrapeDo: report.scrapeDo,
+      ...(report.crawl ? { crawl: report.crawl } : {}),
       ...(report.scrapeDoAccount ? { scrapeDoAccount: report.scrapeDoAccount } : {}),
       categories: report.categories.map(c => ({
         key: c.key, status: c.status, scraped: c.scraped, failedPages: c.failedPages, products: c.bundles, comparisons: c.comparisons,
@@ -120,10 +149,23 @@ export async function recordBulkRun(
   }
 }
 
+/** Adds what can only be worked out from the sums: pages, average and p95 response time per provider. */
+export function withFetchSummary<T extends { fetch?: Record<string, any> }>(row: T): T {
+  if (!row.fetch) return row;
+  const fetch = Object.fromEntries(Object.entries(row.fetch).map(([provider, c]) => [provider, {
+    ...c,
+    pages: (c.ok ?? 0) + (c.failed ?? 0),
+    avgMs: c.timed ? Math.round((c.totalMs ?? 0) / c.timed) : null,
+    p95Ms: p95FromLatency(c.latency),
+  }]));
+  return { ...row, fetch };
+}
+
 /** Daily rows for the last `days` days (newest first), for the stats CLI and the HTTP endpoint. */
 export async function readDailyStats(db: { collection(name: string): any }, days = 30): Promise<any[]> {
   const since = dubaiDay(new Date(Date.now() - (days - 1) * 24 * 3600 * 1000));
-  return db.collection(BULK_DAILY).find({ day: { $gte: since } }, { projection: { _id: 0 } }).sort({ day: -1, platform: 1 }).toArray();
+  const rows: any[] = await db.collection(BULK_DAILY).find({ day: { $gte: since } }, { projection: { _id: 0 } }).sort({ day: -1, platform: 1 }).toArray();
+  return rows.map(withFetchSummary);
 }
 
 export async function ensureStatsIndexes(db: { collection(name: string): any }): Promise<void> {

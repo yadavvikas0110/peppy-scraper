@@ -1,5 +1,6 @@
 /**
- * Minimal robots.txt support (RFC 9309): the group for the `*` user-agent, Allow/Disallow with
+ * Minimal robots.txt support (RFC 9309): the group for our own product token when the file has one
+ * (otherwise the group for `*`), Allow/Disallow with
  * `*` wildcards and a `$` end anchor, longest match wins, Allow wins a tie.
  */
 export interface RobotsRules {
@@ -9,8 +10,9 @@ export interface RobotsRules {
 
 export const ALLOW_ALL: RobotsRules = { allow: [], disallow: [] };
 
-export function parseRobots(text: string): RobotsRules {
-  const rules: RobotsRules = { allow: [], disallow: [] };
+export function parseRobots(text: string, agent = '*'): RobotsRules {
+  const own = agent.toLowerCase();
+  const groups: Record<string, RobotsRules | undefined> = {};
   let groupAgents: string[] = [];
   let inRules = false;
 
@@ -25,14 +27,16 @@ export function parseRobots(text: string): RobotsRules {
       // A user-agent line after rules starts a new group
       if (inRules) { groupAgents = []; inRules = false; }
       groupAgents.push(value.toLowerCase());
+      // A group without rules still counts: it allows everything
+      if (value === '*' || value.toLowerCase() === own) groups[value.toLowerCase()] ??= { allow: [], disallow: [] };
       continue;
     }
     if (field !== 'allow' && field !== 'disallow') continue;
     inRules = true;
-    if (!groupAgents.includes('*') || !value) continue; // empty Disallow = allow everything
-    (field === 'allow' ? rules.allow : rules.disallow).push(value);
+    if (!value) continue; // empty Disallow = allow everything
+    for (const a of new Set(groupAgents)) groups[a]?.[field].push(value);
   }
-  return rules;
+  return groups[own] ?? groups['*'] ?? { allow: [], disallow: [] };
 }
 
 function toRegex(pattern: string): RegExp {

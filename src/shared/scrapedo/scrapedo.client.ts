@@ -1,5 +1,6 @@
 import axios, { AxiosRequestConfig, AxiosResponse } from 'axios';
 import { Semaphore } from '../../utils/semaphore';
+import { isRefusalPage } from '../crawl/crawl.refusal';
 import { getSharedScrapeDoBudget } from './scrapedo.budget';
 import { getScrapeDoConfig, ScrapeDoConfig } from './scrapedo.config';
 import { ScrapeDoError, isScrapeDoError, maskSecrets } from './scrapedo.errors';
@@ -129,6 +130,7 @@ export function buildScrapeDoUrl(
   add('timeout', options.timeout);
   add('retryTimeout', options.retryTimeout);
   add('disableRetry', options.disableRetry);
+  add('disableRedirection', options.disableRedirection);
   add('returnJSON', options.returnJSON);
   if (options.playWithBrowser) add('playWithBrowser', JSON.stringify(options.playWithBrowser));
   add('setCookies', options.setCookies);
@@ -220,7 +222,7 @@ export function classifyResponse(
   const fromTarget = initialStatusCode !== undefined;
   const snippet = maskSecrets(body.slice(0, BODY_SNIPPET_LENGTH).replace(/\s+/g, ' ').trim(), secrets);
   const detail = !fromTarget && snippet ? `: ${snippet}` : '';
-  const base = { statusCode: status, initialStatusCode };
+  const base = { statusCode: status, initialStatusCode, antiBotPage: isRefusalPage(body) };
 
   if (status === 401 && !fromTarget) {
     if (/credit|subscription|suspend|quota|expired/i.test(body)) {
@@ -342,6 +344,9 @@ export function createScrapeDoClient(deps: ScrapeDoClientDeps = {}): ScrapeDoCli
       responseType: 'text',
       transformResponse: [(data: unknown) => data],
       validateStatus: () => true,
+      // Otherwise axios itself would follow a passed-on redirect, from our own address
+      ...(options.disableRedirection ? { maxRedirects: 0 } : {}),
+      ...(options.client?.signal ? { signal: options.client.signal } : {}),
     };
 
     const host = safeHost(targetUrl);
@@ -353,9 +358,12 @@ export function createScrapeDoClient(deps: ScrapeDoClientDeps = {}): ScrapeDoCli
         const response = await activeLimiter.wrap(() => budget.wrap(() => http(requestConfig)));
         const body = bodyToString(response.data);
 
-        const failure = classifyResponse(response.status, response.headers, body, secrets);
+        const redirectLocation = options.disableRedirection ? readHeader(response.headers, 'scrape.do-target-redirected-location') ?? readHeader(response.headers, 'location') : undefined;
+        // Asked not to follow: a redirect is the answer, whether Scrape.do passes the 3xx on or reports it as 200
+        const isRedirect = !!options.disableRedirection && response.status < 400 && (!!redirectLocation || response.status >= 300);
+        const failure = isRedirect ? null : classifyResponse(response.status, response.headers, body, secrets);
         if (failure) throw failure;
-        if (body.trim() === '') {
+        if (!isRedirect && body.trim() === '') {
           throw new ScrapeDoError({
             category: 'response',
             statusCode: response.status,
@@ -371,6 +379,7 @@ export function createScrapeDoClient(deps: ScrapeDoClientDeps = {}): ScrapeDoCli
           finalUrl: resolvedUrl ?? targetUrl,
           targetUrl: readHeader(response.headers, 'scrape.do-target-url') ?? targetUrl,
           resolvedUrl,
+          ...(isRedirect ? { redirectLocation: redirectLocation ?? '' } : {}),
           contentType: readHeader(response.headers, 'content-type'),
           requestCost: readNumberHeader(response.headers, 'scrape.do-request-cost'),
           remainingCredits: readNumberHeader(response.headers, 'scrape.do-remaining-credits'),
@@ -388,6 +397,9 @@ export function createScrapeDoClient(deps: ScrapeDoClientDeps = {}): ScrapeDoCli
         );
         return result;
       } catch (raw) {
+        if (options.client?.signal?.aborted) {
+          throw new ScrapeDoError({ category: 'network', retryable: false, attempts: attempt, message: 'Request cancelled' });
+        }
         const err = classifyThrown(raw, secrets);
         err.attempts = attempt;
         const label = `${err.category}${err.statusCode ? ` ${err.statusCode}` : ''}`;

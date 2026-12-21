@@ -89,6 +89,17 @@ async function printDb(): Promise<void> {
   await closeMongo();
 }
 
+/** Pages and requests per provider; days stored before Dec 2026 have none. */
+function printFetches(rows: any[]): void {
+  const fetches = rows.flatMap(r => Object.entries<any>(r.fetch ?? {}).map(([provider, c]) => ({ platform: r.platform, provider, c })));
+  if (!fetches.length) return;
+  console.log(`\n  ${pad('fetched by', 27)} ${['pages', 'ok', 'failed', 'requests', '403', '429', 'timeout', 'retries', 'fallback', 'avg ms', 'p95 ms ≤', 'budget'].map(h => padL(h, 9)).join('')}`);
+  for (const { platform, provider, c } of fetches) {
+    const budget = provider === 'scrape-do' ? `${c.credits ?? 0} cr` : `${c.budgetUsed ?? 0} req`;
+    console.log(`  ${pad(`${platform} ${provider}`, 27)} ${[c.pages, c.ok, c.failed, c.requests, c.http403, c.http429, c.timeouts, c.retries, c.fallbacks, c.avgMs ?? '-', c.p95Ms ?? '-', budget].map(v => padL(v ?? 0, 9)).join('')}`);
+  }
+}
+
 export function printDaily(rows: any[]): void {
   const days = [...new Set(rows.map(r => r.day))];
   if (!days.length) { console.log('\nNo daily statistics stored yet (they are written at the end of each bulk run).'); return; }
@@ -103,6 +114,7 @@ export function printDaily(rows: any[]): void {
       const rate = r.scraped + r.failed ? `${Math.round((r.scraped / (r.scraped + r.failed)) * 100)}%` : '-';
       console.log(`  ${pad(r.platform, 13)} ${padL(r.links ?? 0, 7)} ${padL(r.scraped ?? 0, 8)} ${padL(r.failed ?? 0, 7)} ${padL(rate, 8)} ${padL(r.credits ?? 0, 8)}`);
     }
+    printFetches(rows.filter(x => x.day === day && x.platform !== '_all'));
   }
 }
 

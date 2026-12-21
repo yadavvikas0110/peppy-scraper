@@ -30,6 +30,7 @@ export interface ScrapeDoErrorInit {
   code?: string;
   attempts?: number;
   retryAfterMs?: number;
+  antiBotPage?: boolean;
 }
 
 // Messages must already be masked (see maskSecrets) before reaching this class.
@@ -41,6 +42,8 @@ export class ScrapeDoError extends Error {
   readonly initialStatusCode?: number;
   readonly code?: string;
   readonly retryAfterMs?: number;
+  /** The error answer was a captcha or challenge page (these often come as 503) */
+  readonly antiBotPage: boolean;
   attempts?: number;
 
   constructor(init: ScrapeDoErrorInit) {
@@ -53,6 +56,7 @@ export class ScrapeDoError extends Error {
     this.code = init.code;
     this.attempts = init.attempts;
     this.retryAfterMs = init.retryAfterMs;
+    this.antiBotPage = init.antiBotPage ?? false;
   }
 
   toJSON() {

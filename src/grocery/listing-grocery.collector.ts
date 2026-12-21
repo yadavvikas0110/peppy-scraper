@@ -1,5 +1,6 @@
 import type { BundledProduct } from '../parsers/types';
-import { ScrapeDoAccountError, ScrapeDoNotFoundError, sharedProfiledFetcher } from '../shared/scrapedo/scrapedo.fetcher';
+import { sharedPageFetcher } from '../shared/crawl/page-fetcher';
+import { ScrapeDoAccountError, ScrapeDoNotFoundError } from '../shared/scrapedo/scrapedo.fetcher';
 import { forEachLimit } from '../utils/for-each-limit';
 import { acquireLock, clearStopSignal, releaseLock, shouldStop as stopFileSet } from '../utils/stop-signal';
 import { pushGroceryToDatabase } from './db/grocery-push';
@@ -41,7 +42,7 @@ export interface ListingCollectResult {
 export const listingUnit = (slug: string) => `pages:${slug}`;
 
 const viaScrapeDo: FetchPage = async (url, isUsable) =>
-  (await sharedProfiledFetcher().fetch(url, { kind: 'listing', isUsable })).html;
+  (await sharedPageFetcher().fetch(url, { kind: 'listing', isUsable })).html;
 
 const envNumber = (name: string): number | undefined => {
   const n = Number(process.env[name]);

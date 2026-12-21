@@ -18,6 +18,7 @@
  * Checkpoints and stop/resume come from scrapeBulk: a stopped or credit-exhausted job publishes nothing
  * and resumes from its checkpoint on the next run.
  */
+import type { CrawlUsage } from '../shared/crawl/page-fetcher';
 import * as fs from 'fs';
 import * as path from 'path';
 import { SiteKey, SITE_KEYS, SITES } from '../config/sites';
@@ -301,6 +302,8 @@ export interface BulkRunDeps {
   log: Pick<Console, 'log' | 'warn' | 'error'>;
   /** Credits/pages used by Scrape.do so far (for the report) */
   scrapeDoUsage?: () => unknown;
+  /** Pages and requests per platform and provider so far (our own client and Scrape.do alike) */
+  crawlUsage?: () => CrawlUsage;
   /** With asyncImages: hosts whose images must still be uploaded before the write (no direct download) */
   mustUploadImageNow?: (url: string) => boolean;
   /** Discovery yield per catalog key (shopping_query_stats); never throws */
@@ -341,6 +344,8 @@ export interface BulkRunReport {
   categories: CategoryRunResult[];
   totals: { scraped: number; failedPages: number; bundles: number; comparisons: number; inserted: number; updated: number; matchedExisting: number; imagesUploaded: number; imagesFailed: number; imagesAlreadyOnS3?: number };
   scrapeDo?: unknown;
+  /** Pages and requests by "platform/provider", counted the same way for every provider */
+  crawl?: CrawlUsage;
   /** Scrape.do account at the start of the run (remaining credits, concurrency) — for the dashboard */
   scrapeDoAccount?: { remainingCredits: number; concurrency: number; at: string } | null;
   reportFile?: string;
@@ -510,6 +515,7 @@ export async function runShoppingBulk(options: BulkRunOptions, deps: BulkRunDeps
       imagesAlreadyOnS3: deps.rehoster?.stats.known ?? 0,
     },
     scrapeDo: deps.scrapeDoUsage?.(),
+    ...(deps.crawlUsage ? { crawl: deps.crawlUsage() } : {}),
   };
 
   try {

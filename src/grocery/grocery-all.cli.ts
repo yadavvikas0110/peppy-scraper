@@ -9,6 +9,7 @@
  * Read-only by default on purpose: a DB write requires the explicit --push flag, and prod needs CONFIRM_PRODUCTION_DB=yes.
  */
 import { assertSafeWriteTarget } from '../shared/db/mongo';
+import { closeSharedCrawl, startSharedCrawl } from '../shared/crawl/page-fetcher';
 import { runAllGroceryJobs } from './grocery-all';
 
 export function parseGroceryArgs(argv: string[]): { push: boolean; platforms?: string[] } {
@@ -25,6 +26,7 @@ export function parseGroceryArgs(argv: string[]): { push: boolean; platforms?: s
 async function main(): Promise<number> {
   const args = parseGroceryArgs(process.argv.slice(2));
   if (args.push) assertSafeWriteTarget();
+  startSharedCrawl();
   // Real (push) runs are recorded for Scrape Monitoring; the 24/7 loop marks its passes as scheduled.
   const scheduled = process.env.GROCERY_TRIGGER === 'cron' || process.env.pm_id !== undefined;
   const summary = await runAllGroceryJobs({
@@ -33,6 +35,7 @@ async function main(): Promise<number> {
     recordObs: args.push,
     obsTrigger: scheduled ? 'cron' : 'manual',
   });
+  await closeSharedCrawl().catch(() => {});
   if (!Object.values(summary.results).some(r => r !== null)) return 1;
   return summary.anyWork ? 0 : 4; // 4 = nothing due (the 24/7 loop waits AUTO_LOOP_IDLE_MINUTES)
 }

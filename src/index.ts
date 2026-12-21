@@ -7,6 +7,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { scrapeProduct, scrapeCategory } from './services/scrape.do.service';
 import { scrapeBulk, closeBrowser, withoutEmbeddings } from './services/playwright.service';
+import { closeSharedCrawl, startSharedCrawl, withJobLock } from './shared/crawl/page-fetcher';
 import { SiteKey } from './config/sites';
 import { runFullPipeline } from './cron/cron-runner';
 import { runDemoPipeline } from './cron/demo-runner';
@@ -18,11 +19,12 @@ import {
   LOCK_FILE, STOP_FILE,
   DELIVEROO_LOCK_FILE, DELIVEROO_STOP_FILE,
   NOON_LOCK_FILE, NOON_STOP_FILE,
-  readLock,
+  readLock, requestStop,
 } from './utils/stop-signal';
-import { requireScraperApiKey, isApiKeyEnforced } from './utils/api-key';
+import { requireScraperApiKey, apiKeyMode, apiListenHost } from './utils/api-key';
 import { siteSupport, UnsupportedSitesError } from './config/transport-policy';
 import { withGroceryObs } from './grocery/grocery-obs';
+import { onceAcrossServers } from './grocery/grocery-all';
 import { scrapeDoEnabledFor } from './services/scrapedo-transport';
 import { QUERIES } from '../scrape-master';
 import { customConfig, customStatus, stopCustomRun, triggerCustomRun } from './custom/custom.control';
@@ -32,22 +34,31 @@ import { groceryAuto } from './grocery/grocery.control';
 import { diningAuto } from './dining/bulk/dining-auto.control';
 
 interceptConsole();
+startSharedCrawl();
+
+/** One nightly pipeline across all servers, when the shared crawl limits are on */
+const fullPipelineOnce = (trigger: 'manual' | 'cron') =>
+  withJobLock('nightly-pipeline', ['all'], () => requestStop(STOP_FILE), () => runFullPipeline(undefined, { trigger }));
 
 const app = express();
 const PORT = process.env.PORT || 4000;
 
-app.use(express.json());
+// Health check: the only route that needs no key
 app.get('/', async (req, res) => {
 
     res.json({status:"peppy cron is running"});
 
 });
 
-// Everything below `/` spends scraping credits or exposes logs
+// Everything below `/` spends scraping credits or exposes logs. Register new routes below this line.
+// Runs before body parsing, so callers without a key never reach the parser.
 app.use(requireScraperApiKey);
-if (!isApiKeyEnforced()) {
-  console.warn('[auth] SCRAPER_API_KEY is not set — scraper endpoints are open to anyone who can reach this port.');
+if (apiKeyMode() === 'blocked') {
+  console.error('[auth] SCRAPER_API_KEY is not set: every endpoint except GET / will refuse all requests (503).');
+} else if (apiKeyMode() === 'open') {
+  console.warn('[auth] Local development: authentication is OFF (SCRAPER_ALLOW_UNAUTHENTICATED=true). Listening on 127.0.0.1 only.');
 }
+app.use(express.json());
 
 app.get('/scrape', async (req, res) => {
   const { url } = req.query;
@@ -350,7 +361,7 @@ app.post('/api/trigger', (_req, res) => {
     return res.json({ triggered: false, reason: 'Pipeline already running', startedAt: lock.startedAt, mode: lock.mode || 'full' });
   }
   res.json({ triggered: true });
-  runFullPipeline(undefined, { trigger: 'manual' }).catch(e => console.error('[trigger] Pipeline failed:', e.message));
+  fullPipelineOnce('manual').catch(e => console.error('[trigger] Pipeline failed:', e.message));
 });
 
 app.post('/api/demo', (_req, res) => {
@@ -383,7 +394,7 @@ app.post('/api/grocery/trigger', (req, res) => {
     maxRequests: num(q.maxRequests),
   };
   res.json({ triggered: true, mode: 'grocery', options: opts });
-  withGroceryObs('talabat', () => runGroceryCrawlJob(opts), p => ({
+  withGroceryObs('talabat', () => onceAcrossServers('talabat', STOP_FILE, () => runGroceryCrawlJob(opts)), p => ({
     itemsSeen: p.itemsSeen,
     productsPushed: p.productsPushed,
     warnings: [],
@@ -406,7 +417,7 @@ app.post('/api/grocery/deliveroo/trigger', (req, res) => {
   const num = (v: unknown) => (typeof v === 'string' && /^\d+$/.test(v) ? Number(v) : undefined);
   const opts = { dryRun: !(q.push === '1' || q.push === 'true'), max: num(q.maxRequests) };
   res.json({ triggered: true, mode: 'grocery', platform: 'deliveroo', options: opts });
-  withGroceryObs('deliveroo', () => runDeliverooGroceryJob(opts), r => ({
+  withGroceryObs('deliveroo', () => onceAcrossServers('deliveroo', DELIVEROO_STOP_FILE, () => runDeliverooGroceryJob(opts)), r => ({
     itemsSeen: r.itemsSeen,
     productsPushed: r.productsPushed,
     warnings: r.warnings,
@@ -441,7 +452,7 @@ app.post('/api/grocery/noon/trigger', (req, res) => {
   const num = (v: unknown) => (typeof v === 'string' && /^\d+$/.test(v) ? Number(v) : undefined);
   const opts = { dryRun: !(q.push === '1' || q.push === 'true'), max: num(q.maxRequests) };
   res.json({ triggered: true, mode: 'grocery', platform: 'noon-minutes', options: opts });
-  withGroceryObs('noon-minutes', () => runNoonMinutesJob(opts), r => ({
+  withGroceryObs('noon-minutes', () => onceAcrossServers('noon-minutes', NOON_STOP_FILE, () => runNoonMinutesJob(opts)), r => ({
     itemsSeen: r.itemsSeen,
     productsPushed: r.productsPushed,
     warnings: r.warnings,
@@ -504,7 +515,7 @@ if (process.env.ENABLE_CRON === 'true') {
   } else {
     cron.schedule(schedule, async () => {
       console.log('[cron] Trigger — starting scheduled pipeline...');
-      await runFullPipeline(undefined, { trigger: 'cron' }).catch(e => console.error('[cron] Pipeline failed:', e.message));
+      await fullPipelineOnce('cron').catch(e => console.error('[cron] Pipeline failed:', e.message));
     });
     console.log(`[cron] Scheduled: "${schedule}" (set ENABLE_CRON=false to disable)`);
   }
@@ -513,7 +524,7 @@ if (process.env.ENABLE_CRON === 'true') {
 const server = http.createServer(app);
 attachLogServer(server);
 
-server.listen(PORT, () => {
+server.listen({ port: PORT as number, host: apiListenHost() }, () => {
   console.log(`Scraper service running on http://localhost:${PORT}`);
   console.log(`WebSocket logs:     WS   ws://localhost:${PORT}/ws/logs`);
   console.log(`Product endpoint:   GET  http://localhost:${PORT}/scrape?url=<product_url>`);
@@ -532,7 +543,7 @@ server.listen(PORT, () => {
 async function shutdown() {
   console.log('\nShutting down...');
   await Promise.all([shoppingAuto().shutdown(), groceryAuto().shutdown(), diningAuto().shutdown()]);
-  await closeBrowser();
+  await Promise.all([closeBrowser(), closeSharedCrawl()]);
   server.close(() => process.exit(0));
 }
 

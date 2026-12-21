@@ -36,10 +36,22 @@ export class ScrapeDoCircuitOpenError extends Error {
   constructor(message: string) { super(message); this.name = 'ScrapeDoCircuitOpenError'; }
 }
 
-export interface AttemptLog { rung: string; ok: boolean; credits: number; ms: number; reason?: string }
+export type Refusal = 'blocked' | 'auth' | 'rate_limited';
+/** Only with `refusalOf`: the shop refused the page, so no other option was tried. */
+export class ScrapeDoRefusedError extends Error {
+  constructor(message: string, readonly kind: Refusal, readonly status?: number, readonly retryAfterMs?: number) { super(message); this.name = 'ScrapeDoRefusedError'; }
+}
+
+export interface AttemptLog {
+  rung: string; ok: boolean; credits: number; ms: number; reason?: string;
+  /** Set when the shop answered this request with an error status */
+  targetStatus?: number;
+  timedOut?: true;
+}
 
 export interface ProfiledFetchResult {
   html: string;
+  statusCode?: number;
   finalUrl: string;
   platform: string;
   rung: string;
@@ -52,6 +64,17 @@ export interface ProfiledFetchOptions {
   kind: PageKind;
   /** Extra check that the page holds the data the caller needs (e.g. the parser found products). */
   isUsable?: (html: string, finalUrl: string) => boolean;
+  /** Cancels the fetch: no further option is tried and the platform's breaker does not count it */
+  signal?: AbortSignal;
+  /**
+   * Recognises a delivered page as a refusal. When given, that and a 401, 403 or 429 end the fetch at once instead of
+   * moving on to other IP addresses.
+   */
+  refusalOf?: (html: string, finalUrl: string) => Refusal | null;
+  /** Told about every option tried, also when the fetch fails in the end (for statistics) */
+  onAttempt?: (attempt: AttemptLog) => void;
+  /** Awaited before every option tried; its error ends the fetch and is not counted against the platform */
+  beforeAttempt?: () => Promise<void>;
 }
 
 export interface ScrapeDoUsage {
@@ -81,7 +104,9 @@ export function looksBlocked(html: string): boolean {
   return BLOCK_TITLE_RE.test(title) || (html.length < 3000 && /errors\.edgesuite\.net|cf-chl-|captcha-delivery/i.test(html));
 }
 
-type Outcome = 'escalate' | 'temporary' | 'account' | 'not-found' | 'unreadable';
+const REFUSED_STATUS: Record<number, Refusal | undefined> = { 401: 'auth', 403: 'blocked', 429: 'rate_limited' };
+
+type Outcome = 'escalate' | 'temporary' | 'account' | 'not-found' | 'unreadable' | 'refused';
 
 function classify(e: unknown): { outcome: Outcome; reason: string } {
   if (e instanceof ScrapeDoError) {
@@ -92,6 +117,13 @@ function classify(e: unknown): { outcome: Outcome; reason: string } {
     return { outcome: 'escalate', reason: e.message }; // blocked, 403, 429, other 4xx, bad response
   }
   return { outcome: 'temporary', reason: String((e as any)?.message ?? e) };
+}
+
+function failureDetail(e: unknown): Pick<AttemptLog, 'targetStatus' | 'timedOut'> {
+  if (!(e instanceof ScrapeDoError)) return {};
+  // auth, quota and config are Scrape.do's answers about our account, not the shop's
+  const status = ['auth', 'quota', 'config'].includes(e.category) ? undefined : e.statusCode ?? e.initialStatusCode;
+  return { ...(status ? { targetStatus: status } : {}), ...(e.category === 'timeout' ? { timedOut: true as const } : {}) };
 }
 
 const num = (v: string | undefined, d: number) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : d; };
@@ -110,20 +142,33 @@ export function createProfiledFetcher(deps: ProfiledFetcherDeps = {}) {
   const platformUsage = (key: string) => (usage.byPlatform[key] ??= { pages: 0, failedPages: 0, credits: 0, rungs: {} });
 
   async function attempt(url: string, rung: Rung, opts: ProfiledFetchOptions, log: AttemptLog[]) {
+    await opts.beforeAttempt?.();
     const t0 = now();
+    const note = (entry: AttemptLog) => { log.push(entry); opts.onAttempt?.(entry); };
     let res: Awaited<ReturnType<typeof client.fetchHtml>>;
     try {
-      res = await client.fetchHtml(url, { ...rung.options, timeout: rung.timeoutMs ?? 60_000, client: { maxRetries: 0 } });
+      res = await client.fetchHtml(url, { ...rung.options, timeout: rung.timeoutMs ?? 60_000, client: { maxRetries: 0, ...(opts.signal ? { signal: opts.signal } : {}) } });
     } catch (e) {
+      if (opts.signal?.aborted) throw e;
       const { outcome, reason } = classify(e);
-      log.push({ rung: rung.label, ok: false, credits: 0, ms: now() - t0, reason: reason.slice(0, 160) });
+      const detail = failureDetail(e);
+      note({ rung: rung.label, ok: false, credits: 0, ms: now() - t0, reason: reason.slice(0, 160), ...detail });
+      const kind = REFUSED_STATUS[detail.targetStatus ?? 0] ?? (e instanceof ScrapeDoError && e.antiBotPage ? 'blocked' : undefined);
+      if (opts.refusalOf && kind) {
+        return { ok: false as const, credits: 0, outcome: 'refused' as Outcome, kind, status: detail.targetStatus, retryAfterMs: e instanceof ScrapeDoError ? e.retryAfterMs : undefined };
+      }
       return { ok: false as const, credits: 0, outcome };
     }
     // The page was delivered (and charged): from here on a failure is about its content, never the network
     const credits = res.requestCost ?? 0;
     const finalUrl = res.finalUrl || url;
+    const kind = opts.refusalOf?.(res.html, finalUrl);
+    if (kind) {
+      note({ rung: rung.label, ok: false, credits, ms: now() - t0, reason: 'refused by the shop' });
+      return { ok: false as const, credits, outcome: 'refused' as Outcome, kind };
+    }
     if (looksBlocked(res.html)) {
-      log.push({ rung: rung.label, ok: false, credits, ms: now() - t0, reason: 'anti-bot page' });
+      note({ rung: rung.label, ok: false, credits, ms: now() - t0, reason: 'anti-bot page' });
       return { ok: false as const, credits, outcome: 'escalate' as Outcome };
     }
     let usable = true;
@@ -137,11 +182,11 @@ export function createProfiledFetcher(deps: ProfiledFetcherDeps = {}) {
       }
     }
     if (!usable) {
-      log.push({ rung: rung.label, ok: false, credits, ms: now() - t0, reason });
+      note({ rung: rung.label, ok: false, credits, ms: now() - t0, reason });
       return { ok: false as const, credits, outcome: 'unreadable' as Outcome };
     }
-    log.push({ rung: rung.label, ok: true, credits, ms: now() - t0 });
-    return { ok: true as const, credits, html: res.html, finalUrl };
+    note({ rung: rung.label, ok: true, credits, ms: now() - t0 });
+    return { ok: true as const, credits, html: res.html, finalUrl, statusCode: res.statusCode };
   }
 
   async function fetch(url: string, opts: ProfiledFetchOptions): Promise<ProfiledFetchResult> {
@@ -158,18 +203,25 @@ export function createProfiledFetcher(deps: ProfiledFetcherDeps = {}) {
     let firstTemporary: Rung | null = null;
     let unreadable = 0;
 
-    const succeed = (rung: Rung, html: string, finalUrl: string): ProfiledFetchResult => {
+    const succeed = (rung: Rung, { html, finalUrl, statusCode }: { html: string; finalUrl: string; statusCode?: number }): ProfiledFetchResult => {
       state.failures = 0;
       const pu = platformUsage(key);
       usage.pages++; usage.credits += credits; pu.pages++; pu.credits += credits;
       pu.rungs[rung.label] = (pu.rungs[rung.label] ?? 0) + 1;
-      return { html, finalUrl, platform: key, rung: rung.label, credits, attempts: log, durationMs: now() - started };
+      return { html, statusCode, finalUrl, platform: key, rung: rung.label, credits, attempts: log, durationMs: now() - started };
+    };
+
+    const refused = (r: { kind?: Refusal; status?: number; retryAfterMs?: number }) => {
+      const pu = platformUsage(key);
+      usage.failedPages++; usage.credits += credits; pu.failedPages++; pu.credits += credits;
+      return new ScrapeDoRefusedError(`${name} refused the page (${r.status ?? 'captcha or login page'})`, r.kind ?? 'blocked', r.status, r.retryAfterMs);
     };
 
     for (const rung of rungs) {
       const r = await attempt(url, rung, opts, log);
       credits += r.credits;
-      if (r.ok) return succeed(rung, r.html, r.finalUrl);
+      if (r.ok) return succeed(rung, r);
+      if (r.outcome === 'refused') throw refused(r);
       if (r.outcome === 'account') throw new ScrapeDoAccountError(`Scrape.do account problem: ${log[log.length - 1].reason}`);
       if (r.outcome === 'not-found') { usage.credits += credits; platformUsage(key).credits += credits; throw new ScrapeDoNotFoundError(`${url} no longer exists (${log[log.length - 1].reason})`); }
       if (r.outcome === 'temporary' && !firstTemporary) firstTemporary = rung;
@@ -184,7 +236,8 @@ export function createProfiledFetcher(deps: ProfiledFetcherDeps = {}) {
       await sleep(retryDelayMs);
       const r = await attempt(url, firstTemporary, opts, log);
       credits += r.credits;
-      if (r.ok) return succeed(firstTemporary, r.html, r.finalUrl);
+      if (r.ok) return succeed(firstTemporary, r);
+      if (r.outcome === 'refused') throw refused(r);
       if (r.outcome === 'account') throw new ScrapeDoAccountError(`Scrape.do account problem: ${log[log.length - 1].reason}`);
     }
 

@@ -46,6 +46,8 @@ export interface ScrapeDoClientOverrides {
   maxRetries?: number;
   // Local HTTP timeout. Overrides SCRAPE_DO_TIMEOUT_MS.
   httpTimeoutMs?: number;
+  // Cancels the request; a cancelled request is not retried.
+  signal?: AbortSignal;
 }
 
 export interface ScrapeDoRequestOptions {
@@ -65,6 +67,8 @@ export interface ScrapeDoRequestOptions {
   // Scrape.do internal retry window in milliseconds (Scrape.do default 15000).
   retryTimeout?: number;
   disableRetry?: boolean;
+  // Return the target's redirect instead of following it (Scrape.do follows up to 10 by default).
+  disableRedirection?: boolean;
   // Requires render=true. The raw JSON body is returned in `ScrapeDoResponse.html`.
   returnJSON?: boolean;
   // Requires render=true.
@@ -103,6 +107,8 @@ export interface ScrapeDoResponse {
   // Scrape.do-Target-Url when present, otherwise the requested URL.
   targetUrl: string;
   resolvedUrl?: string;
+  // Scrape.do-Target-Redirected-Location: where the target wanted to send us (disableRedirection only)
+  redirectLocation?: string;
   contentType?: string;
   // Scrape.do-Request-Cost
   requestCost?: number;

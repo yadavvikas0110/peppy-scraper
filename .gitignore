@@ -7,6 +7,8 @@ output/
 
 # local development overrides (point at the dev database, never committed)
 .env.dev
+.env.local
+config/local-crawl-approvals.json
 .env.benchmark
 
 # custom scraper database target (CUSTOM_MONGODB_URI) — never committed

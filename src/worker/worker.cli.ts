@@ -24,6 +24,8 @@ import { discoveryJobId, ensureJobs, executeJob, REFRESH_JOB_ID, runScheduler, S
 import { JobContext, selectRefreshTargets } from './worker.jobs';
 import { assertSafeWriteTarget, closeMongo, getMongoDb } from '../shared/db/mongo';
 import { setProviderRequestGate, closeBrowserPool } from '../services/brightdata.service';
+import { setCrawlRequestGate } from '../shared/crawl/crawl.limits';
+import { closeSharedCrawl, startSharedCrawl } from '../shared/crawl/page-fetcher';
 import { scrapeBulk, scrapeProductWithRetry } from '../services/playwright.service';
 import { ProductsCollection, pushToDatabase, markStaleOffers } from '../cron/push-pipeline';
 
@@ -44,6 +46,7 @@ interface Runtime {
 
 async function bootstrap(opts: { forWrites: boolean }): Promise<Runtime> {
   const config = loadWorkerConfig();
+  if (opts.forWrites) startSharedCrawl();
   // Development refuses a production database outright; production requires CONFIRM_PRODUCTION_DB=yes
   const { dbName } = assertSafeWriteTarget();
   if (config.env === 'development' && /prod|live/i.test(dbName)) throw new Error(`development mode cannot use database "${dbName}"`);
@@ -106,6 +109,7 @@ async function cmdStart(): Promise<number> {
   const rt = await bootstrap({ forWrites: true });
   const budget = new RequestBudget(rt.store, rt.config.dailyRequestBudget, rt.config.minRequestIntervalMs);
   setProviderRequestGate(budget.gate);
+  setCrawlRequestGate(budget.gate);
   const signals = { stopRequested: false };
   let forced = false;
   const onSignal = (sig: string) => {
@@ -122,6 +126,7 @@ async function cmdStart(): Promise<number> {
 
   const result = await runScheduler(schedulerDeps(rt, budget), signals);
   await closeBrowserPool().catch(() => {});
+  await closeSharedCrawl().catch(() => {});
   await closeMongo();
   return result === 'stopped' ? 0 : 1;
 }
@@ -167,6 +172,7 @@ async function cmdRunOnce(): Promise<number> {
     }
     const budget = new RequestBudget(rt.store, rt.config.dailyRequestBudget, rt.config.minRequestIntervalMs, undefined, undefined, cap);
     setProviderRequestGate(budget.gate);
+    setCrawlRequestGate(budget.gate);
     rt.logger.info('run_once.start', { job: job._id, maxRequests: cap });
     const stop = { requested: false };
     process.on('SIGINT', () => { stop.requested = true; rt.logger.warn('run_once.stop_requested'); });
@@ -177,6 +183,7 @@ async function cmdRunOnce(): Promise<number> {
   } finally {
     await rt.store.releaseLock(owner).catch(() => {});
     await closeBrowserPool().catch(() => {});
+    await closeSharedCrawl().catch(() => {});
     await closeMongo();
   }
 }

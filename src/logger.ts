@@ -1,6 +1,6 @@
 import { WebSocketServer, WebSocket } from 'ws';
 import * as http from 'http';
-import { isAuthorizedUpgrade } from './utils/api-key';
+import { checkUpgrade } from './utils/api-key';
 
 export interface LogEntry {
   ts: string;
@@ -44,7 +44,11 @@ export function attachLogServer(server: http.Server): void {
   const wss = new WebSocketServer({
     server,
     path: '/ws/logs',
-    verifyClient: ({ req }: { req: http.IncomingMessage }) => isAuthorizedUpgrade(req),
+    verifyClient: ({ req }, done) => {
+      const denied = checkUpgrade(req);
+      if (denied) done(false, denied.status, denied.error);
+      else done(true);
+    },
   });
   wss.on('connection', (ws: WebSocket) => {
     // Send buffered history to new client

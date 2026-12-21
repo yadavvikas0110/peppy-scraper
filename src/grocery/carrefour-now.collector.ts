@@ -31,7 +31,7 @@ function defaultFetchHtml(): (url: string) => Promise<string> {
   if (scrapeDoEnabledFor('carrefour')) {
     return (url: string) => {
       const page = Number(new URL(url).searchParams.get('currentPage') || 0);
-      return fetchListingViaScrapeDo(url, undefined, { allowEmpty: page > 0 });
+      return fetchListingViaScrapeDo(url, undefined, { allowEmpty: page > 0, platform: 'carrefour-now' });
     };
   }
   return fetchHTMLViaUnlocker;

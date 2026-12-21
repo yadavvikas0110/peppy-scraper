@@ -1,0 +1,24 @@
+{
+  "approvals": [
+    {
+      "retailer": "amazon",
+      "authorization": "",
+      "approvedBy": "",
+      "expires": "2026-01-01",
+      "providers": [
+        "internal-http"
+      ],
+      "maxRequests": 6,
+      "urls": [
+        {
+          "url": "https://www.amazon.ae/dp/B000000000",
+          "kind": "product"
+        },
+        {
+          "url": "https://www.amazon.ae/s?k=air%20fryer&page=1",
+          "kind": "listing"
+        }
+      ]
+    }
+  ]
+}

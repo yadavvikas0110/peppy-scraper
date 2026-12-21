@@ -1,5 +1,7 @@
 /// <reference types="node" />
 import { test, describe } from 'node:test';
+import { createServer } from 'http';
+import type { AddressInfo } from 'net';
 import assert from 'node:assert/strict';
 import type { AxiosRequestConfig, AxiosResponse } from 'axios';
 import {
@@ -457,5 +459,37 @@ describe('concurrency', () => {
     });
     await Promise.all([client.fetchHtml(TARGET), client.fetchHtml(TARGET), client.fetchHtml(TARGET)]);
     assert.equal(peak, 1);
+  });
+});
+
+describe('redirects switched off', () => {
+  // Through the real axios: a redirect passed on by Scrape.do must not be followed from our own server
+  test('a passed-on redirect is reported, not followed', async () => {
+    const hits: string[] = [];
+    const server = createServer((q, r) => {
+      hits.push(q.url!);
+      if (q.url === '/shop') { r.end('followed'); return; }
+      const url = new URL(q.url!, 'http://x');
+      assert.equal(url.searchParams.get('disableRedirection'), 'true');
+      r.writeHead(302, { location: '/shop', 'scrape.do-initial-status-code': '302' });
+      r.end();
+    });
+    await new Promise<void>(ok => server.listen(0, '127.0.0.1', ok));
+    try {
+      const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/`;
+      const client = createScrapeDoClient({ env: { SCRAPE_DO_TOKEN: 't', SCRAPE_DO_BASE_URL: base }, logger: { log() {}, warn() {} } });
+      const res = await client.fetchHtml(TARGET, { disableRedirection: true });
+      assert.deepEqual([res.redirectLocation, hits.length], ['/shop', 1]);
+    } finally { server.close(); server.closeAllConnections(); }
+  });
+
+  test("Scrape.do's own header is read, and an error status stays an error", async () => {
+    const reply = (status: number) => createScrapeDoClient({
+      env: { SCRAPE_DO_TOKEN: 't' }, logger: { log() {}, warn() {} },
+      http: async () => ({ status, data: '', headers: { 'Scrape.do-Target-Redirected-Location': 'https://a.example/x', 'scrape.do-initial-status-code': String(status) } }) as any,
+    }).fetchHtml(TARGET, { disableRedirection: true, client: { maxRetries: 0 } });
+    assert.equal((await reply(200)).redirectLocation, 'https://a.example/x');
+    const err = await rejection(reply(403));
+    assert.equal(err.category, 'blocked');
   });
 });

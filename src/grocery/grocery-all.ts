@@ -4,7 +4,8 @@ import { runDeliverooGroceryJob } from './deliveroo-grocery.collector';
 import { resolveDeliverooStores } from './deliveroo-grocery.config';
 import { resolveNoonCategories } from './noon-minutes.config';
 import { resolveDubaiAreas } from './talabat-grocery.config';
-import { DELIVEROO_STOP_FILE, NOON_STOP_FILE, STOP_FILE } from '../utils/stop-signal';
+import { DELIVEROO_STOP_FILE, NOON_STOP_FILE, requestStop, STOP_FILE } from '../utils/stop-signal';
+import { withJobLock } from '../shared/crawl/page-fetcher';
 import { runCarrefourNowJob } from './carrefour-now.collector';
 import { CARREFOUR_NOW_STOP_FILE, resolveCarrefourNowCategories } from './carrefour-now.config';
 import { KIBSONS } from './kibsons.platform';
@@ -95,6 +96,10 @@ export const GROCERY_JOBS: GroceryJob[] = [
   })),
 ];
 
+/** One run of a platform across all servers, when the shared crawl limits are on. Its own lock file only knows this server. */
+export const onceAcrossServers = <T>(key: string, stopFile: string, run: () => Promise<T | null>): Promise<T | null> =>
+  withJobLock('grocery', [key], () => requestStop(stopFile), run);
+
 export const GROCERY_JOB_KEYS = () => GROCERY_JOBS.map(j => j.key);
 
 export interface AllGrocerySummary {
@@ -125,8 +130,9 @@ export async function runAllGroceryJobs(opts: AllGroceryOptions = {}): Promise<A
 
   const record = opts.recordObs ?? false;
   const runJob = (j: GroceryJob) => {
-    if (!record) return j.run({ dryRun, logger });
-    return withGroceryObs(j.key as GroceryPlatform, () => j.run({ dryRun, logger }), summarizeGroceryJob, {
+    const run = () => onceAcrossServers(j.key, j.stopFile, () => j.run({ dryRun, logger }));
+    if (!record) return run();
+    return withGroceryObs(j.key as GroceryPlatform, run, summarizeGroceryJob, {
       trigger: opts.obsTrigger ?? 'manual',
       recorder: opts.obs?.recorder,
       // Keep only passes that did something: skipped (platform locked) or all-fresh passes are dropped.
