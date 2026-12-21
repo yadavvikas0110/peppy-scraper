@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { areaComplete, areasForPass, discoverArea, loadAreas, parseAreas, runArea, runAreas, type DiningArea, type ListingSource } from '../../src/dining/bulk/dining-auto';
+import { areaComplete, areasForPass, discoverArea, loadAreas, markListed, parseAreas, recentlyListedAreas, runArea, runAreas, type DiningArea, type ListingSource } from '../../src/dining/bulk/dining-auto';
 import { parseDiningAutoArgs } from '../../src/dining/bulk/dining-auto.cli';
 import { diningArgsFor, parseDiningAutoOptions } from '../../src/dining/bulk/dining-auto.control';
 import { selectForBatch } from '../../src/dining/bulk/bulk.select';
@@ -301,6 +301,41 @@ describe('several areas at once', () => {
     assert.equal(r.leftover, 1);
     assert.equal(areaComplete(r), false);
     assert.equal(areaComplete({ ...r, leftover: 0 }), true);
+  });
+
+  test('leftovers no pass picks, menu refreshes and an empty platform do not make an area read again', () => {
+    assert.equal(areaComplete(result({ queued: 0, imported: 0, leftover: 5 })), true);
+    assert.equal(areaComplete(result({ queued: 3, refreshQueued: 3, leftover: 5 })), true);
+    assert.equal(areaComplete(result({ listingErrors: ['deliveroo: no restaurants found on https://d.example'] })), true);
+    assert.equal(areaComplete(result({ stopped: 'BUDGET_REACHED (1 of 1 credits)' })), false);
+  });
+
+  test('names without a Latin brand word and a third branch of a chain are imported too, so nothing is left over', async () => {
+    const h = harness({ deliveroo: [['Cafe 68', '67 - Burger-Wings', 'ذا لاست باستا - The Last Pasta', 'KFC, A', 'KFC, B', 'KFC, C']], talabat: [['Cafe 2020'], []] });
+    const r = await runArea(area, h.deps as any, { batchId: 'b', perPlatform: 10 });
+    assert.deepEqual([r.queued, r.leftover, areaComplete(r)], [7, 0, true]);
+    assert.ok(h.queue.docs.every(d => d.pairKey === undefined), 'names without a brand are never paired');
+  });
+
+  test('an area with failed listing pages rests 1 hour, others the whole window', async () => {
+    const h = harness({ deliveroo: [['kfc']] });
+    h.deps.fetchHtml = async () => { throw new Error('502'); };
+    const r = await runArea({ ...area, listings: { deliveroo: { url: 'https://d.example/list' } } }, h.deps as any, { batchId: 'b', perPlatform: 10 });
+    assert.equal(r.pagesFailed, 1);
+    const docs = new Map<string, any>();
+    const db = { collection: () => ({
+      updateOne: async (f: any, u: any) => { docs.set(f._id, { ...docs.get(f._id), ...u.$set }); },
+      find: (f: any) => ({ toArray: async () => [...docs.values()].filter(d => d.listedAt >= f.listedAt.$gte) }),
+    }) } as any;
+    const t0 = new Date('2026-12-21T06:00:00Z');
+    const at = (hours: number) => new Date(t0.getTime() + hours * 3600 * 1000);
+    await markListed(db, 'bad', t0, r.pagesFailed);
+    await markListed(db, 'good', t0, 0);
+    assert.deepEqual([...await recentlyListedAreas(db, 6, at(0.5))], ['bad', 'good']);
+    assert.deepEqual([...await recentlyListedAreas(db, 6, at(2))], ['good']);
+    assert.deepEqual([...await recentlyListedAreas(db, 6, at(7))], []);
+    await markListed(db, 'bad', at(2), 0);
+    assert.deepEqual([...await recentlyListedAreas(db, 6, at(4))], ['bad', 'good'], 'a clean read clears the early retry');
   });
 
   test('new options reach the CLI', () => {

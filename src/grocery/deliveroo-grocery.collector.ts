@@ -51,8 +51,8 @@ export function ensureEnglish(url: string): string {
 const asStore = (s: string | DeliverooStore): DeliverooStore =>
   typeof s === 'string' ? { url: s, retailerId: DELIVEROO_RETAILER_ID, retailerName: DELIVEROO_RETAILER_NAME } : s;
 
-/** Refresh-state unit of a store. Not "store:": that one was marked done when only the front page had been read. */
-export const deliverooUnit = (url: string) => `aisles:${url}`;
+/** Refresh-state unit of a store. Not "store:" or "aisles:": those were marked done with only part of the aisles read. */
+export const deliverooUnit = (url: string) => `menu:${url}`;
 
 function aisleUrl(storeUrl: string, categoryId: string): string {
   const u = new URL(storeUrl);

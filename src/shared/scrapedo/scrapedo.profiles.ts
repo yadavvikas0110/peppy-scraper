@@ -87,6 +87,11 @@ export const SCRAPE_DO_PROFILES: Record<string, PlatformProfile> = {
     listing: [uae(), browser({ waitSelector: 'a[href*="/now-product/"]' }), browserResidential({ waitSelector: 'a[href*="/now-product/"]' })],
     product: [browser(), browserResidential()],
   },
+  // Grocery listings with their products embedded in the page (measured 21 Dec 2026, 1 credit)
+  lulu: { name: 'Lulu Hypermarket', hosts: /(^|\.)luluhypermarket\.com$/, listing: [uae(), residential()], product: [uae(), residential()] },
+  kibsons: { name: 'Kibsons', hosts: /(^|\.)kibsons\.com$/, listing: STANDARD, product: STANDARD },
+  // Spinneys product pages are plain; its category pages need a browser, which the shop refused (21 Dec 2026), so they are not read
+  spinneys: { name: 'Spinneys', hosts: /(^|\.)spinneys\.com$/, listing: [uae(), plain()], product: [uae(), plain()] },
 };
 
 /** The profile for a URL (by host), or null for hosts without one. */

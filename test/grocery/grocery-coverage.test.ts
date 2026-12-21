@@ -79,9 +79,24 @@ describe('Deliveroo: aisles and partner stores', () => {
     assert.equal(t.isFresh(deliverooUnit(ensureEnglish(store.url))), false);
   });
 
-  test('default stores: HOP and partners, each partner under its own retailer', () => {
+  test('aisles are also found from the category links of the page, which can be the only source', async () => {
+    const link = (id: string) => `<a href="/en/menu/Dubai/x/y/?day=today&amp;category_id=${encodeURIComponent(id)}&amp;source=top_level">x</a>`;
+    const r = await collectDeliverooGrocery([store], {
+      logger: quiet,
+      fetchHtml: async url => {
+        const aisle = new URL(url).searchParams.get('category_id');
+        return aisle ? page([aisle === '#AISLE-a' ? 1 : 2], []) : page([], ['#AISLE-a']) + link('#AISLE-a') + link('986') + link('#AISLE-OFFERS');
+      },
+    });
+    assert.equal(r.requests, 3);
+    assert.deepEqual(r.bundles.map(b => b.name).sort(), ['Item 1', 'Item 2']);
+  });
+
+  test('default stores: HOP and partners; no store twice, one name per retailer', () => {
     assert.equal(resolveDeliverooStores({}).length, 3 + DELIVEROO_PARTNER_STORES.length);
-    assert.equal(new Set(DELIVEROO_PARTNER_STORES.map(s => s.retailerId)).size, DELIVEROO_PARTNER_STORES.length);
+    assert.equal(new Set(DELIVEROO_PARTNER_STORES.map(s => s.url)).size, DELIVEROO_PARTNER_STORES.length);
+    const ids = new Set(DELIVEROO_PARTNER_STORES.map(s => s.retailerId));
+    assert.equal(new Set(DELIVEROO_PARTNER_STORES.map(s => `${s.retailerId} ${s.retailerName}`)).size, ids.size);
   });
 });
 

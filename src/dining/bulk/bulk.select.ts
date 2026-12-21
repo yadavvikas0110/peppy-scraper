@@ -84,9 +84,12 @@ export function selectForBatch(candidates: Candidate[], options: SelectionOption
     return true;
   };
 
-  const byPlatform = (platform: string) => candidates.filter(c => c.platform === platform && brandKey(c.name));
-  const deliveroo = byPlatform('deliveroo').sort((a, b) => popularity(b) - popularity(a));
-  const talabat = byPlatform('talabat').sort((a, b) => popularity(b) - popularity(a));
+  const byPlatform = (platform: string) => candidates.filter(c => c.platform === platform);
+  const deliverooAll = byPlatform('deliveroo').sort((a, b) => popularity(b) - popularity(a));
+  const talabatAll = byPlatform('talabat').sort((a, b) => popularity(b) - popularity(a));
+  // A name without a Latin brand word ("Cafe 68", an Arabic name) cannot be compared by brand, so it is only ever a FILL
+  const deliveroo = deliverooAll.filter(c => brandKey(c.name));
+  const talabat = talabatAll.filter(c => brandKey(c.name));
 
   // 1. PAIR: same brand and a shared place word, most popular first.
   for (const d of deliveroo) {
@@ -122,7 +125,7 @@ export function selectForBatch(candidates: Candidate[], options: SelectionOption
   const cap = options.perBrandCap ?? 2;
   // Every platform with a quota (Deliveroo, Talabat, Careem, noon Food, Keeta, …). PAIR/CONTROL above stay
   // Deliveroo↔Talabat; the identity step links the other platforms' branches by name and location afterwards.
-  const fillLists = Object.keys(quota).map(p => (p === 'deliveroo' ? deliveroo : p === 'talabat' ? talabat : byPlatform(p).sort((a, b) => popularity(b) - popularity(a))));
+  const fillLists = Object.keys(quota).map(p => (p === 'deliveroo' ? deliverooAll : p === 'talabat' ? talabatAll : byPlatform(p).sort((a, b) => popularity(b) - popularity(a))));
   for (const list of fillLists) {
     const perBrand = new Map<string, number>();
     for (const s of chosen.values()) {
@@ -131,7 +134,7 @@ export function selectForBatch(candidates: Candidate[], options: SelectionOption
     }
     for (const c of list) {
       const brand = brandKey(c.name);
-      if ((perBrand.get(brand) ?? 0) >= cap) continue;
+      if (brand && (perBrand.get(brand) ?? 0) >= cap) continue;
       if (take(c, 'FILL', 'most-reviewed restaurants of the listing')) perBrand.set(brand, (perBrand.get(brand) ?? 0) + 1);
     }
   }

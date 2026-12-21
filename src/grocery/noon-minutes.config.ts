@@ -52,11 +52,14 @@ export const NOON_ALL_CATEGORY_SLUGS: string[] = [
   'hair_care', 'feminine_care', 'oral_care', 'sun_care', 'mens_grooming', 'ae_laundry_care',
   'ae_tissues_rolls', 'ae_household_cleaning', 'ae_disposables', 'diapers_wipes', 'baby_care',
   'baby_food', 'formula', 'baby_feeding', 'pets',
-  // Added 19 Dec 2026 from the live category page: household, kitchen, health and party supplies. Left out on purpose
-  // because they are not groceries: electronics, toys, games, books, clothes, jewellery, sports, opticals.
+  // Added 19 Dec 2026 from the live category page: household, kitchen, health and party supplies. Only adult
+  // products (Sexual_Wellness) are left out.
   'kitchen_dining', 'bath_bedding', 'home_improvement', 'beauty_appliances_accessories', 'kids_oralcare',
   'multivitamins_supplements', 'fitness_supplements', 'first_aid', 'cough_cold', 'pain_relief', 'digestive_care',
   'diabetic_care', 'equipment_devices', 'ayurveda_essential_oils', 'party_supplies', 'stationery_gifting',
+  // Not groceries, added on request 21 Dec 2026 (about 2,200 products); stored under Groceries → General like the others
+  'mobiles_tablets', 'mobile_accessories', 'laptops_accessories', 'headphones_speakers', 'cameras_and_streaming', 'wearables',
+  'appliances', 'Gaming', 'Toys', 'Books', 'Sports_outdoor', 'apparel', 'jewelry', 'opticals', 'gifting',
 ];
 
 /**

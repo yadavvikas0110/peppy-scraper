@@ -85,17 +85,23 @@ function readItems(root: Record<string, any>, warnings: string[]): TalabatGrocer
 }
 
 /**
- * Category ids of a store menu ("#AISLE-menus.l1.fruit", "986451563"…). The menu page itself only carries a few items of
- * each; `&category_id=<id>` on the same URL returns all of them (verified 19 Dec 2026: 202 items → 195 in Snacks alone).
+ * Category ids of a store menu ("#AISLE-menus.l1.fruit", "986451563"…). The menu page itself carries a few items of some
+ * categories, or none; `&category_id=<id>` on the same URL returns all items of one. The page's data only names the
+ * categories it shows items of, so the "Browse by category" links are read too (21 Dec 2026: they add 4–19 per supermarket,
+ * and are the only source for stores whose menu page has no items).
  */
 export function deliverooCategoryIds(html: string): string[] {
+  const $ = cheerio.load(html);
+  const ids: unknown[] = [];
   try {
-    const root = JSON.parse(cheerio.load(html)(NEXT_DATA_SELECTOR).first().text())?.props?.initialState?.menuPage?.menu?.metas?.root;
-    const ids: string[] = (Array.isArray(root?.categories) ? root.categories : []).map((c: any) => c?.id).filter((id: unknown): id is string => typeof id === 'string' && !!id);
-    return [...new Set(ids)].filter(id => id !== '#AISLE-OFFERS' && id !== '#AISLE-FRESHNESS-PROMISE'); // repeats of other aisles
-  } catch {
-    return [];
-  }
+    const root = JSON.parse($(NEXT_DATA_SELECTOR).first().text())?.props?.initialState?.menuPage?.menu?.metas?.root;
+    if (Array.isArray(root?.categories)) ids.push(...root.categories.map((c: any) => c?.id));
+  } catch { /* the links may still be there */ }
+  $('a[href*="category_id="]').each((_, a) => {
+    ids.push(new URL($(a).attr('href')!, 'https://deliveroo.ae').searchParams.get('category_id'));
+  });
+  return [...new Set(ids.filter((id): id is string => typeof id === 'string' && !!id))]
+    .filter(id => id !== '#AISLE-OFFERS' && id !== '#AISLE-FRESHNESS-PROMISE'); // repeats of other aisles
 }
 
 /**

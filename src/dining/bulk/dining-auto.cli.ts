@@ -20,7 +20,7 @@ import { areaComplete, areasForPass, loadAreas, markListed, readCursor, recently
  *   --areas a,b            only these area keys
  *   --areas-per-pass N     [DINING_AUTO_AREAS_PER_PASS, 3]
  *   --area-concurrency N   areas scraped at once [DINING_AUTO_AREA_CONCURRENCY, 10]
- *   --listing-hours N      skip an area whose whole listing was read and imported within N hours [DINING_AUTO_LISTING_FRESH_HOURS, 6; 0 = never skip]
+ *   --listing-hours N      skip an area whose listing was read within N hours (1 h if pages failed) [DINING_AUTO_LISTING_FRESH_HOURS, 6; 0 = never skip]
  *   --per-platform N       new restaurants per platform per area [DINING_AUTO_PER_PLATFORM, 30]
  *   --pages N              most listing pages per platform when the area does not say; stops at the last page [DINING_AUTO_PAGES, 2]
  *   --max-credits N        Scrape.do credits per area for menu imports [DINING_AUTO_MAX_CREDITS_PER_AREA, 400]
@@ -135,7 +135,7 @@ async function main(): Promise<number> {
     const passId = new Date().toISOString().slice(11, 19).replace(/:/g, '');
     const recent = explicit ? new Set<string>() : await recentlyListedAreas(db, args.listingHours);
     const due = order.filter(a => !recent.has(a.key));
-    if (recent.size) console.log(`[dining-auto] ${order.length - due.length} area(s) skipped: listing read and imported within ${args.listingHours} h`);
+    if (recent.size) console.log(`[dining-auto] ${order.length - due.length} area(s) skipped: listing already read within ${args.listingHours} h`);
     // Shared by all areas: restaurants in flight, batch picking and linking (two branches of one restaurant found in
     // different areas must see each other's group, so batches are linked one after another)
     const importSlots = new Semaphore(args.concurrency);
@@ -161,7 +161,7 @@ async function main(): Promise<number> {
           link: batch => linkLock.wrap(() => linkBatch(db, batch)),
         }, { batchId: `auto-${day}-${area.key}-${passId}`, perPlatform: args.perPlatform, defaultPages: args.pages, platforms: args.platforms, refreshHours: args.refreshHours, refreshPerPlatform: args.refreshPerPlatform });
         await db.collection('dining_auto_runs').insertOne({ ...res, day, finishedAt: new Date() });
-        if (!args.platforms?.length && areaComplete(res)) await markListed(db, area.key);
+        if (!args.platforms?.length && areaComplete(res)) await markListed(db, area.key, new Date(), res.pagesFailed);
         return res;
       },
     });

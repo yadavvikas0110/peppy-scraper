@@ -2,7 +2,7 @@ import * as path from 'path';
 import { DELIVEROO_LOCK_FILE, NOON_LOCK_FILE } from '../utils/stop-signal';
 import { CARREFOUR_NOW_LOCK_FILE } from './carrefour-now.config';
 import { AutoLoopDeps, createAutoLoopController, listOf, nodeCliCommand, parseNumberFields } from '../utils/auto-loop.control';
-import { GROCERY_JOBS, GROCERY_JOB_KEYS } from './grocery-all';
+import { GROCERY_JOBS, GROCERY_JOB_KEYS, LISTING_PLATFORMS } from './grocery-all';
 
 /**
  * Grocery in 24/7 mode (POST /api/grocery/auto/start | stop, GET /api/grocery/auto/status): one pass of every grocery
@@ -42,7 +42,7 @@ export function createGroceryAutoController(deps: AutoLoopDeps = {}) {
     // Every platform's own stop file (Talabat's is the shared pipeline stop file)
     stopFiles: [...new Set(GROCERY_JOBS.map(j => j.stopFile))],
     // Talabat shares the legacy pipeline lock, so it is left out here: a held lock only makes that one platform skip.
-    lockFiles: [NOON_LOCK_FILE, DELIVEROO_LOCK_FILE, CARREFOUR_NOW_LOCK_FILE],
+    lockFiles: [NOON_LOCK_FILE, DELIVEROO_LOCK_FILE, CARREFOUR_NOW_LOCK_FILE, ...LISTING_PLATFORMS.map(p => p.lockFile)],
     exitOutcome: { 0: 'finished', 1: 'failed (every platform failed or was skipped)', 4: 'nothing due (all refreshed within GROCERY_FRESH_HOURS)' },
     idleExitCode: 4,
     childEnv: { GROCERY_TRIGGER: 'cron' },

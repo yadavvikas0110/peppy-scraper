@@ -31,6 +31,9 @@ export interface CarrefourNowCategory {
   ownOnly?: boolean;
 }
 
+const ownProducts = (subCategory: string, names: Record<string, string>): CarrefourNowCategory[] =>
+  Object.entries(names).map(([code, name]) => ({ code, subCategory, name, ownOnly: true }));
+
 // Subcategories use the Groceries taxonomy in src/config/taxonomy.ts (frozen → Pantry & Staples, as noon).
 // Default crawl targets. Codes come from the live NOW (homepage-express) "Top categories" tiles and the
 // listing pages' breadcrumbs/category tree. Parent categories (Fresh Food, Food Cupboard, Frozen Food,
@@ -71,6 +74,20 @@ export const CARREFOUR_NOW_CATEGORIES: CarrefourNowCategory[] = [
     .map(code => ({ code, subCategory: 'Household', name: 'Cleaning & Household', ownOnly: true })),
   ...['NF2010000', 'NF2011000', 'NF2020000', 'NF2030000', 'NF2040000', 'NF2050000', 'NF2070000', 'NF2080000', 'NF2100000']
     .map(code => ({ code, subCategory: 'General', name: 'Beauty & Personal Care', ownOnly: true })),
+  // Everything else Carrefour sells itself, checked live 21 Dec 2026. Left out: gadgets, TVs, large appliances, home phones and
+  // tripods, whose listings are almost only other sellers' products.
+  ...ownProducts('General', {
+    F1100000: 'Pet Supplies', NF2090100: 'Sun Care', NF7030000: 'Healthcare & Nutrition', NF7020000: 'Health & Fitness Devices',
+    NF7010000: 'Gym Equipment', NF1300000: 'Stationery', NF1400000: 'Toys & Outdoor', NF4010000: 'Batteries & Power',
+    NF4040000: 'Small Appliances', NF1210000: 'Mobile Accessories', NF1220000: 'Smartphones & Wearables', NF1230000: 'Tablets & E-Readers',
+    NF4070000: 'Laptops & PCs', NF4050000: 'Home Cinema & Audio', NF4020000: 'Cameras', NF4090000: 'Video Games & Consoles',
+    NF5010000: 'Kids Fashion', NF5030000: "Men's Fashion", NF5040000: "Women's Fashion", NF5090000: 'Baby Wear', NF5020000: 'Luggage & Travel',
+  }),
+  ...ownProducts('Household', {
+    NF8010000: 'Bathroom & Laundry', NF8013000: 'Laundry & Ironing', NF8019000: 'Party Supplies', NF8020000: 'Bedroom', NF8030000: 'Camping & BBQs',
+    NF8050000: 'DIY & Electricals', NF8060000: 'Outdoor Furniture', NF8070000: 'Gardening', NF8080000: 'Home Storage',
+    NF8090000: 'Kitchen & Dining', NF8100000: 'Living Room & Home Decor',
+  }),
 ];
 
 /**

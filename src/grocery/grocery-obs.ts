@@ -9,7 +9,7 @@ import type { ScrapeObsTrigger } from '../observability/scrape-obs.collections';
  * blocks or fails the grocery job.
  */
 
-export type GroceryPlatform = 'talabat' | 'deliveroo' | 'noon-minutes' | 'carrefour-now';
+export type GroceryPlatform = 'talabat' | 'deliveroo' | 'noon-minutes' | 'carrefour-now' | 'lulu' | 'kibsons' | 'spinneys-swift';
 
 export interface GroceryObsSummary {
   /** Items seen on the platform during the crawl. */
