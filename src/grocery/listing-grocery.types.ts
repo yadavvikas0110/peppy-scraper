@@ -14,6 +14,8 @@ export interface ListingPage {
   pageCount: number | null;
   /** Products the shop says the category has */
   total?: number;
+  /** For a shop that only links to the next page (followNext): whether there is one */
+  hasNext?: boolean;
 }
 
 export interface ListingCategory {
@@ -35,6 +37,13 @@ export interface ListingPlatform {
   loadCategories?: (fetchPage: FetchPage) => Promise<ListingCategory[]>;
   pageUrl: (slug: string, page: number) => string;
   parse: (body: string, slug: string) => ListingPage;
+  /**
+   * The page count is not known up front: read page 1, 2, … while a page says there is a next one, up to this many
+   * pages per category (Careem Quik's "Next" link, Amazon Now's hasMoreResults).
+   */
+  followNext?: number;
+  /** Least time between two requests to this shop, whatever the concurrency (a robots.txt Crawl-delay) */
+  minIntervalMs?: number;
   /** Env prefix: <PREFIX>_MAX_REQUESTS, <PREFIX>_CONCURRENCY */
   envPrefix: string;
   concurrency: number;

@@ -70,6 +70,8 @@ export function itemToBundle(
   if (images.length === 0) return null; // mongo rejects image-less products; drop early.
 
   const inStock = item.stockAmount === null ? null : item.stockAmount > 0;
+  const rating = typeof item.rating === 'number' && item.rating > 0 && item.rating <= 5 ? item.rating : null;
+  const reviewCount = rating !== null && typeof item.reviewCount === 'number' && item.reviewCount > 0 ? Math.round(item.reviewCount) : null;
   const offer: RetailerOffer = {
     retailerId: ctx.retailerId,
     retailerName: ctx.retailerName,
@@ -79,8 +81,8 @@ export function itemToBundle(
     stockStatus: toStockStatus(inStock),
     productUrl: itemUrl(ctx.sourceUrl, item),
     imageUrl: images[0],
-    ratings: null,
-    reviewCount: null,
+    ratings: rating,
+    reviewCount,
     externalId: item.sku ?? null,
     observedAt: ctx.observedAt,
   };
@@ -98,8 +100,8 @@ export function itemToBundle(
     images,
     lowestPrice: item.price,
     highestPrice: item.price,
-    rating: null,
-    reviewCount: null,
+    rating,
+    reviewCount,
     retailerCount: 1,
     retailers: [offer],
     ...(item.brand ? { brand: item.brand } : {}),

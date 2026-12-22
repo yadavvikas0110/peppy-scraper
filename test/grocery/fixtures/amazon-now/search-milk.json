@@ -1,0 +1,1171 @@
+{
+ "success": true,
+ "statusCode": "200",
+ "message": "OK",
+ "data": {
+  "searchResponse": {
+   "products": [
+    {
+     "productType": "ORGANIC",
+     "id": "gliNP5bSjbo8CgwmKoeHgf4cm55e/G3BOPa46rIgOAI=",
+     "asin": "B0C4BGFQ1Q",
+     "shareMessageData": null,
+     "almCustomBadge": null,
+     "amazonsChoice": null,
+     "availability": null,
+     "twisterDimension": null,
+     "crazyDeal": null,
+     "buyingPrice": {
+      "roundingMode": "PRE_ROUND",
+      "unit": {
+       "code": "AED",
+       "smallestAmount": 0.01
+      },
+      "code": "AED",
+      "amount": 11.5,
+      "zero": false
+     },
+     "customerReviewSummary": {
+      "count": "270",
+      "rating": {
+       "displayString": "4.4 out of 5 stars",
+       "fullStarCount": 4,
+       "hasHalfStar": true,
+       "shortDisplayString": "4.4",
+       "value": 4.4
+      }
+     },
+     "dealBadge": null,
+     "deliveryInfo": {
+      "deliveryPromise": {
+       "slot": null,
+       "timeZone": null,
+       "deliveryState": "UNDELIVERABLE"
+      },
+      "variant": null
+     },
+     "description": null,
+     "expiryDate": null,
+     "extraProductDetails": [
+      {
+       "id": "product_dimensions",
+       "label": "Product Dimensions",
+       "value": null
+      },
+      {
+       "id": "manufacturer",
+       "label": "Manufacturer",
+       "value": null
+      },
+      {
+       "id": "asin",
+       "label": "Asin",
+       "value": "B0C4BGFQ1Q"
+      },
+      {
+       "id": "item_model_number",
+       "label": "Item model number",
+       "value": null
+      },
+      {
+       "id": "country_of_origin",
+       "label": "Country of Origin",
+       "value": null
+      },
+      {
+       "id": "packer",
+       "label": "Packer",
+       "value": null
+      },
+      {
+       "id": "item_weight",
+       "label": "Item Weight",
+       "value": null
+      },
+      {
+       "id": "item_dimensions",
+       "label": "Item Dimensions LxWxH",
+       "value": null
+      },
+      {
+       "id": "net_quantity",
+       "label": "Net Quantity",
+       "value": "2 Litres"
+      },
+      {
+       "id": "included_components",
+       "label": "Included Components",
+       "value": null
+      },
+      {
+       "id": "generic_name",
+       "label": "Generic Name",
+       "value": null
+      }
+     ],
+     "featureBullets": null,
+     "freebie": null,
+     "heroImage": {
+      "highResImageUrl": "https://m.media-amazon.com/images/I/613QDF0ifcL._AC_SL1000_.jpg",
+      "lowResImageUrl": "https://m.media-amazon.com/images/I/31DQN9e7a2L._AC_SL500_.jpg",
+      "type": "CONTENT"
+     },
+     "ingredients": null,
+     "itemLabels": [],
+     "legalInformation": null,
+     "legalWarnings": [],
+     "listPrice": {
+      "roundingMode": "PRE_ROUND",
+      "unit": {
+       "code": "AED",
+       "smallestAmount": 0.01
+      },
+      "code": "AED",
+      "amount": 13.4,
+      "zero": false
+     },
+     "offerId": "VBd5nU5s63JlemxRDANKRYBtXNh%2FPaUEYhx56t1MOXBg8wlMCXKEb2i9Oz8KVw4Je%2FPUEaLJTfyPhRe8I6hHnJkQ%2FWCnPKdVax%2FxGF%2FxWc2Zuk65FhdUFLhE23hpDkzjLYWQcqqSF2j5%2BNivY7mBmUrardnkKynegWNT0d3Y1dQ%3D",
+     "canAddToCart": null,
+     "packSize": "2 Litres",
+     "productImages": [
+      {
+       "highResImageUrl": "https://m.media-amazon.com/images/I/613QDF0ifcL._AC_SL1000_.jpg",
+       "lowResImageUrl": "https://m.media-amazon.com/images/I/31DQN9e7a2L._AC_SL500_.jpg",
+       "type": "CONTENT"
+      },
+      {
+       "highResImageUrl": "https://m.media-amazon.com/images/I/81faJ1qaJ+L._AC_SL1000_.jpg",
+       "lowResImageUrl": "https://m.media-amazon.com/images/I/51Qjc9-li6L._AC_SL500_.jpg",
+       "type": "CONTENT"
+      },
+      {
+       "highResImageUrl": "https://m.media-amazon.com/images/I/51bNWGm-p4L._AC_SL1000_.jpg",
+       "lowResImageUrl": "https://m.media-amazon.com/images/I/31NxmIAbxlL._AC_SL500_.jpg",
+       "type": "CONTENT"
+      },
+      {
+       "highResImageUrl": "https://m.media-amazon.com/images/I/51X9UOq-Y9L._AC_SL1000_.jpg",
+       "lowResImageUrl": "https://m.media-amazon.com/images/I/31yxlwCB7sL._AC_SL500_.jpg",
+       "type": "CONTENT"
+      },
+      {
+       "highResImageUrl": "https://m.media-amazon.com/images/I/51cnrPIkN8L._AC_SL1000_.jpg",
+       "lowResImageUrl": "https://m.media-amazon.com/images/I/31ujm90t8WL._AC_SL500_.jpg",
+       "type": "CONTENT"
+      },
+      {
+       "highResImageUrl": "https://m.media-amazon.com/images/I/714ZYXShXqL._AC_SL1000_.jpg",
+       "lowResImageUrl": "https://m.media-amazon.com/images/I/414ilWzITOL._AC_SL500_.jpg",
+       "type": "CONTENT"
+      }
+     ],
+     "pricePerUnit": {
+      "baseUnit": "l",
+      "baseValue": "",
+      "unitPrice": {
+       "roundingMode": "PRE_ROUND",
+       "unit": {
+        "code": "AED",
+        "smallestAmount": 0.01
+       },
+       "code": "AED",
+       "amount": 5.75,
+       "zero": false
+      },
+      "message": null
+     },
+     "productCategory": {
+      "productType": "DAIRY_BASED_DRINK",
+      "websiteDisplayGroup": "grocery_display_on_website",
+      "glProductGroup": "gl_fresh_perishable",
+      "categoryId": "54000400",
+      "subCategoryId": "54000402"
+     },
+     "purchaseHistory": null,
+     "price": null,
+     "savings": {
+      "amount": {
+       "roundingMode": "PRE_ROUND",
+       "unit": {
+        "code": "AED",
+        "smallestAmount": 0.01
+       },
+       "code": "AED",
+       "amount": 1.9,
+       "zero": false
+      },
+      "percentage": "14%"
+     },
+     "shippedFromSoldBy": {
+      "fulfillerName": "",
+      "fulfillerSpeedUrl": "",
+      "merchantName": "AmazonNow",
+      "merchantId": "AB3BQMNV5HNRF",
+      "merchantLegalInfoLink": "/sp?marketplaceID=A2VIGQ35RCS4UG&seller=AB3BQMNV5HNRF&almBrandId=sAuWWBROaG"
+     },
+     "shortTitle": null,
+     "storeId": "15n22D",
+     "title": "Hayatna Fresh Milk",
+     "variations": null,
+     "vegetarianFoodInformation": null,
+     "newlyLaunched": false,
+     "infoLabel": "Full Cream",
+     "dealLabel": null,
+     "shortDescription": null,
+     "sizeRecommendation": null,
+     "snapEbt": null,
+     "supportAndReturnPolicies": null,
+     "promotion": {
+      "winningPromotion": {
+       "promotionId": "A1GCI974Z820F7",
+       "displayType": "REDEEMABLE",
+       "redeemInformation": {
+        "link": "/promotion/signin/redeem?asin=B0C4BGFQ1Q&promotionId=A1GCI974Z820F7&encryptedPromotionId=A1GCI974Z820F7&offerListingId=VBd5nU5s63JlemxRDANKRYBtXNh%2FPaUEYhx56t1MOXBg8wlMCXKEb2i9Oz8KVw4Je%2FPUEaLJTfyPhRe8I6hHnJkQ%2FWCnPKdVax%2FxGF%2FxWc2Zuk65FhdUFLhE23hpDkzjLYWQcqqSF2j5%2BNivY7mBmUrardnkKynegWNT0d3Y1dQ%3D&sku=B0C4BGFQ1Q&anti-csrftoken-a2z=gwOT%2For2yXgNeRRpjYa6fxJyujj%2BeYHkV1kvXFIX%2FJ%2F4AAAAAQAAAABrKoLtcmF3AAAAAGfaM7%2Fie4v1Eo%2F7XVH8kQ%3D%3D",
+        "text": "Redeem",
+        "onSuccessText": "Redeemed",
+        "onFailureText": "An unknown error has occured. Please try again later."
+       },
+       "title": "15% max 150.00 AED| Amazon Card",
+       "enrichedTitle": "15% off Max AED 150 | Amazon Card offer",
+       "description": "Extra 15% off up to 150.00 AED (Min spend of 30.00 AED) for All customers when using Amazon Card. Enter code NOW15DEC at checkout. Discount by Amazon.",
+       "discountAmountType": "PERCENTAGE",
+       "discountAmountNumber": 15,
+       "discountAmountIndicator": "%",
+       "descriptions": [
+        "Maximum Discount AED 150",
+        "Minimum Order AED 30+"
+       ],
+       "celebrationDescription": null,
+       "badgeDescription": null,
+       "badgeButton": null,
+       "metadata": {
+        "isIBD": true,
+        "bankName": null,
+        "cardTypes": [],
+        "showInComponents": [
+         "CPI",
+         "CHECKOUT_BOTTOM",
+         "PRE_CHECKOUT_BOTTOM"
+        ],
+        "qualifyingItemsLink": null,
+        "termsAndConditionsLink": null
+       },
+       "promotionType": null,
+       "benefit": null,
+       "checkoutMessage": "Amazon EIB deal"
+      },
+      "promotions": [
+       {
+        "promotionId": "A1GCI974Z820F7",
+        "displayType": "REDEEMABLE",
+        "redeemInformation": {
+         "link": "/promotion/signin/redeem?asin=B0C4BGFQ1Q&promotionId=A1GCI974Z820F7&encryptedPromotionId=A1GCI974Z820F7&offerListingId=VBd5nU5s63JlemxRDANKRYBtXNh%2FPaUEYhx56t1MOXBg8wlMCXKEb2i9Oz8KVw4Je%2FPUEaLJTfyPhRe8I6hHnJkQ%2FWCnPKdVax%2FxGF%2FxWc2Zuk65FhdUFLhE23hpDkzjLYWQcqqSF2j5%2BNivY7mBmUrardnkKynegWNT0d3Y1dQ%3D&sku=B0C4BGFQ1Q&anti-csrftoken-a2z=gwOT%2For2yXgNeRRpjYa6fxJyujj%2BeYHkV1kvXFIX%2FJ%2F4AAAAAQAAAABrKoLtcmF3AAAAAGfaM7%2Fie4v1Eo%2F7XVH8kQ%3D%3D",
+         "text": "Redeem",
+         "onSuccessText": "Redeemed",
+         "onFailureText": "An unknown error has occured. Please try again later."
+        },
+        "title": "15%  max 150.00 AED| Amazon Card. Enter code NOW15DEC at checkout. Discount by Amazon.",
+        "enrichedTitle": "15% off Max AED 150 | Amazon Card offer",
+        "description": "Extra 15% off up to 150.00 AED (Min spend of 30.00 AED) for All customers when using Amazon Card. Enter code NOW15DEC at checkout. Discount by Amazon.",
+        "discountAmountType": "PERCENTAGE",
+        "discountAmountNumber": 15,
+        "discountAmountIndicator": "%",
+        "descriptions": [
+         "Maximum Discount AED 150",
+         "Minimum Order AED 30+"
+        ],
+        "celebrationDescription": null,
+        "badgeDescription": null,
+        "badgeButton": null,
+        "metadata": {
+         "isIBD": true,
+         "bankName": null,
+         "cardTypes": [],
+         "showInComponents": [
+          "CPI",
+          "CHECKOUT_BOTTOM",
+          "PRE_CHECKOUT_BOTTOM"
+         ],
+         "qualifyingItemsLink": null,
+         "termsAndConditionsLink": null
+        },
+        "promotionType": null,
+        "benefit": null,
+        "checkoutMessage": "Amazon EIB deal"
+       }
+      ]
+     },
+     "sponsoredProductInfo": null,
+     "adServerData": null,
+     "bxgxBadge": null,
+     "dealOfTheDay": null,
+     "correlationIds": null,
+     "variableUnitOfMeasure": null,
+     "preRegistrationEligibility": null,
+     "isAdultProduct": null,
+     "taxExclusivePrice": null,
+     "shelfLifeMessage": null,
+     "communityFeedbackProductInsights": null,
+     "freshnessDateRange": null
+    },
+    {
+     "productType": "ORGANIC",
+     "id": "pcCxCpgfprX3Sv+nIzH66G3arhQ/LXl936dkX1oXgEI=",
+     "asin": "B088YQ5W25",
+     "shareMessageData": null,
+     "almCustomBadge": null,
+     "amazonsChoice": null,
+     "availability": null,
+     "twisterDimension": null,
+     "crazyDeal": null,
+     "buyingPrice": {
+      "roundingMode": "PRE_ROUND",
+      "unit": {
+       "code": "AED",
+       "smallestAmount": 0.01
+      },
+      "code": "AED",
+      "amount": 12.98,
+      "zero": false
+     },
+     "customerReviewSummary": {
+      "count": "190",
+      "rating": {
+       "displayString": "4.5 out of 5 stars",
+       "fullStarCount": 4,
+       "hasHalfStar": true,
+       "shortDisplayString": "4.5",
+       "value": 4.5
+      }
+     },
+     "dealBadge": null,
+     "deliveryInfo": {
+      "deliveryPromise": {
+       "slot": null,
+       "timeZone": null,
+       "deliveryState": "UNDELIVERABLE"
+      },
+      "variant": null
+     },
+     "description": null,
+     "expiryDate": null,
+     "extraProductDetails": [
+      {
+       "id": "product_dimensions",
+       "label": "Product Dimensions",
+       "value": null
+      },
+      {
+       "id": "manufacturer",
+       "label": "Manufacturer",
+       "value": null
+      },
+      {
+       "id": "asin",
+       "label": "Asin",
+       "value": "B088YQ5W25"
+      },
+      {
+       "id": "item_model_number",
+       "label": "Item model number",
+       "value": null
+      },
+      {
+       "id": "country_of_origin",
+       "label": "Country of Origin",
+       "value": null
+      },
+      {
+       "id": "packer",
+       "label": "Packer",
+       "value": null
+      },
+      {
+       "id": "item_weight",
+       "label": "Item Weight",
+       "value": null
+      },
+      {
+       "id": "item_dimensions",
+       "label": "Item Dimensions LxWxH",
+       "value": null
+      },
+      {
+       "id": "net_quantity",
+       "label": "Net Quantity",
+       "value": "2 Litre"
+      },
+      {
+       "id": "included_components",
+       "label": "Included Components",
+       "value": null
+      },
+      {
+       "id": "generic_name",
+       "label": "Generic Name",
+       "value": null
+      },
+      {
+       "id": "feature_bullets",
+       "label": null,
+       "value": [
+        "Pasteurized and homogenized",
+        "100% pure cow's milk",
+        "Contains vitamin D"
+       ]
+      }
+     ],
+     "featureBullets": [
+      "Pasteurized and homogenized",
+      "100% pure cow's milk",
+      "Contains vitamin D"
+     ],
+     "freebie": null,
+     "heroImage": {
+      "highResImageUrl": "https://m.media-amazon.com/images/I/61cW+MzwCeL._AC_SL1000_.jpg",
+      "lowResImageUrl": "https://m.media-amazon.com/images/I/31SML1RFAzL._AC_SL500_.jpg",
+      "type": "CONTENT"
+     },
+     "ingredients": null,
+     "itemLabels": [],
+     "legalInformation": null,
+     "legalWarnings": [],
+     "listPrice": null,
+     "offerId": "cMSfIsaTnPrxRxaWTVG%2BJ%2B9r55%2BnE5EKxmx00bhtmwb5HW%2BzGNOerUbXz3uls0qHSI9JH78g954zn2vdioPp5S9TC7I0QO6oTT%2Bh7NU6Vs6jy6uOnNYPNY8peOZbdlV2jWOct25dlHrHCxZEfOEWkVpQITQrcDCTaUq%2B0QR7inU%3D",
+     "canAddToCart": null,
+     "packSize": "2 Litre",
+     "productImages": [
+      {
+       "highResImageUrl": "https://m.media-amazon.com/images/I/61cW+MzwCeL._AC_SL1000_.jpg",
+       "lowResImageUrl": "https://m.media-amazon.com/images/I/31SML1RFAzL._AC_SL500_.jpg",
+       "type": "CONTENT"
+      },
+      {
+       "highResImageUrl": "https://m.media-amazon.com/images/I/61I+UzRiVzL._AC_SL1000_.jpg",
+       "lowResImageUrl": "https://m.media-amazon.com/images/I/31NaXbk-tuL._AC_SL500_.jpg",
+       "type": "CONTENT"
+      }
+     ],
+     "pricePerUnit": {
+      "baseUnit": "l",
+      "baseValue": "",
+      "unitPrice": {
+       "roundingMode": "PRE_ROUND",
+       "unit": {
+        "code": "AED",
+        "smallestAmount": 0.01
+       },
+       "code": "AED",
+       "amount": 6.49,
+       "zero": false
+      },
+      "message": null
+     },
+     "productCategory": null,
+     "purchaseHistory": null,
+     "price": null,
+     "savings": null,
+     "shippedFromSoldBy": {
+      "fulfillerName": "",
+      "fulfillerSpeedUrl": "",
+      "merchantName": "AmazonNow",
+      "merchantId": "AB3BQMNV5HNRF",
+      "merchantLegalInfoLink": "/sp?marketplaceID=A2VIGQ35RCS4UG&seller=AB3BQMNV5HNRF&almBrandId=sAuWWBROaG"
+     },
+     "shortTitle": null,
+     "storeId": "15n22D",
+     "title": "Al Rawabi Fresh Milk",
+     "variations": null,
+     "vegetarianFoodInformation": null,
+     "newlyLaunched": false,
+     "infoLabel": "Full Cream",
+     "dealLabel": null,
+     "shortDescription": null,
+     "sizeRecommendation": null,
+     "snapEbt": null,
+     "supportAndReturnPolicies": null,
+     "promotion": {
+      "winningPromotion": {
+       "promotionId": "A1GCI974Z820F7",
+       "displayType": "REDEEMABLE",
+       "redeemInformation": {
+        "link": "/promotion/signin/redeem?asin=B088YQ5W25&promotionId=A1GCI974Z820F7&encryptedPromotionId=A1GCI974Z820F7&offerListingId=cMSfIsaTnPrxRxaWTVG%2BJ%2B9r55%2BnE5EKxmx00bhtmwb5HW%2BzGNOerUbXz3uls0qHSI9JH78g954zn2vdioPp5S9TC7I0QO6oTT%2Bh7NU6Vs6jy6uOnNYPNY8peOZbdlV2jWOct25dlHrHCxZEfOEWkVpQITQrcDCTaUq%2B0QR7inU%3D&sku=B088YQ5W25&anti-csrftoken-a2z=gwOT%2For2yXgNeRRpjYa6fxJyujj%2BeYHkV1kvXFIX%2FJ%2F4AAAAAQAAAABrKoLtcmF3AAAAAGfaM7%2Fie4v1Eo%2F7XVH8kQ%3D%3D",
+        "text": "Redeem",
+        "onSuccessText": "Redeemed",
+        "onFailureText": "An unknown error has occured. Please try again later."
+       },
+       "title": "15% max 150.00 AED| Amazon Card",
+       "enrichedTitle": "15% off Max AED 150 | Amazon Card offer",
+       "description": "Extra 15% off up to 150.00 AED (Min spend of 30.00 AED) for All customers when using Amazon Card. Enter code NOW15DEC at checkout. Discount by Amazon.",
+       "discountAmountType": "PERCENTAGE",
+       "discountAmountNumber": 15,
+       "discountAmountIndicator": "%",
+       "descriptions": [
+        "Maximum Discount AED 150",
+        "Minimum Order AED 30+"
+       ],
+       "celebrationDescription": null,
+       "badgeDescription": null,
+       "badgeButton": null,
+       "metadata": {
+        "isIBD": true,
+        "bankName": null,
+        "cardTypes": [],
+        "showInComponents": [
+         "CPI",
+         "CHECKOUT_BOTTOM",
+         "PRE_CHECKOUT_BOTTOM"
+        ],
+        "qualifyingItemsLink": null,
+        "termsAndConditionsLink": null
+       },
+       "promotionType": null,
+       "benefit": null,
+       "checkoutMessage": "Amazon EIB deal"
+      },
+      "promotions": [
+       {
+        "promotionId": "A1GCI974Z820F7",
+        "displayType": "REDEEMABLE",
+        "redeemInformation": {
+         "link": "/promotion/signin/redeem?asin=B088YQ5W25&promotionId=A1GCI974Z820F7&encryptedPromotionId=A1GCI974Z820F7&offerListingId=cMSfIsaTnPrxRxaWTVG%2BJ%2B9r55%2BnE5EKxmx00bhtmwb5HW%2BzGNOerUbXz3uls0qHSI9JH78g954zn2vdioPp5S9TC7I0QO6oTT%2Bh7NU6Vs6jy6uOnNYPNY8peOZbdlV2jWOct25dlHrHCxZEfOEWkVpQITQrcDCTaUq%2B0QR7inU%3D&sku=B088YQ5W25&anti-csrftoken-a2z=gwOT%2For2yXgNeRRpjYa6fxJyujj%2BeYHkV1kvXFIX%2FJ%2F4AAAAAQAAAABrKoLtcmF3AAAAAGfaM7%2Fie4v1Eo%2F7XVH8kQ%3D%3D",
+         "text": "Redeem",
+         "onSuccessText": "Redeemed",
+         "onFailureText": "An unknown error has occured. Please try again later."
+        },
+        "title": "15%  max 150.00 AED| Amazon Card. Enter code NOW15DEC at checkout. Discount by Amazon.",
+        "enrichedTitle": "15% off Max AED 150 | Amazon Card offer",
+        "description": "Extra 15% off up to 150.00 AED (Min spend of 30.00 AED) for All customers when using Amazon Card. Enter code NOW15DEC at checkout. Discount by Amazon.",
+        "discountAmountType": "PERCENTAGE",
+        "discountAmountNumber": 15,
+        "discountAmountIndicator": "%",
+        "descriptions": [
+         "Maximum Discount AED 150",
+         "Minimum Order AED 30+"
+        ],
+        "celebrationDescription": null,
+        "badgeDescription": null,
+        "badgeButton": null,
+        "metadata": {
+         "isIBD": true,
+         "bankName": null,
+         "cardTypes": [],
+         "showInComponents": [
+          "CPI",
+          "CHECKOUT_BOTTOM",
+          "PRE_CHECKOUT_BOTTOM"
+         ],
+         "qualifyingItemsLink": null,
+         "termsAndConditionsLink": null
+        },
+        "promotionType": null,
+        "benefit": null,
+        "checkoutMessage": "Amazon EIB deal"
+       }
+      ]
+     },
+     "sponsoredProductInfo": null,
+     "adServerData": null,
+     "bxgxBadge": null,
+     "dealOfTheDay": null,
+     "correlationIds": null,
+     "variableUnitOfMeasure": null,
+     "preRegistrationEligibility": null,
+     "isAdultProduct": null,
+     "taxExclusivePrice": null,
+     "shelfLifeMessage": null,
+     "communityFeedbackProductInsights": null,
+     "freshnessDateRange": null
+    },
+    {
+     "productType": "ORGANIC",
+     "id": "EQ0FbUVluJ8998YcEh5bWKkraH4YyXsvYIDud5OU9ew=",
+     "asin": "B0894B2FBQ",
+     "shareMessageData": null,
+     "almCustomBadge": null,
+     "amazonsChoice": null,
+     "availability": null,
+     "twisterDimension": null,
+     "crazyDeal": null,
+     "buyingPrice": {
+      "roundingMode": "PRE_ROUND",
+      "unit": {
+       "code": "AED",
+       "smallestAmount": 0.01
+      },
+      "code": "AED",
+      "amount": 7.35,
+      "zero": false
+     },
+     "customerReviewSummary": {
+      "count": "385",
+      "rating": {
+       "displayString": "4.5 out of 5 stars",
+       "fullStarCount": 4,
+       "hasHalfStar": true,
+       "shortDisplayString": "4.5",
+       "value": 4.5
+      }
+     },
+     "dealBadge": null,
+     "deliveryInfo": {
+      "deliveryPromise": {
+       "slot": null,
+       "timeZone": null,
+       "deliveryState": "UNDELIVERABLE"
+      },
+      "variant": null
+     },
+     "description": null,
+     "expiryDate": null,
+     "extraProductDetails": [
+      {
+       "id": "product_dimensions",
+       "label": "Product Dimensions",
+       "value": null
+      },
+      {
+       "id": "manufacturer",
+       "label": "Manufacturer",
+       "value": null
+      },
+      {
+       "id": "asin",
+       "label": "Asin",
+       "value": "B0894B2FBQ"
+      },
+      {
+       "id": "item_model_number",
+       "label": "Item model number",
+       "value": null
+      },
+      {
+       "id": "country_of_origin",
+       "label": "Country of Origin",
+       "value": null
+      },
+      {
+       "id": "packer",
+       "label": "Packer",
+       "value": null
+      },
+      {
+       "id": "item_weight",
+       "label": "Item Weight",
+       "value": null
+      },
+      {
+       "id": "item_dimensions",
+       "label": "Item Dimensions LxWxH",
+       "value": null
+      },
+      {
+       "id": "net_quantity",
+       "label": "Net Quantity",
+       "value": "1 Litre"
+      },
+      {
+       "id": "included_components",
+       "label": "Included Components",
+       "value": null
+      },
+      {
+       "id": "generic_name",
+       "label": "Generic Name",
+       "value": null
+      },
+      {
+       "id": "feature_bullets",
+       "label": null,
+       "value": [
+        "Made from 100% pure cow's milk",
+        "Full fat",
+        "Healthy food and considered nutrient-rich"
+       ]
+      }
+     ],
+     "featureBullets": [
+      "Made from 100% pure cow's milk",
+      "Full fat",
+      "Healthy food and considered nutrient-rich"
+     ],
+     "freebie": null,
+     "heroImage": {
+      "highResImageUrl": "https://m.media-amazon.com/images/I/514nZ5eC6gL._AC_SL1000_.jpg",
+      "lowResImageUrl": "https://m.media-amazon.com/images/I/31ked1Qm-yL._AC_SL500_.jpg",
+      "type": "CONTENT"
+     },
+     "ingredients": null,
+     "itemLabels": [],
+     "legalInformation": null,
+     "legalWarnings": [],
+     "listPrice": null,
+     "offerId": "cMSfIsaTnPrxRxaWTVG%2BJ0S1SjRskuKM9y%2B78Jd0inyAawahZF1y3IMyiyS%2Bw%2BgFWbUTk9ffhEjQcSTFM9W91DiwctIEi0Mb6yzSq2sSoo4Ad4YnJHoobHZVwgYUr6bqfG%2FtZXMV%2BY9rRW1p6YQ1I6Eft%2FOhXUwYDHRWXGQtKgk%3D",
+     "canAddToCart": null,
+     "packSize": "1 Litre",
+     "productImages": [
+      {
+       "highResImageUrl": "https://m.media-amazon.com/images/I/514nZ5eC6gL._AC_SL1000_.jpg",
+       "lowResImageUrl": "https://m.media-amazon.com/images/I/31ked1Qm-yL._AC_SL500_.jpg",
+       "type": "CONTENT"
+      },
+      {
+       "highResImageUrl": "https://m.media-amazon.com/images/I/51-6pgxjusL._AC_SL1000_.jpg",
+       "lowResImageUrl": "https://m.media-amazon.com/images/I/31OndmC6IpL._AC_SL500_.jpg",
+       "type": "CONTENT"
+      },
+      {
+       "highResImageUrl": "https://m.media-amazon.com/images/I/51uGFD7x9XL._AC_SL1000_.jpg",
+       "lowResImageUrl": "https://m.media-amazon.com/images/I/31Pc4h0VXjL._AC_SL500_.jpg",
+       "type": "CONTENT"
+      },
+      {
+       "highResImageUrl": "https://m.media-amazon.com/images/I/51ijjh6FTmL._AC_SL1000_.jpg",
+       "lowResImageUrl": "https://m.media-amazon.com/images/I/310q8XlnARL._AC_SL500_.jpg",
+       "type": "CONTENT"
+      }
+     ],
+     "pricePerUnit": {
+      "baseUnit": "l",
+      "baseValue": "",
+      "unitPrice": {
+       "roundingMode": "PRE_ROUND",
+       "unit": {
+        "code": "AED",
+        "smallestAmount": 0.01
+       },
+       "code": "AED",
+       "amount": 7.35,
+       "zero": false
+      },
+      "message": null
+     },
+     "productCategory": null,
+     "purchaseHistory": null,
+     "price": null,
+     "savings": null,
+     "shippedFromSoldBy": {
+      "fulfillerName": "",
+      "fulfillerSpeedUrl": "",
+      "merchantName": "AmazonNow",
+      "merchantId": "AB3BQMNV5HNRF",
+      "merchantLegalInfoLink": "/sp?marketplaceID=A2VIGQ35RCS4UG&seller=AB3BQMNV5HNRF&almBrandId=sAuWWBROaG"
+     },
+     "shortTitle": null,
+     "storeId": "15n22D",
+     "title": "Almarai Fresh Milk",
+     "variations": null,
+     "vegetarianFoodInformation": null,
+     "newlyLaunched": false,
+     "infoLabel": "Full Fat",
+     "dealLabel": null,
+     "shortDescription": null,
+     "sizeRecommendation": null,
+     "snapEbt": null,
+     "supportAndReturnPolicies": null,
+     "promotion": {
+      "winningPromotion": {
+       "promotionId": "A1GCI974Z820F7",
+       "displayType": "REDEEMABLE",
+       "redeemInformation": {
+        "link": "/promotion/signin/redeem?asin=B0894B2FBQ&promotionId=A1GCI974Z820F7&encryptedPromotionId=A1GCI974Z820F7&offerListingId=cMSfIsaTnPrxRxaWTVG%2BJ0S1SjRskuKM9y%2B78Jd0inyAawahZF1y3IMyiyS%2Bw%2BgFWbUTk9ffhEjQcSTFM9W91DiwctIEi0Mb6yzSq2sSoo4Ad4YnJHoobHZVwgYUr6bqfG%2FtZXMV%2BY9rRW1p6YQ1I6Eft%2FOhXUwYDHRWXGQtKgk%3D&sku=B0894B2FBQ&anti-csrftoken-a2z=gwOT%2For2yXgNeRRpjYa6fxJyujj%2BeYHkV1kvXFIX%2FJ%2F4AAAAAQAAAABrKoLtcmF3AAAAAGfaM7%2Fie4v1Eo%2F7XVH8kQ%3D%3D",
+        "text": "Redeem",
+        "onSuccessText": "Redeemed",
+        "onFailureText": "An unknown error has occured. Please try again later."
+       },
+       "title": "15% max 150.00 AED| Amazon Card",
+       "enrichedTitle": "15% off Max AED 150 | Amazon Card offer",
+       "description": "Extra 15% off up to 150.00 AED (Min spend of 30.00 AED) for All customers when using Amazon Card. Enter code NOW15DEC at checkout. Discount by Amazon.",
+       "discountAmountType": "PERCENTAGE",
+       "discountAmountNumber": 15,
+       "discountAmountIndicator": "%",
+       "descriptions": [
+        "Maximum Discount AED 150",
+        "Minimum Order AED 30+"
+       ],
+       "celebrationDescription": null,
+       "badgeDescription": null,
+       "badgeButton": null,
+       "metadata": {
+        "isIBD": true,
+        "bankName": null,
+        "cardTypes": [],
+        "showInComponents": [
+         "CPI",
+         "CHECKOUT_BOTTOM",
+         "PRE_CHECKOUT_BOTTOM"
+        ],
+        "qualifyingItemsLink": null,
+        "termsAndConditionsLink": null
+       },
+       "promotionType": null,
+       "benefit": null,
+       "checkoutMessage": "Amazon EIB deal"
+      },
+      "promotions": [
+       {
+        "promotionId": "A1GCI974Z820F7",
+        "displayType": "REDEEMABLE",
+        "redeemInformation": {
+         "link": "/promotion/signin/redeem?asin=B0894B2FBQ&promotionId=A1GCI974Z820F7&encryptedPromotionId=A1GCI974Z820F7&offerListingId=cMSfIsaTnPrxRxaWTVG%2BJ0S1SjRskuKM9y%2B78Jd0inyAawahZF1y3IMyiyS%2Bw%2BgFWbUTk9ffhEjQcSTFM9W91DiwctIEi0Mb6yzSq2sSoo4Ad4YnJHoobHZVwgYUr6bqfG%2FtZXMV%2BY9rRW1p6YQ1I6Eft%2FOhXUwYDHRWXGQtKgk%3D&sku=B0894B2FBQ&anti-csrftoken-a2z=gwOT%2For2yXgNeRRpjYa6fxJyujj%2BeYHkV1kvXFIX%2FJ%2F4AAAAAQAAAABrKoLtcmF3AAAAAGfaM7%2Fie4v1Eo%2F7XVH8kQ%3D%3D",
+         "text": "Redeem",
+         "onSuccessText": "Redeemed",
+         "onFailureText": "An unknown error has occured. Please try again later."
+        },
+        "title": "15%  max 150.00 AED| Amazon Card. Enter code NOW15DEC at checkout. Discount by Amazon.",
+        "enrichedTitle": "15% off Max AED 150 | Amazon Card offer",
+        "description": "Extra 15% off up to 150.00 AED (Min spend of 30.00 AED) for All customers when using Amazon Card. Enter code NOW15DEC at checkout. Discount by Amazon.",
+        "discountAmountType": "PERCENTAGE",
+        "discountAmountNumber": 15,
+        "discountAmountIndicator": "%",
+        "descriptions": [
+         "Maximum Discount AED 150",
+         "Minimum Order AED 30+"
+        ],
+        "celebrationDescription": null,
+        "badgeDescription": null,
+        "badgeButton": null,
+        "metadata": {
+         "isIBD": true,
+         "bankName": null,
+         "cardTypes": [],
+         "showInComponents": [
+          "CPI",
+          "CHECKOUT_BOTTOM",
+          "PRE_CHECKOUT_BOTTOM"
+         ],
+         "qualifyingItemsLink": null,
+         "termsAndConditionsLink": null
+        },
+        "promotionType": null,
+        "benefit": null,
+        "checkoutMessage": "Amazon EIB deal"
+       }
+      ]
+     },
+     "sponsoredProductInfo": null,
+     "adServerData": null,
+     "bxgxBadge": null,
+     "dealOfTheDay": null,
+     "correlationIds": null,
+     "variableUnitOfMeasure": null,
+     "preRegistrationEligibility": null,
+     "isAdultProduct": null,
+     "taxExclusivePrice": null,
+     "shelfLifeMessage": null,
+     "communityFeedbackProductInsights": null,
+     "freshnessDateRange": null
+    },
+    {
+     "productType": "ORGANIC",
+     "id": "Y3r5LgfdNzPSQhoVjrfOgbC1FDt9kgtBp6LPBcqLXSk=",
+     "asin": "B0BWZ1TFK9",
+     "shareMessageData": null,
+     "almCustomBadge": null,
+     "amazonsChoice": null,
+     "availability": null,
+     "twisterDimension": null,
+     "crazyDeal": null,
+     "buyingPrice": {
+      "roundingMode": "PRE_ROUND",
+      "unit": {
+       "code": "AED",
+       "smallestAmount": 0.01
+      },
+      "code": "AED",
+      "amount": 19.68,
+      "zero": false
+     },
+     "customerReviewSummary": {
+      "count": "79",
+      "rating": {
+       "displayString": "4.6 out of 5 stars",
+       "fullStarCount": 4,
+       "hasHalfStar": true,
+       "shortDisplayString": "4.6",
+       "value": 4.6
+      }
+     },
+     "dealBadge": null,
+     "deliveryInfo": {
+      "deliveryPromise": {
+       "slot": null,
+       "timeZone": null,
+       "deliveryState": "UNDELIVERABLE"
+      },
+      "variant": null
+     },
+     "description": null,
+     "expiryDate": null,
+     "extraProductDetails": [
+      {
+       "id": "product_dimensions",
+       "label": "Product Dimensions",
+       "value": null
+      },
+      {
+       "id": "manufacturer",
+       "label": "Manufacturer",
+       "value": null
+      },
+      {
+       "id": "asin",
+       "label": "Asin",
+       "value": "B0BWZ1TFK9"
+      },
+      {
+       "id": "item_model_number",
+       "label": "Item model number",
+       "value": null
+      },
+      {
+       "id": "country_of_origin",
+       "label": "Country of Origin",
+       "value": null
+      },
+      {
+       "id": "packer",
+       "label": "Packer",
+       "value": null
+      },
+      {
+       "id": "item_weight",
+       "label": "Item Weight",
+       "value": null
+      },
+      {
+       "id": "item_dimensions",
+       "label": "Item Dimensions LxWxH",
+       "value": null
+      },
+      {
+       "id": "net_quantity",
+       "label": "Net Quantity",
+       "value": "1 Gallon"
+      },
+      {
+       "id": "included_components",
+       "label": "Included Components",
+       "value": null
+      },
+      {
+       "id": "generic_name",
+       "label": "Generic Name",
+       "value": null
+      }
+     ],
+     "featureBullets": null,
+     "freebie": null,
+     "heroImage": {
+      "highResImageUrl": "https://m.media-amazon.com/images/I/61ubC41RjCL._AC_SL1000_.jpg",
+      "lowResImageUrl": "https://m.media-amazon.com/images/I/41as3CbQmaL._AC_SL500_.jpg",
+      "type": "CONTENT"
+     },
+     "ingredients": null,
+     "itemLabels": [],
+     "legalInformation": null,
+     "legalWarnings": [],
+     "listPrice": {
+      "roundingMode": "PRE_ROUND",
+      "unit": {
+       "code": "AED",
+       "smallestAmount": 0.01
+      },
+      "code": "AED",
+      "amount": 24.47,
+      "zero": false
+     },
+     "offerId": "VBd5nU5s63JlemxRDANKRb9H8pX3rpolhmn9uO4UR%2BcMlvfGKhjLZFKKao8spxc3JovIfwpqxKmmSMIt1df3hzLYI8noOiIHntlExC1GJZOE%2FL2lSlih8sU8IS1lBlQxG%2FnrA4HBHQmUsMoH%2BayqVkfeQpmXRX5pKkP2opzTFbU%3D",
+     "canAddToCart": null,
+     "packSize": "1 Gallon",
+     "productImages": [
+      {
+       "highResImageUrl": "https://m.media-amazon.com/images/I/61ubC41RjCL._AC_SL1000_.jpg",
+       "lowResImageUrl": "https://m.media-amazon.com/images/I/41as3CbQmaL._AC_SL500_.jpg",
+       "type": "CONTENT"
+      },
+      {
+       "highResImageUrl": "https://m.media-amazon.com/images/I/81P6XXkYCCL._AC_SL1000_.jpg",
+       "lowResImageUrl": "https://m.media-amazon.com/images/I/51KfjGpkJrL._AC_SL500_.jpg",
+       "type": "CONTENT"
+      },
+      {
+       "highResImageUrl": "https://m.media-amazon.com/images/I/61nJ3kFI6nL._AC_SL1000_.jpg",
+       "lowResImageUrl": "https://m.media-amazon.com/images/I/41IAuclpWWL._AC_SL500_.jpg",
+       "type": "CONTENT"
+      },
+      {
+       "highResImageUrl": "https://m.media-amazon.com/images/I/61bUUHWa4JL._AC_SL1000_.jpg",
+       "lowResImageUrl": "https://m.media-amazon.com/images/I/31a5NT+4oeL._AC_SL500_.jpg",
+       "type": "CONTENT"
+      },
+      {
+       "highResImageUrl": "https://m.media-amazon.com/images/I/51hc0aTDA5L._AC_SL1000_.jpg",
+       "lowResImageUrl": "https://m.media-amazon.com/images/I/3101e+DR22L._AC_SL500_.jpg",
+       "type": "CONTENT"
+      },
+      {
+       "highResImageUrl": "https://m.media-amazon.com/images/I/71R09hHihAL._AC_SL1000_.jpg",
+       "lowResImageUrl": "https://m.media-amazon.com/images/I/41oMWZbjZLL._AC_SL500_.jpg",
+       "type": "CONTENT"
+      }
+     ],
+     "pricePerUnit": {
+      "baseUnit": "l",
+      "baseValue": "",
+      "unitPrice": {
+       "roundingMode": "PRE_ROUND",
+       "unit": {
+        "code": "AED",
+        "smallestAmount": 0.01
+       },
+       "code": "AED",
+       "amount": 5.21,
+       "zero": false
+      },
+      "message": null
+     },
+     "productCategory": {
+      "productType": "DAIRY_BASED_DRINK",
+      "websiteDisplayGroup": "grocery_display_on_website",
+      "glProductGroup": "gl_fresh_perishable",
+      "categoryId": "54000400",
+      "subCategoryId": "54000402"
+     },
+     "purchaseHistory": null,
+     "price": null,
+     "savings": {
+      "amount": {
+       "roundingMode": "PRE_ROUND",
+       "unit": {
+        "code": "AED",
+        "smallestAmount": 0.01
+       },
+       "code": "AED",
+       "amount": 4.79,
+       "zero": false
+      },
+      "percentage": "20%"
+     },
+     "shippedFromSoldBy": {
+      "fulfillerName": "",
+      "fulfillerSpeedUrl": "",
+      "merchantName": "AmazonNow",
+      "merchantId": "AB3BQMNV5HNRF",
+      "merchantLegalInfoLink": "/sp?marketplaceID=A2VIGQ35RCS4UG&seller=AB3BQMNV5HNRF&almBrandId=sAuWWBROaG"
+     },
+     "shortTitle": null,
+     "storeId": "15n22D",
+     "title": "Hayatna Fresh Milk",
+     "variations": null,
+     "vegetarianFoodInformation": null,
+     "newlyLaunched": false,
+     "infoLabel": "Full Fat",
+     "dealLabel": null,
+     "shortDescription": null,
+     "sizeRecommendation": null,
+     "snapEbt": null,
+     "supportAndReturnPolicies": null,
+     "promotion": {
+      "winningPromotion": {
+       "promotionId": "A1GCI974Z820F7",
+       "displayType": "REDEEMABLE",
+       "redeemInformation": {
+        "link": "/promotion/signin/redeem?asin=B0BWZ1TFK9&promotionId=A1GCI974Z820F7&encryptedPromotionId=A1GCI974Z820F7&offerListingId=VBd5nU5s63JlemxRDANKRb9H8pX3rpolhmn9uO4UR%2BcMlvfGKhjLZFKKao8spxc3JovIfwpqxKmmSMIt1df3hzLYI8noOiIHntlExC1GJZOE%2FL2lSlih8sU8IS1lBlQxG%2FnrA4HBHQmUsMoH%2BayqVkfeQpmXRX5pKkP2opzTFbU%3D&sku=B0BWZ1TFK9&anti-csrftoken-a2z=gwOT%2For2yXgNeRRpjYa6fxJyujj%2BeYHkV1kvXFIX%2FJ%2F4AAAAAQAAAABrKoLtcmF3AAAAAGfaM7%2Fie4v1Eo%2F7XVH8kQ%3D%3D",
+        "text": "Redeem",
+        "onSuccessText": "Redeemed",
+        "onFailureText": "An unknown error has occured. Please try again later."
+       },
+       "title": "15% max 150.00 AED| Amazon Card",
+       "enrichedTitle": "15% off Max AED 150 | Amazon Card offer",
+       "description": "Extra 15% off up to 150.00 AED (Min spend of 30.00 AED) for All customers when using Amazon Card. Enter code NOW15DEC at checkout. Discount by Amazon.",
+       "discountAmountType": "PERCENTAGE",
+       "discountAmountNumber": 15,
+       "discountAmountIndicator": "%",
+       "descriptions": [
+        "Maximum Discount AED 150",
+        "Minimum Order AED 30+"
+       ],
+       "celebrationDescription": null,
+       "badgeDescription": null,
+       "badgeButton": null,
+       "metadata": {
+        "isIBD": true,
+        "bankName": null,
+        "cardTypes": [],
+        "showInComponents": [
+         "CPI",
+         "CHECKOUT_BOTTOM",
+         "PRE_CHECKOUT_BOTTOM"
+        ],
+        "qualifyingItemsLink": null,
+        "termsAndConditionsLink": null
+       },
+       "promotionType": null,
+       "benefit": null,
+       "checkoutMessage": "Amazon EIB deal"
+      },
+      "promotions": [
+       {
+        "promotionId": "A1GCI974Z820F7",
+        "displayType": "REDEEMABLE",
+        "redeemInformation": {
+         "link": "/promotion/signin/redeem?asin=B0BWZ1TFK9&promotionId=A1GCI974Z820F7&encryptedPromotionId=A1GCI974Z820F7&offerListingId=VBd5nU5s63JlemxRDANKRb9H8pX3rpolhmn9uO4UR%2BcMlvfGKhjLZFKKao8spxc3JovIfwpqxKmmSMIt1df3hzLYI8noOiIHntlExC1GJZOE%2FL2lSlih8sU8IS1lBlQxG%2FnrA4HBHQmUsMoH%2BayqVkfeQpmXRX5pKkP2opzTFbU%3D&sku=B0BWZ1TFK9&anti-csrftoken-a2z=gwOT%2For2yXgNeRRpjYa6fxJyujj%2BeYHkV1kvXFIX%2FJ%2F4AAAAAQAAAABrKoLtcmF3AAAAAGfaM7%2Fie4v1Eo%2F7XVH8kQ%3D%3D",
+         "text": "Redeem",
+         "onSuccessText": "Redeemed",
+         "onFailureText": "An unknown error has occured. Please try again later."
+        },
+        "title": "15%  max 150.00 AED| Amazon Card. Enter code NOW15DEC at checkout. Discount by Amazon.",
+        "enrichedTitle": "15% off Max AED 150 | Amazon Card offer",
+        "description": "Extra 15% off up to 150.00 AED (Min spend of 30.00 AED) for All customers when using Amazon Card. Enter code NOW15DEC at checkout. Discount by Amazon.",
+        "discountAmountType": "PERCENTAGE",
+        "discountAmountNumber": 15,
+        "discountAmountIndicator": "%",
+        "descriptions": [
+         "Maximum Discount AED 150",
+         "Minimum Order AED 30+"
+        ],
+        "celebrationDescription": null,
+        "badgeDescription": null,
+        "badgeButton": null,
+        "metadata": {
+         "isIBD": true,
+         "bankName": null,
+         "cardTypes": [],
+         "showInComponents": [
+          "CPI",
+          "CHECKOUT_BOTTOM",
+          "PRE_CHECKOUT_BOTTOM"
+         ],
+         "qualifyingItemsLink": null,
+         "termsAndConditionsLink": null
+        },
+        "promotionType": null,
+        "benefit": null,
+        "checkoutMessage": "Amazon EIB deal"
+       }
+      ]
+     },
+     "sponsoredProductInfo": null,
+     "adServerData": null,
+     "bxgxBadge": null,
+     "dealOfTheDay": null,
+     "correlationIds": null,
+     "variableUnitOfMeasure": null,
+     "preRegistrationEligibility": null,
+     "isAdultProduct": null,
+     "taxExclusivePrice": null,
+     "shelfLifeMessage": null,
+     "communityFeedbackProductInsights": null,
+     "freshnessDateRange": null
+    }
+   ],
+   "metadata": {
+    "resultCount": 12,
+    "nextOffset": 1,
+    "hasMoreResults": true,
+    "totalResultsFound": 498
+   }
+  }
+ }
+}

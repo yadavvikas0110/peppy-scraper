@@ -43,6 +43,10 @@ export interface TalabatGroceryItem {
   brand?: string;
   /** Barcode (EAN/UPC), when the source states one (Talabat's API: pieceBarcodes) */
   barcode?: string;
+  /** Average customer rating (0–5), when the shop shows one (Amazon Now) */
+  rating?: number;
+  /** Number of customer ratings behind `rating` */
+  reviewCount?: number;
 }
 
 export interface TalabatGroceryParseResult {

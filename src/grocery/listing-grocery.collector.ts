@@ -4,7 +4,7 @@ import { forEachLimit } from '../utils/for-each-limit';
 import { acquireLock, clearStopSignal, releaseLock, shouldStop as stopFileSet } from '../utils/stop-signal';
 import { pushGroceryToDatabase } from './db/grocery-push';
 import { loadRefreshTracker, noRefreshTracker, type RefreshTracker } from './grocery-refresh';
-import type { FetchPage, ListingCategory, ListingItem, ListingPlatform } from './listing-grocery.types';
+import type { FetchPage, ListingCategory, ListingItem, ListingPage, ListingPlatform } from './listing-grocery.types';
 import { itemToBundle } from './talabat-grocery.collector';
 
 /*
@@ -43,6 +43,26 @@ export const listingUnit = (slug: string) => `pages:${slug}`;
 const viaScrapeDo: FetchPage = async (url, isUsable) =>
   (await sharedProfiledFetcher().fetch(url, { kind: 'listing', isUsable })).html;
 
+/** Last request start per shop, shared by every collect call of the process (a pass saves in parts) */
+const lastRequestAt = new Map<string, Promise<number>>();
+
+/** fetchPage that starts requests to the shop at least minIntervalMs apart (its robots.txt Crawl-delay) */
+export function pacedFetch(platform: Pick<ListingPlatform, 'key' | 'minIntervalMs'>, fetchPage: FetchPage, sleep = (ms: number) => new Promise<void>(r => setTimeout(r, ms))): FetchPage {
+  const gap = platform.minIntervalMs ?? 0;
+  if (gap <= 0) return fetchPage;
+  return async (url, isUsable) => {
+    // Each request takes the next free slot: queued behind the previous one, then gap ms after it started
+    const turn = (lastRequestAt.get(platform.key) ?? Promise.resolve(0)).then(async prev => {
+      const wait = prev + gap - Date.now();
+      if (wait > 0) await sleep(wait);
+      return Date.now();
+    });
+    lastRequestAt.set(platform.key, turn);
+    await turn;
+    return fetchPage(url, isUsable);
+  };
+}
+
 const envNumber = (name: string): number | undefined => {
   const n = Number(process.env[name]);
   return process.env[name]?.trim() && Number.isFinite(n) && n > 0 ? n : undefined;
@@ -54,7 +74,7 @@ export async function collectListings(platform: ListingPlatform, opts: ListingCo
   const categories = opts.categories ?? platform.categories;
   const max = opts.max ?? maxRequestsOf(platform);
   const concurrency = envNumber(`${platform.envPrefix}_CONCURRENCY`) ?? platform.concurrency;
-  const fetchPage = opts.fetchPage ?? viaScrapeDo;
+  const fetchPage = pacedFetch(platform, opts.fetchPage ?? viaScrapeDo);
   const logger = opts.logger ?? console;
   const observedAt = (opts.now ?? new Date()).toISOString();
   const refresh = opts.refresh ?? noRefreshTracker(platform.key);
@@ -67,8 +87,9 @@ export async function collectListings(platform: ListingPlatform, opts: ListingCo
   const incomplete = new Set<string>(); // a page is missing (error, request cap, stop): read again next pass
   const failed = new Set<string>(); // a page could not be read (not cap/stop): wait before trying again
 
-  const readPage = async ({ slug, urls }: ListingCategory, page: number): Promise<number> => {
-    if (out.requests >= max || out.fatal || opts.shouldStop?.()) { incomplete.add(slug); return 0; }
+  /** The page, or null when it could not be read */
+  const readPage = async ({ slug, urls }: ListingCategory, page: number): Promise<ListingPage | null> => {
+    if (out.requests >= max || out.fatal || opts.shouldStop?.()) { incomplete.add(slug); return null; }
     out.requests++;
     try {
       const body = await fetchPage(urls?.[page - 1] ?? platform.pageUrl(slug, page), b => platform.parse(b, slug).pageCount !== null);
@@ -77,28 +98,44 @@ export async function collectListings(platform: ListingPlatform, opts: ListingCo
       out.pagesFetched++;
       pages.get(slug)![page - 1] = parsed.items;
       if (page === 1 && parsed.total) totals.set(slug, parsed.total);
-      return parsed.pageCount;
+      return parsed;
     } catch (e: any) {
       if (e instanceof ScrapeDoNotFoundError) { // the shop removed the category: nothing to try again
         out.warnings.push(`${slug} p${page}: no longer exists`);
-        return 0;
+        return null;
       }
       if (e instanceof ScrapeDoAccountError) out.fatal = e.message;
       else failed.add(slug); // an account problem is not the category's fault
       incomplete.add(slug);
       out.warnings.push(`${slug} p${page}: ${e?.message ?? e}`);
-      return 0;
+      return null;
     }
   };
 
-  // First pages tell how many pages each category has; the rest are then read together
-  const rest: Array<{ category: ListingCategory; page: number }> = [];
-  await forEachLimit(due, concurrency, async c => {
-    const count = await readPage(c, 1);
-    for (let page = 2; page <= (c.urls?.length ?? count); page++) rest.push({ category: c, page });
-    return true;
-  });
-  await forEachLimit(rest, concurrency, async r => { await readPage(r.category, r.page); return true; });
+  if (platform.followNext) {
+    // Only a "next" link: each category's pages one after another, categories side by side
+    const cap = platform.followNext;
+    await forEachLimit(due, concurrency, async c => {
+      for (let page = 1; page <= cap; page++) {
+        const parsed = await readPage(c, page);
+        if (!parsed?.hasNext || !parsed.items.length) break;
+        // Every result the shop counts is in hand: a further page would come back empty (Amazon says "more" anyway)
+        const total = totals.get(c.slug);
+        if (total && pages.get(c.slug)!.reduce((n, items) => n + (items?.length ?? 0), 0) >= total) break;
+        if (page === cap) out.warnings.push(`${c.slug}: stopped at the ${cap}-page limit`);
+      }
+      return true;
+    });
+  } else {
+    // First pages tell how many pages each category has; the rest are then read together
+    const rest: Array<{ category: ListingCategory; page: number }> = [];
+    await forEachLimit(due, concurrency, async c => {
+      const count = (await readPage(c, 1))?.pageCount ?? 0;
+      for (let page = 2; page <= (c.urls?.length ?? count); page++) rest.push({ category: c, page });
+      return true;
+    });
+    await forEachLimit(rest, concurrency, async r => { await readPage(r.category, r.page); return true; });
+  }
 
   for (const c of due) {
     const items = pages.get(c.slug)!.filter(Boolean).flat();
@@ -149,7 +186,7 @@ export async function runListingJob(platform: ListingPlatform, opts: { dryRun?: 
     const refresh = dryRun ? undefined : await loadRefreshTracker(platform.key);
     const max = maxRequestsOf(platform);
     const total: ListingRunResult = { requests: 0, pagesFetched: 0, itemsSeen: 0, productsPushed: 0, warnings: [], errors: [], stopped: false };
-    const categories = platform.loadCategories ? await platform.loadCategories(opts.fetchPage ?? viaScrapeDo) : platform.categories;
+    const categories = platform.loadCategories ? await platform.loadCategories(pacedFetch(platform, opts.fetchPage ?? viaScrapeDo)) : platform.categories;
     const seenSku = new Set<string>();
     const stopped = () => stopFileSet(platform.stopFile);
     for (let i = 0; i < categories.length && !stopped() && total.requests < max; i += platform.categoriesPerSave) {

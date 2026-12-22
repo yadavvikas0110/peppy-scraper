@@ -12,6 +12,8 @@ import { runListingJob } from './listing-grocery.collector';
 import type { ListingPlatform } from './listing-grocery.types';
 import { LULU } from './lulu.platform';
 import { SPINNEYS_SWIFT } from './spinneys-swift.platform';
+import { AMAZON_NOW } from './amazon-now.platform';
+import { CAREEM_QUIK } from './careem-quik.platform';
 import { GroceryObsOptions, GroceryObsSummary, GroceryPlatform, withGroceryObs } from './grocery-obs';
 import type { ScrapeObsTrigger } from '../observability/scrape-obs.collections';
 
@@ -65,7 +67,7 @@ export interface GroceryJob {
 }
 
 /** Shops read from their listing or product pages by the shared collector */
-export const LISTING_PLATFORMS: ListingPlatform[] = [LULU, KIBSONS, SPINNEYS_SWIFT];
+export const LISTING_PLATFORMS: ListingPlatform[] = [LULU, KIBSONS, SPINNEYS_SWIFT, AMAZON_NOW, CAREEM_QUIK];
 
 export const GROCERY_JOBS: GroceryJob[] = [
   {
@@ -90,7 +92,8 @@ export const GROCERY_JOBS: GroceryJob[] = [
   },
   ...LISTING_PLATFORMS.map((p): GroceryJob => ({
     key: p.key, label: p.retailerName, stopFile: p.stopFile,
-    describe: () => p.loadCategories ? 'product pages from its sitemap, 1 credit each' : `${p.categories.length} categories`,
+    describe: () => p.followNext ? `${p.categories.length} categories/searches, every page, 1 credit each${p.minIntervalMs ? `, ${p.minIntervalMs / 1000} s apart (robots.txt)` : ''}`
+      : p.loadCategories ? 'product pages from its sitemap, 1 credit each' : `${p.categories.length} categories`,
     run: o => runListingJob(p, o),
   })),
 ];

@@ -79,6 +79,9 @@ export const SCRAPE_DO_PROFILES: Record<string, PlatformProfile> = {
   // talabat.com: grocery (Talabat Mart) and dining
   // api.talabat.com (Talabat Mart JSON API): plain requests work (1 credit); its own entry so a failing www page (and its
   // circuit breaker) never pauses the API. Listed before `talabat`, whose host pattern also matches it.
+  // Careem Quik grocery pages (22 Dec 2026): plain HTML, UAE prices; 1 credit. No residential rung: robots.txt asks for
+  // a slow crawl, and a page the cheap rungs cannot read is retried next pass. (Careem dining has its own client.)
+  'careem-quik': { name: 'Careem Quik', hosts: /(^|\.)careem\.com$/, listing: [uae(), plain()], product: [uae(), plain()] },
   'talabat-api': { name: 'Talabat API', hosts: /^api\.talabat\.com$/, listing: [plain(), uae()], product: [plain(), uae()] },
   talabat: { name: 'Talabat', hosts: /(^|\.)talabat\.com$/, listing: STANDARD, product: STANDARD },
   // deliveroo.ae: grocery (HOP) and dining — plain timed out for restaurants, UAE IP worked (1 credit)
