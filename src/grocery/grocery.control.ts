@@ -13,11 +13,13 @@ import { GROCERY_JOBS, GROCERY_JOB_KEYS, LISTING_PLATFORMS } from './grocery-all
 export interface GroceryAutoOptions {
   platforms?: string[];
   intervalHours?: number;
+  /** Re-read a category / store once it is older than this (overrides GROCERY_FRESH_HOURS; 0 = every pass) */
+  freshHours?: number;
 }
 
 export function parseGroceryAutoOptions(body: any): { options: GroceryAutoOptions } | { error: string } {
   const b = body && typeof body === 'object' ? body : {};
-  const nums = parseNumberFields<GroceryAutoOptions>(b, { intervalHours: [0, 24 * 7] });
+  const nums = parseNumberFields<GroceryAutoOptions>(b, { intervalHours: [0, 24 * 7], freshHours: [0, 24 * 30] }, ['intervalHours', 'freshHours']);
   if ('error' in nums) return nums;
   const options: GroceryAutoOptions = { ...nums.options };
   const platforms = listOf(b.platforms);
@@ -28,7 +30,11 @@ export function parseGroceryAutoOptions(body: any): { options: GroceryAutoOption
 }
 
 export function groceryArgsFor(o: GroceryAutoOptions): string[] {
-  return ['--push', ...(o.platforms?.length ? ['--platforms', o.platforms.join(',')] : [])];
+  return [
+    '--push',
+    ...(o.platforms?.length ? ['--platforms', o.platforms.join(',')] : []),
+    ...(o.freshHours !== undefined ? ['--fresh-hours', String(o.freshHours)] : []),
+  ];
 }
 
 export function createGroceryAutoController(deps: AutoLoopDeps = {}) {

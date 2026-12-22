@@ -42,6 +42,12 @@ describe('grocery: all platforms in parallel', () => {
     assert.throws(() => parseGroceryArgs(['--bogus']), /Unknown option/);
     const o = parseGroceryAutoOptions({ platforms: 'talabat', intervalHours: 4 });
     assert.deepEqual(o, { options: { intervalHours: 4, platforms: ['talabat'] } });
+    const f = parseGroceryAutoOptions({ freshHours: 12, intervalHours: 0 }) as any;
+    assert.equal(f.options.freshHours, 12);
+    assert.deepEqual(groceryArgsFor(f.options), ['--push', '--fresh-hours', '12']);
+    assert.match((parseGroceryAutoOptions({ freshHours: 1000 }) as any).error, /freshHours/);
+    assert.equal(parseGroceryArgs(['--push', '--fresh-hours', '24']).freshHours, 24);
+    assert.throws(() => parseGroceryArgs(['--fresh-hours', 'x']));
     assert.deepEqual(groceryArgsFor({ platforms: ['talabat'] }), ['--push', '--platforms', 'talabat']);
     assert.deepEqual(groceryArgsFor({}), ['--push']);
     assert.match((parseGroceryAutoOptions({ platforms: ['instashop'] }) as any).error, /Unknown grocery platform/);
