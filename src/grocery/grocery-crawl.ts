@@ -2,12 +2,13 @@ import { fetchHTMLViaUnlocker } from '../services/brightdata.service';
 import { loadRefreshTracker, noRefreshTracker, type RefreshTracker } from './grocery-refresh';
 import { fetchGroceryPageViaScrapeDo, scrapeDoEnabledFor } from '../services/scrapedo-transport';
 import { prepareGroceryImages, pushGroceryToDatabase } from './db/grocery-push';
-import { ScrapeDoAccountError, ScrapeDoCircuitOpenError } from '../shared/scrapedo/scrapedo.fetcher';
+import { ScrapeDoAccountError, ScrapeDoCircuitOpenError, sharedProfiledFetcher } from '../shared/scrapedo/scrapedo.fetcher';
 import { acquireLock, releaseLock, clearStopSignal, shouldStop as stopFileSet } from '../utils/stop-signal';
 import { BundledProduct } from '../parsers/types';
 import { forEachLimit } from '../utils/for-each-limit';
 import { parseAreaStoreRefs, parseStoreSubcategories, parseStoreSubcategoryHrefs, parseTalabatGrocery } from './talabat-grocery.parser';
 import { itemToBundle } from './talabat-grocery.collector';
+import { findVendorId, parseTalabatApiProducts, parseTalabatCategoryTree, talabatCategoryTreeUrl, talabatProductsUrl, talabatVendorFeedUrl } from './talabat-api';
 import {
   DubaiArea,
   GROCERY_CRAWL_DEFAULTS,
@@ -32,6 +33,14 @@ export interface GroceryCrawlOptions {
   /** When true, scrape + map but write nothing to the DB. */
   dryRun?: boolean;
   fetchHtml?: (url: string) => Promise<string>;
+  /**
+   * Where products come from (default TALABAT_GROCERY_SOURCE, else 'api'; an injected fetchHtml alone means 'html'):
+   *   api  — talabat's JSON API (talabat-api.ts); the stores are the ones found by earlier area scans
+   *   html — the grocery web pages (no longer served through Scrape.do since Dec 2026)
+   */
+  source?: 'api' | 'html';
+  /** Fetches an API response (JSON text); injectable for tests */
+  fetchJson?: (url: string) => Promise<string>;
   /** Writes a batch of products (default: pushGroceryToDatabase); injectable for tests */
   pushProducts?: (batch: BundledProduct[]) => Promise<{ mongoInserted?: number; mongoUpdated?: number }>;
   /** Runs on each batch before it is written, several batches at once (default: re-host the images on S3) */
@@ -176,6 +185,10 @@ export async function crawlTalabatGrocery(opts: GroceryCrawlOptions = {}): Promi
   const observedAt = (opts.now ?? new Date()).toISOString();
   const shouldStop = opts.shouldStop ?? (() => false);
   const refresh = opts.refresh ?? noRefreshTracker('talabat');
+  const envSource = process.env.TALABAT_GROCERY_SOURCE?.trim().toLowerCase();
+  const source: 'api' | 'html' = opts.source ?? (opts.fetchHtml && !opts.fetchJson ? 'html' : envSource === 'html' ? 'html' : 'api');
+  const fetchJson = opts.fetchJson ?? (async (url: string) =>
+    (await sharedProfiledFetcher().fetch(url, { kind: 'listing', isUsable: body => /^\s*[[{]/.test(body) })).html);
 
   const p: GroceryCrawlProgress = {
     areasScanned: 0, storesFound: 0, storesCrawled: 0, subcategories: 0, pagesFetched: 0, subcategoriesResumed: 0,
@@ -190,10 +203,10 @@ export async function crawlTalabatGrocery(opts: GroceryCrawlOptions = {}): Promi
   const pushedSkus = new Set<string>();
 
   // While Scrape.do pauses the platform (circuit breaker), wait instead of failing every remaining store in seconds
-  const fetchPatiently = async (url: string): Promise<string> => {
+  const fetchPatiently = async (url: string, fetcher: (url: string) => Promise<string>): Promise<string> => {
     for (let pauses = 0; ; pauses++) {
       try {
-        return await fetchHtml(url);
+        return await fetcher(url);
       } catch (e) {
         if (!(e instanceof ScrapeDoCircuitOpenError) || pauses >= MAX_PAUSES || shouldStop()) throw e;
         await sleep(opts.pauseMs ?? 30_000);
@@ -202,12 +215,12 @@ export async function crawlTalabatGrocery(opts: GroceryCrawlOptions = {}): Promi
   };
 
   // fetch wrapper: enforces the budget cap + a polite delay, counts every request.
-  const get = async (url: string): Promise<string | null> => {
+  const get = async (url: string, fetcher: (url: string) => Promise<string> = fetchHtml): Promise<string | null> => {
     if (p.requests >= maxRequests) { p.capReached = true; return null; }
     if (p.stopped || shouldStop()) { p.stopped = true; return null; }
     p.requests++;
     try {
-      const html = await fetchPatiently(url);
+      const html = await fetchPatiently(url, fetcher);
       if (d.requestDelayMs > 0) await sleep(d.requestDelayMs);
       return html;
     } catch (e: any) {
@@ -272,7 +285,15 @@ export async function crawlTalabatGrocery(opts: GroceryCrawlOptions = {}): Promi
 
   // ── 1. Enumerate stores across the configured Dubai areas (deduped by branch id) ──
   const stores = new Map<string, StoreRef & { aid: string }>();
-  await forEachLimit(areas, AREA_CONCURRENCY, async area => {
+  if (source === 'api') {
+    // Area pages are not served through Scrape.do any more: every store found by an earlier scan is crawled
+    for (const { meta } of refresh.metaFor('store:')) {
+      if (typeof meta.branchId === 'string' && !stores.has(meta.branchId)) {
+        stores.set(meta.branchId, { branchId: meta.branchId, storeUrl: String(meta.storeUrl), aid: String(meta.aid ?? '') });
+      }
+    }
+    logger.log(`[grocery-crawl] API mode: ${stores.size} store(s) known from earlier area scans`);
+  } else await forEachLimit(areas, AREA_CONCURRENCY, async area => {
     if (p.requests >= maxRequests || shouldStop()) return false;
     // Area scanned within the refresh window: reuse the stores found then instead of reading its pages again
     if (refresh.isFresh(`area:${area.id}`)) {
@@ -386,6 +407,107 @@ export async function crawlTalabatGrocery(opts: GroceryCrawlOptions = {}): Promi
     if (pendingBatches > MAX_PENDING_BATCHES) await written;
   };
 
+  // The store feed (vendor id) is the one www.talabat.com request left; when it keeps failing, the rest of the pass
+  // skips stores without a known vendor id instead of spending minutes per store on a lookup that will fail too.
+  const FEED_DOWN_AFTER = 5;
+  let feedFailuresInRow = 0;
+  let feedDownLogged = false;
+
+  /** API mode: vendor id (kept on the store's state) → category tree → every page of every subcategory */
+  const crawlStoreApi = async (store: StoreRef & { aid: string }): Promise<void> => {
+    const unit = `store:${store.branchId}`;
+    const saved = refresh.metaOf(unit) ?? {};
+    const base = { branchId: store.branchId, storeUrl: store.storeUrl, aid: store.aid };
+    const tries = Number(saved.tries ?? 0) + 1;
+    const giveUpOrRetry = (why: string) => {
+      logger.warn(`[grocery-crawl] store ${store.branchId}: ${why}${tries < MAX_STORE_TRIES ? ' — trying again next pass' : ''}`);
+      pendingProgress.push(() => (tries < MAX_STORE_TRIES ? refresh.remember(unit, { ...base, tries }) : refresh.done(unit, { ...base, vendorId: saved.vendorId })));
+    };
+
+    let vendorId = typeof saved.vendorId === 'string' && saved.vendorId ? saved.vendorId : null;
+    if (!vendorId) {
+      if (feedFailuresInRow >= FEED_DOWN_AFTER) {
+        if (!feedDownLogged) logger.warn(`[grocery-crawl] store feed failed ${feedFailuresInRow}× in a row — stores without a known vendor id wait for a later pass`);
+        feedDownLogged = true;
+        return;
+      }
+      const feed = await get(talabatVendorFeedUrl(store.branchId), fetchJson);
+      vendorId = feed ? findVendorId(feed) : null;
+      if (!vendorId) {
+        if (p.capReached || p.stopped) return;
+        feedFailuresInRow++;
+        // Not the store's fault: it waits GROCERY_RETRY_HOURS and is never counted as finished without its products
+        logger.warn(`[grocery-crawl] store ${store.branchId}: vendor id unavailable (${feed ? 'not in the store feed' : 'store feed failed'})`);
+        refresh.failed(unit);
+        return;
+      }
+      feedFailuresInRow = 0;
+      // Kept at once: it never changes, and finding it is the expensive request (residential)
+      refresh.remember(unit, { ...base, vendorId });
+    }
+    const meta = { ...base, vendorId };
+
+    const treeBody = await get(talabatCategoryTreeUrl(vendorId), fetchJson);
+    if (!treeBody) { if (!(p.capReached || p.stopped)) giveUpOrRetry('category tree failed'); return; }
+    const subs = parseTalabatCategoryTree(treeBody);
+    if (!subs) { giveUpOrRetry('category tree unreadable'); return; }
+    p.storesCrawled++;
+
+    const subsDone = finishedSubcategories(refresh.metaOf(unit), at => refresh.withinWindow(at));
+    const todo = subs.filter(c => !subsDone.has(`api:${c.id}`));
+    const resumed = subs.length - todo.length;
+    if (resumed) p.subcategoriesResumed += resumed;
+    logger.log(`[grocery-crawl] store ${store.branchId}: ${subs.length} subcategories via API${resumed ? `, ${resumed} already done` : ''} (${p.requests}/${maxRequests} requests)`);
+    const sourceUrl = `${store.storeUrl}/s${store.aid ? `?aid=${store.aid}` : ''}`;
+
+    let cut = false;
+    let failed = 0;
+    await forEachLimit(todo, subcategoryConcurrency, async cat => {
+      if (p.requests >= maxRequests) { p.capReached = true; cut = true; return false; }
+      if (p.stopped || shouldStop()) { p.stopped = true; cut = true; return false; }
+      p.subcategories++;
+      let complete = true;
+      for (let page = 0; page < MAX_SUBCAT_PAGES; page++) {
+        const body = await get(talabatProductsUrl(vendorId!, cat.id, page), fetchJson);
+        const parsed = body ? parseTalabatApiProducts(body) : null;
+        if (!parsed) { complete = false; if (p.capReached || p.stopped) cut = true; else failed++; break; }
+        p.pagesFetched++;
+        p.itemsSeen += parsed.items.length;
+        for (const item of parsed.items) {
+          if (item.sku && pushedSkus.has(item.sku)) continue;
+          if (item.sku) pushedSkus.add(item.sku);
+          p.uniqueItems++;
+          const bundle = itemToBundle(item, {
+            subCategory: cat.name,
+            tags: ['grocery', 'groceries', ...new Set([cat.parent, cat.name].map(t => t.toLowerCase()))],
+            retailerId: TALABAT_RETAILER_ID,
+            retailerName: TALABAT_RETAILER_NAME,
+            sourceUrl,
+            observedAt,
+          });
+          if (bundle) buffer.push(bundle);
+        }
+        await flushIfFull();
+        if (parsed.lastPage) break;
+      }
+      if (complete) {
+        subsDone.set(`api:${cat.id}`, Date.now());
+        const snapshot = Object.fromEntries(subsDone);
+        pendingProgress.push(() => refresh.remember(unit, { ...meta, subsDone: snapshot }));
+      }
+      return !cut;
+    });
+    if (cut) return;
+    if (failed && tries < MAX_STORE_TRIES) {
+      logger.warn(`[grocery-crawl] store ${store.branchId}: ${failed} subcategories failed — trying them again next pass`);
+      pendingProgress.push(() => refresh.remember(unit, { ...meta, tries }));
+    } else {
+      pendingProgress.push(() => refresh.done(unit, meta));
+    }
+    const written = enqueue();
+    if (pendingBatches > MAX_PENDING_BATCHES) await written;
+  };
+
   const pending = [...stores.values()];
   let started = 0;
   await Promise.all(Array.from({ length: Math.max(1, storeConcurrency) }, async () => {
@@ -398,7 +520,7 @@ export async function crawlTalabatGrocery(opts: GroceryCrawlOptions = {}): Promi
       if (refresh.isFresh(`store:${store.branchId}`)) continue; // refreshed within GROCERY_FRESH_HOURS
       started++;
       try {
-        await crawlStore(store);
+        await (source === 'api' ? crawlStoreApi(store) : crawlStore(store));
       } catch (e: any) {
         p.errors.push(`store ${store.branchId} failed: ${e?.message ?? e}`);
         logger.warn(`[grocery-crawl] store ${store.branchId} failed: ${e?.message ?? e}`);
@@ -407,6 +529,7 @@ export async function crawlTalabatGrocery(opts: GroceryCrawlOptions = {}): Promi
   }));
 
   await enqueue();
+  await refresh.save(); // retry waits of stores that wrote nothing (no batch saved them)
   logger.log(`[grocery-crawl] done — stores ${p.storesCrawled}/${p.storesFound}, items seen ${p.itemsSeen} (${p.uniqueItems} unique), resumed subcategories ${p.subcategoriesResumed}, pushed ${p.productsPushed}, requests ${p.requests}${p.capReached ? ' (CAP REACHED)' : ''}${p.stopped ? ' (STOPPED)' : ''}`);
   return p;
 }

@@ -39,6 +39,10 @@ export interface TalabatGroceryItem {
   images: string[];
   /** Units in stock; >0 means available. null when the page gives no signal. */
   stockAmount: number | null;
+  /** Brand, when the source states one (Talabat's API) */
+  brand?: string;
+  /** Barcode (EAN/UPC), when the source states one (Talabat's API: pieceBarcodes) */
+  barcode?: string;
 }
 
 export interface TalabatGroceryParseResult {

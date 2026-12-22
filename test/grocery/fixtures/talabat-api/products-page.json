@@ -1,0 +1,596 @@
+{
+ "products": [
+  {
+   "age_limit": 0,
+   "attributes": [
+    {
+     "id": "isPackagedFood",
+     "name": "false",
+     "type": "characteristic"
+    },
+    {
+     "id": "vatRate",
+     "name": "0.00",
+     "type": "characteristic"
+    },
+    {
+     "id": "shelfLifeInDays",
+     "name": "0",
+     "type": "characteristic"
+    },
+    {
+     "id": "restricted_substance_warning",
+     "name": "",
+     "type": "characteristic"
+    },
+    {
+     "id": "pharmacyPrescription",
+     "name": "NONE",
+     "type": "characteristic"
+    },
+    {
+     "id": "manufacturer_safety_information",
+     "name": "",
+     "type": "characteristic"
+    },
+    {
+     "id": "ageLimit",
+     "name": "0",
+     "type": "characteristic"
+    },
+    {
+     "id": "dosage_information_health_warning",
+     "name": "",
+     "type": "characteristic"
+    },
+    {
+     "id": "contentsUnit",
+     "name": "pieces",
+     "type": "characteristic"
+    },
+    {
+     "id": "weightValue",
+     "name": "55.00",
+     "type": "characteristic"
+    },
+    {
+     "id": "weightUnit",
+     "name": "g",
+     "type": "characteristic"
+    },
+    {
+     "id": "lengthInCm",
+     "name": "13.40",
+     "type": "characteristic"
+    },
+    {
+     "id": "widthInCm",
+     "name": "2.80",
+     "type": "characteristic"
+    },
+    {
+     "id": "heightInCm",
+     "name": "3.20",
+     "type": "characteristic"
+    },
+    {
+     "id": "numberOfUnits",
+     "name": "1",
+     "type": "characteristic"
+    },
+    {
+     "id": "contentsValue",
+     "name": "1.00",
+     "type": "characteristic"
+    },
+    {
+     "id": "pieceBarcodes",
+     "name": "08690604085903,08682536058162",
+     "type": "characteristic"
+    },
+    {
+     "id": "sold_by_weight",
+     "name": "false",
+     "type": "characteristic"
+    },
+    {
+     "id": "freshnessGuaranteeInDays",
+     "name": "0",
+     "type": "characteristic"
+    },
+    {
+     "id": "sku",
+     "name": "FLRNPPCF02",
+     "type": "characteristic"
+    },
+    {
+     "id": "masterCode",
+     "name": "6166cb35d40853ea5afefb19",
+     "type": "characteristic"
+    },
+    {
+     "id": "maximumSalesQuantity",
+     "name": "7",
+     "type": "characteristic"
+    },
+    {
+     "id": "chainProductId",
+     "name": "6961903",
+     "type": "characteristic"
+    },
+    {
+     "id": "originalPrice",
+     "name": "25.000000",
+     "type": "characteristic"
+    },
+    {
+     "id": "salesBuffer",
+     "name": "1",
+     "type": "characteristic"
+    },
+    {
+     "id": "pricePerBaseUnit",
+     "name": "25.0000",
+     "type": "characteristic"
+    },
+    {
+     "id": "baseUnit",
+     "name": "piece",
+     "type": "characteristic"
+    },
+    {
+     "id": "baseContentValue",
+     "name": "1",
+     "type": "characteristic"
+    },
+    {
+     "id": "7691a1ea-6957-46dc-8534-62f4542795d1",
+     "name": "Category",
+     "type": "category"
+    },
+    {
+     "id": "available",
+     "name": "true",
+     "type": "characteristic"
+    },
+    {
+     "id": "brand",
+     "name": "",
+     "type": "characteristic"
+    },
+    {
+     "id": "vendor_pos_integrated",
+     "name": "false",
+     "type": "characteristic"
+    }
+   ],
+   "description": "Brand Message: The Flormar Perfect Coverage Foundation SPF15 102 Soft Beige is a high-quality foundation that provides excellent coverage and protection against the sun's harmful rays. It is specially formulated to give a flawless finish and a natural-looking complexion. The soft beige shade is perfect for those with fair to medium skin tones, giving a subtle and radiant glow. This foundation is great for everyday use, as it is long-lasting and does not require frequent touch-ups. It blends seamlessly into the skin, providing a smooth and even base for makeup application. The SPF15 formula also helps to protect the skin from sun damage, making it ideal for those who spend a lot of time outdoors. With its lightweight and moisturizing formula, the Flormar Perfect Coverage Foundation SPF15 102 Soft Beige is suitable for all skin types, including dry and sensitive skin. It does not clog pores or cause breakouts, making it a great choice for those with acne-prone skin. Overall, this foundation is a must-have for anyone looking for a high-quality product that provides excellent coverage, sun protection, and a natural-looking finish.",
+   "discount_percentage": 0,
+   "id": "d634df69-4a5d-4740-be45-a56cd820d285",
+   "image_url": "https://talabat.dhmedia.io/image/product-information-management/6ab2a2fc7f2cb5c7c90c7014.jpg",
+   "image_urls": [
+    {
+     "size": {},
+     "url": "https://talabat.dhmedia.io/image/product-information-management/6ab2a2fc7f2cb5c7c90c7014.jpg"
+    },
+    {
+     "size": {},
+     "url": "https://talabat.dhmedia.io/image/product-information-management/6ab2a2fd7f2cb5c7c90c704f.jpg"
+    },
+    {
+     "size": {},
+     "url": "https://talabat.dhmedia.io/image/product-information-management/6ab2a2fd7f2cb5c7c90c709f.jpg"
+    },
+    {
+     "size": {},
+     "url": "https://talabat.dhmedia.io/image/product-information-management/6ab2a2fe7f2cb5c7c90c70f6.jpg"
+    },
+    {
+     "size": {},
+     "url": "https://talabat.dhmedia.io/image/product-information-management/6ab2a2ff7f2cb5c7c90c713d.jpg"
+    },
+    {
+     "size": {},
+     "url": "https://talabat.dhmedia.io/image/product-information-management/6ab2a2ff7f2cb5c7c90c716f.jpg"
+    },
+    {
+     "size": {},
+     "url": "https://talabat.dhmedia.io/image/product-information-management/6ab2a3007f2cb5c7c90c71b2.jpg"
+    }
+   ],
+   "is_available": true,
+   "name": "Flormar 102 Soft Beige Perfect Coverage Foundation, 30ml",
+   "original_price": 25,
+   "price": 25,
+   "sku": "FLRNPPCF02",
+   "stock_amount": 7
+  },
+  {
+   "age_limit": 0,
+   "attributes": [
+    {
+     "id": "isPackagedFood",
+     "name": "false",
+     "type": "characteristic"
+    },
+    {
+     "id": "vatRate",
+     "name": "0.00",
+     "type": "characteristic"
+    },
+    {
+     "id": "shelfLifeInDays",
+     "name": "0",
+     "type": "characteristic"
+    },
+    {
+     "id": "restricted_substance_warning",
+     "name": "",
+     "type": "characteristic"
+    },
+    {
+     "id": "pharmacyPrescription",
+     "name": "NONE",
+     "type": "characteristic"
+    },
+    {
+     "id": "manufacturer_safety_information",
+     "name": "",
+     "type": "characteristic"
+    },
+    {
+     "id": "ageLimit",
+     "name": "0",
+     "type": "characteristic"
+    },
+    {
+     "id": "dosage_information_health_warning",
+     "name": "",
+     "type": "characteristic"
+    },
+    {
+     "id": "contentsUnit",
+     "name": "pieces",
+     "type": "characteristic"
+    },
+    {
+     "id": "numberOfUnits",
+     "name": "1",
+     "type": "characteristic"
+    },
+    {
+     "id": "contentsValue",
+     "name": "1.00",
+     "type": "characteristic"
+    },
+    {
+     "id": "pieceBarcodes",
+     "name": "08682536059619",
+     "type": "characteristic"
+    },
+    {
+     "id": "sold_by_weight",
+     "name": "false",
+     "type": "characteristic"
+    },
+    {
+     "id": "freshnessGuaranteeInDays",
+     "name": "0",
+     "type": "characteristic"
+    },
+    {
+     "id": "weightUnit",
+     "name": "",
+     "type": "characteristic"
+    },
+    {
+     "id": "heightInCm",
+     "name": "0.00",
+     "type": "characteristic"
+    },
+    {
+     "id": "lengthInCm",
+     "name": "0.00",
+     "type": "characteristic"
+    },
+    {
+     "id": "widthInCm",
+     "name": "0.00",
+     "type": "characteristic"
+    },
+    {
+     "id": "weightValue",
+     "name": "0.00",
+     "type": "characteristic"
+    },
+    {
+     "id": "sku",
+     "name": "FLR0SKL050",
+     "type": "characteristic"
+    },
+    {
+     "id": "masterCode",
+     "name": "658580d3d42b67f106d90134",
+     "type": "characteristic"
+    },
+    {
+     "id": "maximumSalesQuantity",
+     "name": "5",
+     "type": "characteristic"
+    },
+    {
+     "id": "chainProductId",
+     "name": "6949631",
+     "type": "characteristic"
+    },
+    {
+     "id": "originalPrice",
+     "name": "89.000000",
+     "type": "characteristic"
+    },
+    {
+     "id": "salesBuffer",
+     "name": "1",
+     "type": "characteristic"
+    },
+    {
+     "id": "pricePerBaseUnit",
+     "name": "44.5000",
+     "type": "characteristic"
+    },
+    {
+     "id": "baseUnit",
+     "name": "piece",
+     "type": "characteristic"
+    },
+    {
+     "id": "baseContentValue",
+     "name": "1",
+     "type": "characteristic"
+    },
+    {
+     "id": "7691a1ea-6957-46dc-8534-62f4542795d1",
+     "name": "Category",
+     "type": "category"
+    },
+    {
+     "id": "available",
+     "name": "true",
+     "type": "characteristic"
+    },
+    {
+     "id": "brand",
+     "name": "",
+     "type": "characteristic"
+    },
+    {
+     "id": "vendor_pos_integrated",
+     "name": "false",
+     "type": "characteristic"
+    }
+   ],
+   "description": "This liquid foundation is designed to help even out skin tone while giving the complexion a smoother and more refreshed appearance. The lifting-focused formula is suitable for everyday makeup wear, helping create a more polished base for the rest of your look. Its light beige shade is ideal for users seeking a natural-looking complexion match in a lighter tone range. Suitable for daily use, it helps improve the look of unevenness and leaves skin looking more refined and perfected.",
+   "discount_percentage": 50,
+   "id": "cf24c767-5421-47c3-8aaf-dabb5e638ceb",
+   "image_url": "https://talabat.dhmedia.io/image/product-information-management/67e3c505d719e3338cca6e49.jpg",
+   "image_urls": [
+    {
+     "size": {},
+     "url": "https://talabat.dhmedia.io/image/product-information-management/67e3c505d719e3338cca6e49.jpg"
+    },
+    {
+     "size": {},
+     "url": "https://talabat.dhmedia.io/image/product-information-management/67e3c505d719e3338cca6e4a.jpg"
+    },
+    {
+     "size": {},
+     "url": "https://talabat.dhmedia.io/image/product-information-management/67e3c507d719e3338cca6e4b.jpg"
+    },
+    {
+     "size": {},
+     "url": "https://talabat.dhmedia.io/image/product-information-management/67e3c508d719e3338cca6e4c.jpg"
+    }
+   ],
+   "is_available": true,
+   "name": "Flormar NP Skin Lifting Foundation - 050 Light Beige",
+   "original_price": 89,
+   "price": 44.5,
+   "sku": "FLR0SKL050",
+   "stock_amount": 5
+  },
+  {
+   "age_limit": 0,
+   "attributes": [
+    {
+     "id": "isPackagedFood",
+     "name": "false",
+     "type": "characteristic"
+    },
+    {
+     "id": "vatRate",
+     "name": "0.00",
+     "type": "characteristic"
+    },
+    {
+     "id": "shelfLifeInDays",
+     "name": "0",
+     "type": "characteristic"
+    },
+    {
+     "id": "restricted_substance_warning",
+     "name": "",
+     "type": "characteristic"
+    },
+    {
+     "id": "pharmacyPrescription",
+     "name": "NONE",
+     "type": "characteristic"
+    },
+    {
+     "id": "manufacturer_safety_information",
+     "name": "",
+     "type": "characteristic"
+    },
+    {
+     "id": "ageLimit",
+     "name": "0",
+     "type": "characteristic"
+    },
+    {
+     "id": "dosage_information_health_warning",
+     "name": "",
+     "type": "characteristic"
+    },
+    {
+     "id": "contentsUnit",
+     "name": "pieces",
+     "type": "characteristic"
+    },
+    {
+     "id": "weightValue",
+     "name": "35.00",
+     "type": "characteristic"
+    },
+    {
+     "id": "weightUnit",
+     "name": "g",
+     "type": "characteristic"
+    },
+    {
+     "id": "lengthInCm",
+     "name": "3.00",
+     "type": "characteristic"
+    },
+    {
+     "id": "widthInCm",
+     "name": "12.00",
+     "type": "characteristic"
+    },
+    {
+     "id": "heightInCm",
+     "name": "3.00",
+     "type": "characteristic"
+    },
+    {
+     "id": "numberOfUnits",
+     "name": "1",
+     "type": "characteristic"
+    },
+    {
+     "id": "contentsValue",
+     "name": "1.00",
+     "type": "characteristic"
+    },
+    {
+     "id": "pieceBarcodes",
+     "name": "08682536059718",
+     "type": "characteristic"
+    },
+    {
+     "id": "sold_by_weight",
+     "name": "false",
+     "type": "characteristic"
+    },
+    {
+     "id": "freshnessGuaranteeInDays",
+     "name": "0",
+     "type": "characteristic"
+    },
+    {
+     "id": "sku",
+     "name": "FLR0SKL100",
+     "type": "characteristic"
+    },
+    {
+     "id": "masterCode",
+     "name": "6585811dd42b67f106d90286",
+     "type": "characteristic"
+    },
+    {
+     "id": "maximumSalesQuantity",
+     "name": "10",
+     "type": "characteristic"
+    },
+    {
+     "id": "chainProductId",
+     "name": "6949646",
+     "type": "characteristic"
+    },
+    {
+     "id": "originalPrice",
+     "name": "89.000000",
+     "type": "characteristic"
+    },
+    {
+     "id": "salesBuffer",
+     "name": "1",
+     "type": "characteristic"
+    },
+    {
+     "id": "pricePerBaseUnit",
+     "name": "44.5000",
+     "type": "characteristic"
+    },
+    {
+     "id": "baseUnit",
+     "name": "piece",
+     "type": "characteristic"
+    },
+    {
+     "id": "baseContentValue",
+     "name": "1",
+     "type": "characteristic"
+    },
+    {
+     "id": "7691a1ea-6957-46dc-8534-62f4542795d1",
+     "name": "Category",
+     "type": "category"
+    },
+    {
+     "id": "available",
+     "name": "true",
+     "type": "characteristic"
+    },
+    {
+     "id": "brand",
+     "name": "",
+     "type": "characteristic"
+    },
+    {
+     "id": "vendor_pos_integrated",
+     "name": "false",
+     "type": "characteristic"
+    }
+   ],
+   "description": "Product Description:\nExperience a truly youthful glow with the Flormar NP Skin Lifting Foundation - 100 Sand. This unique foundation is designed to elevate your beauty experience. It seamlessly enhances your natural complexion, offering long-lasting coverage without compromising skin health. The standout shade, 100 Sand, flatters all skin tones, ensuring a velvety finish that softly diffuses and scatters light to diminish fine lines, pores, and other imperfections. Enriched with skin-nourishing ingredients, it fiercely hydrates and protects the skin, aiding in maintaining a beautiful, healthy radiance. With its innovative skin-lifting formula, you can achieve firm, supple skin effortlessly, making it a perfect choice for makeup lovers seeking an impeccable, flawless look.\n\nStorage Instructions:\n- Store the Flormar NP Skin Lifting Foundation - 100 Sand in a cool and dry place, away from direct sunlight.\n- Do not expose the product to extreme temperatures to prevent alteration of its consistency and quality.\n- Ensure the product cap is tightly closed after use to avoid leakage or exposure to air.",
+   "discount_percentage": 50,
+   "id": "9f4c5a45-0eb9-461e-8ddc-29b32f434296",
+   "image_url": "https://talabat.dhmedia.io/image/product-information-management/67e3c513d719e3338cca6e6c.jpg",
+   "image_urls": [
+    {
+     "size": {},
+     "url": "https://talabat.dhmedia.io/image/product-information-management/67e3c513d719e3338cca6e6c.jpg"
+    },
+    {
+     "size": {},
+     "url": "https://talabat.dhmedia.io/image/product-information-management/67e3c513d719e3338cca6e6d.jpg"
+    },
+    {
+     "size": {},
+     "url": "https://talabat.dhmedia.io/image/product-information-management/67e3c514d719e3338cca6e6e.jpg"
+    },
+    {
+     "size": {},
+     "url": "https://talabat.dhmedia.io/image/product-information-management/67e3c514d719e3338cca6e6f.jpg"
+    }
+   ],
+   "is_available": true,
+   "name": "Flormar NP Skin Lifting Foundation - 100 Sand",
+   "original_price": 89,
+   "price": 44.5,
+   "sku": "FLR0SKL100",
+   "stock_amount": 10
+  }
+ ],
+ "last_page": false
+}

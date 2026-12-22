@@ -77,6 +77,9 @@ export const SCRAPE_DO_PROFILES: Record<string, PlatformProfile> = {
   centrepoint: { name: 'Centrepoint', hosts: /(^|\.)centrepointstores\.com$/, listing: [uae(), residential(), browserResidential()], product: [uae(), residential(), browserResidential()] },
   homecentre: { name: 'Home Centre', hosts: /(^|\.)homecentre\.com$/, listing: [uae(), residential(), browserResidential()], product: [uae(), residential(), browserResidential()] },
   // talabat.com: grocery (Talabat Mart) and dining
+  // api.talabat.com (Talabat Mart JSON API): plain requests work (1 credit); its own entry so a failing www page (and its
+  // circuit breaker) never pauses the API. Listed before `talabat`, whose host pattern also matches it.
+  'talabat-api': { name: 'Talabat API', hosts: /^api\.talabat\.com$/, listing: [plain(), uae()], product: [plain(), uae()] },
   talabat: { name: 'Talabat', hosts: /(^|\.)talabat\.com$/, listing: STANDARD, product: STANDARD },
   // deliveroo.ae: grocery (HOP) and dining — plain timed out for restaurants, UAE IP worked (1 credit)
   deliveroo: { name: 'Deliveroo', hosts: /(^|\.)deliveroo\.ae$/, listing: [uae(), residential()], product: [uae(), residential()] },

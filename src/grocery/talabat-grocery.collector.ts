@@ -1,6 +1,6 @@
 import { fetchHTMLViaUnlocker } from '../services/brightdata.service';
 import { fetchGroceryPageViaScrapeDo, scrapeDoEnabledFor } from '../services/scrapedo-transport';
-import { BundledProduct, RetailerOffer, toStockStatus } from '../parsers/types';
+import { BundledProduct, normalizeGtin, RetailerOffer, toStockStatus } from '../parsers/types';
 import { parseTalabatGrocery } from './talabat-grocery.parser';
 import type { TalabatGroceryItem } from './talabat-grocery.types';
 import {
@@ -84,6 +84,9 @@ export function itemToBundle(
     externalId: item.sku ?? null,
     observedAt: ctx.observedAt,
   };
+  if (typeof item.originalPrice === 'number' && item.originalPrice > item.price) offer.originalPrice = item.originalPrice;
+  const gtin = normalizeGtin(item.barcode);
+  if (gtin) offer.gtin = gtin;
 
   return {
     name: item.title,
@@ -99,6 +102,7 @@ export function itemToBundle(
     reviewCount: null,
     retailerCount: 1,
     retailers: [offer],
+    ...(item.brand ? { brand: item.brand } : {}),
   };
 }
 
