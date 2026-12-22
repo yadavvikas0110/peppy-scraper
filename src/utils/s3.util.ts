@@ -40,7 +40,12 @@ const getClient = (): S3Client => {
         const { accessKeyId, secretAccessKey, region } = getConfig();
         // S3_ENDPOINT: an S3-compatible store (MinIO, a local test double). Unset = AWS S3, as before.
         const endpoint = process.env.S3_ENDPOINT?.trim() || undefined;
-        client = new S3Client({ region, credentials: { accessKeyId, secretAccessKey }, ...(endpoint ? { endpoint, forcePathStyle: true } : {}) });
+        client = new S3Client({
+            region, credentials: { accessKeyId, secretAccessKey },
+            ...(endpoint ? { endpoint, forcePathStyle: true } : {}),
+            // The SDK default (50 sockets) would queue the uploads of a bulk scrape
+            requestHandler: { httpsAgent: { maxSockets: 200 } },
+        });
     }
     return client;
 };

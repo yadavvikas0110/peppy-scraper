@@ -17,7 +17,7 @@ import type { BundledProduct } from '../parsers/types';
  */
 
 const GROCERY_IMAGE_FOLDER = 'grocery/products';
-const CONCURRENCY = 8;
+const CONCURRENCY = Math.max(1, Number(process.env.GROCERY_IMAGE_CONCURRENCY) || 40);
 
 export type ImageUploader = (sourceUrl: string, folder: string) => Promise<string>;
 

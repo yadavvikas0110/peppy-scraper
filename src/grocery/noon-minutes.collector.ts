@@ -12,6 +12,7 @@ import {
   NOON_STOP_FILE,
 } from '../utils/stop-signal';
 import { BundledProduct } from '../parsers/types';
+import { forEachLimit } from '../utils/for-each-limit';
 import { parseNoonMinutes } from './noon-minutes.parser';
 import { itemToBundle } from './talabat-grocery.collector';
 import type { TalabatGroceryItem } from './talabat-grocery.types';
@@ -41,9 +42,16 @@ export interface NoonCollectOptions {
   fetchHtml?: (url: string) => Promise<string>;
   logger?: Pick<Console, 'log' | 'warn'>;
   now?: Date;
+  /** Checked before each page; returning true stops the crawl */
+  shouldStop?: () => boolean;
   /** Categories refreshed within GROCERY_FRESH_HOURS are skipped */
   refresh?: RefreshTracker;
+  /** SKUs already collected this run (shared when a run is saved in parts) */
+  seenSku?: Set<string>;
 }
+
+/** Refresh-state unit of a category. Not "cat:": that one was marked done when only the first page had been read. */
+export const noonUnit = (slug: string) => `pages:${slug}`;
 
 export interface NoonCollectResult {
   bundles: BundledProduct[];
@@ -53,9 +61,8 @@ export interface NoonCollectResult {
 }
 
 /**
- * Render each noon Minutes category page (Bright Data Scraping Browser, UAE exit so a Dubai store
- * resolves) and map the products to BundledProducts tagged "Groceries". Dedupes by SKU across
- * categories. One browser render per category (budget-capped by `max`).
+ * Read every page of each noon Minutes category (UAE exit so a Dubai store resolves) and map the products to
+ * BundledProducts tagged "Groceries". Dedupes by SKU across categories. `max` caps the page requests.
  */
 export async function collectNoonMinutes(opts: NoonCollectOptions = {}): Promise<NoonCollectResult> {
   const max = opts.max ?? NOON_CRAWL_DEFAULTS.maxRequests;
@@ -71,30 +78,58 @@ export async function collectNoonMinutes(opts: NoonCollectOptions = {}): Promise
 
   const bundles: BundledProduct[] = [];
   const warnings: string[] = [];
-  const seenSku = new Set<string>();
+  const seenSku = opts.seenSku ?? new Set<string>();
   let pagesFetched = 0;
   let itemsSeen = 0;
 
-  for (const cat of categories) {
-    if (pagesFetched >= max) break;
-    if (refresh.isFresh(`cat:${cat.slug}`)) continue;
-    const url = noonCategoryUrl(cat.slug);
-    let html: string;
-    try {
-      html = await fetchHtml(url);
-      pagesFetched++;
-    } catch (e: any) {
-      warnings.push(`fetch failed for ${cat.slug}: ${e?.message ?? e}`);
-      logger.warn(`[noon] render failed: ${cat.slug} — ${e?.message ?? e}`);
-      continue;
-    }
+  // Pages are fetched several at a time but mapped in category order: the first category that lists a product decides
+  // its subcategory
+  const due = categories.filter(cat => !refresh.isFresh(noonUnit(cat.slug)));
+  const pages = new Map<string, TalabatGroceryItem[][]>(due.map(cat => [cat.slug, []]));
+  const failed = new Set<string>(); // a page is missing (error, request cap, stop): read again next pass
+  const errored = new Set<string>(); // a page could not be read (not cap/stop): wait before trying again
+  let requests = 0;
 
-    const parsed = parseNoonMinutes(html, url);
-    warnings.push(...parsed.warnings.map(w => `${cat.slug}: ${w}`));
-    itemsSeen += parsed.items.length;
+  const readPage = async (slug: string, page: number): Promise<number> => {
+    if (requests >= max || opts.shouldStop?.()) { failed.add(slug); return 0; }
+    requests++;
+    const url = noonCategoryUrl(slug, page);
+    try {
+      const parsed = parseNoonMinutes(await fetchHtml(url), url);
+      pagesFetched++;
+      pages.get(slug)![page - 1] = parsed.items;
+      warnings.push(...parsed.warnings.map(w => `${slug} p${page}: ${w}`));
+      if (!parsed.items.length) { failed.add(slug); errored.add(slug); }
+      return parsed.pageCount ?? 1;
+    } catch (e: any) {
+      failed.add(slug);
+      errored.add(slug);
+      warnings.push(`fetch failed for ${slug} p${page}: ${e?.message ?? e}`);
+      logger.warn(`[noon] fetch failed: ${slug} p${page} — ${e?.message ?? e}`);
+      return 0;
+    } finally {
+      if (NOON_CRAWL_DEFAULTS.requestDelayMs > 0) await sleep(NOON_CRAWL_DEFAULTS.requestDelayMs);
+    }
+  };
+
+  // First pages tell how many pages each category has; the rest are then read together
+  const rest: Array<{ slug: string; page: number }> = [];
+  await forEachLimit(due, NOON_CRAWL_DEFAULTS.concurrency, async cat => {
+    const count = Math.min(await readPage(cat.slug, 1), NOON_CRAWL_DEFAULTS.maxPagesPerCategory);
+    for (let page = 2; page <= count; page++) rest.push({ slug: cat.slug, page });
+    return true;
+  });
+  await forEachLimit(rest, NOON_CRAWL_DEFAULTS.concurrency, async r => { await readPage(r.slug, r.page); return true; });
+
+  for (const cat of due) {
+    if (errored.has(cat.slug)) refresh.failed(noonUnit(cat.slug));
+    const read = pages.get(cat.slug)!.filter(Boolean);
+    if (!read.length) continue;
+    const items = read.flat();
+    itemsSeen += items.length;
 
     let added = 0;
-    for (const item of parsed.items) {
+    for (const item of items) {
       if (item.sku) {
         if (seenSku.has(item.sku)) continue;
         seenSku.add(item.sku);
@@ -109,9 +144,8 @@ export async function collectNoonMinutes(opts: NoonCollectOptions = {}): Promise
       });
       if (bundle) { bundles.push(bundle); added++; }
     }
-    if (parsed.items.length) refresh.done(`cat:${cat.slug}`);
-    logger.log(`[noon] ${cat.slug} → ${parsed.items.length} items, +${added} new (${bundles.length} total, ${pagesFetched}/${max} renders)`);
-    if (NOON_CRAWL_DEFAULTS.requestDelayMs > 0) await sleep(NOON_CRAWL_DEFAULTS.requestDelayMs);
+    if (!failed.has(cat.slug)) refresh.done(noonUnit(cat.slug));
+    logger.log(`[noon] ${cat.slug} → ${read.length} page(s), ${items.length} items, +${added} new (${bundles.length} total)`);
   }
 
   return { bundles, pagesFetched, itemsSeen, warnings };
@@ -146,27 +180,37 @@ export async function runNoonMinutesJob(opts: NoonRunOptions = {}): Promise<Noon
   clearStopSignal(NOON_STOP_FILE);
   try {
     const refresh = dryRun ? undefined : await loadRefreshTracker('noon-minutes');
-    const { bundles, pagesFetched, itemsSeen, warnings } = await collectNoonMinutes({
-      max: opts.max,
-      categories: opts.categories,
-      logger,
-      refresh,
-    });
-    if (refresh?.skipped) logger.log(`[noon] skipped ${refresh.skipped} categor(ies) refreshed within ${refresh.hours} h`);
-    logger.log(`[noon] ${pagesFetched} categories, ${itemsSeen} items → ${bundles.length} bundles, dryRun=${dryRun}`);
-    for (const w of warnings.slice(0, 20)) logger.warn(`[noon] warn: ${w}`);
-
-    let productsPushed = 0;
-    if (!dryRun && bundles.length) {
-      const res: any = await pushGroceryToDatabase(bundles);
-      productsPushed = (res.mongoInserted ?? 0) + (res.mongoUpdated ?? 0);
+    const all = opts.categories ?? resolveNoonCategories();
+    const max = opts.max ?? NOON_CRAWL_DEFAULTS.maxRequests;
+    const total: NoonRunResult = { pagesFetched: 0, itemsSeen: 0, productsPushed: 0, bundles: 0, warnings: [] };
+    const seenSku = new Set<string>();
+    const stopped = () => stopFileSet(NOON_STOP_FILE);
+    // Collected and saved a few categories at a time, so products appear early and a crash loses little
+    for (let i = 0; i < all.length && !stopped() && total.pagesFetched < max; i += NOON_CRAWL_DEFAULTS.categoriesPerSave) {
+      const part = await collectNoonMinutes({
+        max: max - total.pagesFetched,
+        categories: all.slice(i, i + NOON_CRAWL_DEFAULTS.categoriesPerSave),
+        logger, refresh, seenSku, shouldStop: stopped,
+      });
+      total.pagesFetched += part.pagesFetched;
+      total.itemsSeen += part.itemsSeen;
+      total.bundles += part.bundles.length;
+      total.warnings.push(...part.warnings);
+      if (!part.bundles.length) continue;
+      if (dryRun) {
+        logger.log(`[noon] DRY RUN — ${part.bundles.length} products NOT pushed`);
+        for (const b of part.bundles.slice(0, 3)) logger.log(`   • ${b.name} — ${b.retailers[0]?.currency} ${b.retailers[0]?.price}`);
+        continue;
+      }
+      const res: any = await pushGroceryToDatabase(part.bundles);
+      total.productsPushed += (res.mongoInserted ?? 0) + (res.mongoUpdated ?? 0);
       logger.log(`[noon] pushed: ${res.mongoInserted ?? 0} new, ${res.mongoUpdated ?? 0} updated`);
       await refresh?.save(); // categories count as refreshed only once their products are saved
-    } else if (dryRun) {
-      logger.log(`[noon] DRY RUN — ${bundles.length} products NOT pushed`);
-      for (const b of bundles.slice(0, 10)) logger.log(`   • ${b.name} — ${b.retailers[0]?.currency} ${b.retailers[0]?.price}`);
     }
-    return { pagesFetched, itemsSeen, productsPushed, bundles: bundles.length, warnings };
+    if (refresh?.skipped) logger.log(`[noon] skipped ${refresh.skipped} categor(ies) refreshed within ${refresh.hours} h`);
+    logger.log(`[noon] ${total.pagesFetched} pages, ${total.itemsSeen} items → ${total.bundles} bundles, dryRun=${dryRun}`);
+    for (const w of total.warnings.slice(0, 20)) logger.warn(`[noon] warn: ${w}`);
+    return total;
   } finally {
     releaseLock(NOON_LOCK_FILE);
     clearStopSignal(NOON_STOP_FILE);

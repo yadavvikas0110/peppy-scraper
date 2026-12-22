@@ -33,6 +33,85 @@ function skuFromHref(href: string | undefined): string | undefined {
   return m ? m[1] : undefined;
 }
 
+// ─── Catalogue data embedded in the page ─────────────────────────────────────
+// The server response already carries every product of the page (up to 200) as a JavaScript object stream:
+//   {type:"instantPLPItem",…,data:$R[n]={type:"product",product:$R[n]={brand:"Pringles",…,sku:"Z…-1",title:"…",price:19.1,
+//    offerPrice:11.05,sizeInfo:"165g",isBuyable:!0,media:$R[n]=[$R[n]={…,path:"https://…jpg?width=400",type:"image"}]}}}
+// while only about half of them are rendered as cards. Verified live 19 Dec 2026 with a plain request (1 credit).
+
+const EMBEDDED_PRODUCT_RE = /type:"product",product:(?:\$R\[\d+\]=)?\{/g;
+
+/** Top-level `key:value` pairs (raw text) of the object literal whose "{" is at `open`. The text is never evaluated. */
+function topLevelFields(s: string, open: number): Map<string, string> {
+  const out = new Map<string, string>();
+  let depth = 0;
+  let inStr = false;
+  let start = open + 1;
+  const add = (end: number) => {
+    const m = /^\s*"?([A-Za-z_$][\w$]*)"?:([\s\S]*)$/.exec(s.slice(start, end));
+    if (m) out.set(m[1], m[2]);
+  };
+  for (let i = open; i < s.length; i++) {
+    const c = s[i];
+    if (inStr) {
+      if (c === '\\') i++;
+      else if (c === '"') inStr = false;
+      continue;
+    }
+    if (c === '"') inStr = true;
+    else if (c === '{' || c === '[') depth++;
+    else if (c === '}' || c === ']') {
+      if (--depth === 0) { add(i); return out; }
+    } else if (c === ',' && depth === 1) { add(i); start = i + 1; }
+  }
+  return new Map(); // cut off before its end
+}
+
+function literalString(raw: string | undefined): string | undefined {
+  if (!raw || !raw.startsWith('"')) return undefined;
+  try {
+    const v = JSON.parse(raw.replace(/\\x([0-9a-fA-F]{2})/g, '\\u00$1'));
+    return typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() || undefined : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+const literalNumber = (raw: string | undefined): number | undefined => {
+  const n = raw === undefined || raw === 'null' ? NaN : Number(raw);
+  return Number.isFinite(n) && n > 0 ? n : undefined;
+};
+
+function embeddedItems(html: string): TalabatGroceryItem[] {
+  const items = new Map<string, TalabatGroceryItem>();
+  for (const m of html.matchAll(EMBEDDED_PRODUCT_RE)) {
+    const f = topLevelFields(html, m.index! + m[0].length - 1);
+    const sku = literalString(f.get('sku'));
+    const title = literalString(f.get('title'));
+    const brand = literalString(f.get('brand'));
+    // The card shows "<brand> <title>"
+    const name = title && brand && !title.toLowerCase().startsWith(brand.toLowerCase()) ? `${brand} ${title}` : title;
+    const listPrice = literalNumber(f.get('strikedPrice')) ?? literalNumber(f.get('price'));
+    const price = literalNumber(f.get('offerPrice')) ?? literalNumber(f.get('salePrice')) ?? literalNumber(f.get('price'));
+    if (!sku || !name || price === undefined || items.has(sku)) continue;
+    const size = literalString(f.get('sizeInfo'));
+    const image = literalString(/path:("https:(?:[^"\\]|\\.)*")/.exec(f.get('media') ?? '')?.[1])
+      ?.replace(/([?&]width=)\d+/, '$1320'); // the size the cards use, so images already on our S3 are reused
+    items.set(sku, {
+      id: sku,
+      sku,
+      title: size && !name.toLowerCase().includes(size.toLowerCase()) ? `${name}, ${size}` : name,
+      slug: sku,
+      price,
+      originalPrice: listPrice && listPrice > price ? listPrice : undefined,
+      image,
+      images: image ? [image] : [],
+      stockAmount: f.get('isBuyable') === '!1' ? 0 : f.get('isBuyable') === '!0' ? 1 : null,
+    });
+  }
+  return [...items.values()];
+}
+
 /**
  * Pure parser for a rendered noon Minutes category/search page: HTML in, products out. Never
  * fetches, never persists. Empty item list (with a warning) when no product cards are present
@@ -42,6 +121,12 @@ export function parseNoonMinutes(html: string, sourceUrl: string): TalabatGrocer
   const warnings: string[] = [];
   const result: TalabatGroceryParseResult = { store: { name: 'Noon Minutes' }, items: [], sourceUrl, currentPage: 1, pageCount: 1, warnings };
 
+  const pages = Number(/\bnbPages:(\d+)/.exec(html)?.[1]);
+  if (pages > 0) result.pageCount = pages;
+  result.items = embeddedItems(html);
+  if (result.items.length) return result;
+
+  // No embedded data: read the rendered cards
   const $ = cheerio.load(html);
   const priceEls = $(PRICE_SEL);
   if (priceEls.length === 0) {

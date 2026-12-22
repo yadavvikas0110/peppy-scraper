@@ -3,7 +3,9 @@ import type { DiningMappedMenu } from './platforms/platform.mapper';
 
 const RESTAURANT_FOLDER = 'dining/restaurants';
 const MENU_ITEM_FOLDER = 'dining/menu-items';
-const CONCURRENCY = 8;
+const CONCURRENCY = 16;
+// Image transfers at once across every restaurant being imported (DINING_IMAGE_CONCURRENCY)
+const transfers = new Semaphore(Math.max(1, Number(process.env.DINING_IMAGE_CONCURRENCY) || 150));
 
 export type ImageUploader = (sourceUrl: string, folder: string) => Promise<string>;
 
@@ -24,7 +26,7 @@ export async function uploadMenuImages(
     let p = cache.get(key);
     if (!p) {
       p = sem
-        .wrap(() => upload(url, folder))
+        .wrap(() => transfers.wrap(() => upload(url, folder)))
         .then(n => { stats.uploaded++; return n; })
         .catch(err => {
           stats.failed++;

@@ -18,6 +18,20 @@ Start bodies (all optional — otherwise the env defaults in `.env.example`):
 * grocery: `platforms` (e.g. `["talabat","noon-minutes"]`), `intervalHours`
 * dining: `areas`, `platforms`, `areasPerPass`, `perPlatform`, `pages`, `maxCredits`, `concurrency`, `intervalHours`
 
+## Bulk speed (grocery and dining using the full Scrape.do plan)
+
+`SCRAPE_DO_TOTAL_CONCURRENCY` only sets the ceiling, shared by every process on every server. How much of it is used depends
+on how much work is in flight:
+
+* Grocery: up to `GROCERY_STORE_CONCURRENCY` × `GROCERY_SUBCATEGORY_CONCURRENCY` requests. Stores at once are lowered to
+  `GROCERY_MAX_REQUESTS` / 300, so a small request cap also slows the pass. Writes run one batch at a time, in the background.
+* Dining: `DINING_AUTO_AREA_CONCURRENCY` areas at once, `DINING_AUTO_CONCURRENCY` restaurants in total. A restaurant spends most
+  of its time on images and writes, so requests in flight stay well below that number.
+* An area whose listing was read is skipped for `DINING_AUTO_LISTING_FRESH_HOURS` (6), so reading many listing pages does not
+  spend credits again on every pass. It is read again in the next pass only when it was cut short or more new restaurants
+  are waiting than `DINING_AUTO_PER_PLATFORM` allows, and after 1 hour when some listing pages failed.
+* A Talabat store with failed subcategories is tried again in the next passes (3 at most) instead of counting as finished.
+
 ## Refresh after N hours (default: once a week)
 
 | Module | Setting | What is skipped until it is due |
@@ -46,6 +60,11 @@ By hand (same code, one pass): `node dist/src/shopping/shopping-bulk.cli.js`, `n
 
 Platforms per module (Priority 1):
 
-* Grocery: Talabat Mart, noon Minutes, Deliveroo Hop, Carrefour Now (`carrefour-now`, ~10 credits per listing page of ~60 products; cap with `CARREFOUR_NOW_MAX_REQUESTS`).
+* Grocery: Talabat Mart; noon Minutes (every page of every category, 1 credit per page of 200 products); Deliveroo (every aisle of the three HOP stores and of the 77 supermarket and grocer branches in `DELIVEROO_PARTNER_STORES`, 1 credit per aisle; a supermarket's offers are stored as their own retailer, e.g. `deliveroo-spinneys`); Carrefour Now (`carrefour-now`, ~10 credits per listing page of ~60 products; cap with `CARREFOUR_NOW_MAX_REQUESTS`). All but Talabat save as they go.
+* noon Minutes and Carrefour Now also cover non-grocery sections (electronics, toys, fashion, home; since 21 Dec 2026). All are stored under Groceries. From Carrefour's non-food sections only products Carrefour sells itself are saved.
+* Grocery, added 21 Dec 2026 (keys `lulu`, `kibsons`, `spinneys-swift`; caps `LULU_MAX_REQUESTS`, `KIBSONS_MAX_REQUESTS`, `SPINNEYS_MAX_REQUESTS`):
+  * Lulu Hypermarket: every page of its grocery categories, 1 credit per 50 products.
+  * Kibsons: the first 100 products of each subcategory, about 200 credits a round. Later pages need `?page=`, which its robots.txt disallows.
+  * Spinneys Swift: product pages from the sitemap that were updated recently, about 29,000 credits and 3 hours a round (1 credit per page, about half of them in stock). Prices are the site's normal delivery prices, which matched Swift in every sample; stock can differ. Only in-stock products are saved.
 * Dining: Deliveroo, Talabat, Careem (`careem`, 1 credit per menu page), noon Food (`noon-food`, menu from noon's own JSON API by POST, ~10 credits per language).
-* Not possible from the public web (app-only or location-gated): Careem Quik and Amazon Now (grocery), Keeta menus (dining; its listing parser exists for coverage only).
+* Not possible from the public web (app-only or location-gated): Careem Quik, Amazon Now and InstaShop (grocery; InstaShop encrypts its data and blocks automated browsers), Smiles (dining; the website only links to the app), Keeta menus (dining; its listing parser exists for coverage only).

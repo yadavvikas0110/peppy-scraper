@@ -9,6 +9,7 @@ import {
   subcategoryKey,
 } from '../../src/grocery/grocery-crawl';
 import { createRefreshTracker } from '../../src/grocery/grocery-refresh';
+import { ScrapeDoAccountError, ScrapeDoCircuitOpenError } from '../../src/shared/scrapedo/scrapedo.fetcher';
 
 // One listing page of 5 products (pageCount 1), served for every subcategory
 const LISTING = fs.readFileSync(path.join(__dirname, 'fixtures', 'talabat-grocery-bananas.html'), 'utf-8');
@@ -73,6 +74,54 @@ describe('grocery crawl resume (cut-short stores continue where they stopped)', 
     });
     assert.ok(p.errors.some(e => e.includes('db down')));
     assert.equal(tracker.metaOf('store:690014')?.subsDone, undefined);
+  });
+
+  test('a store with failed subcategories is tried again in later passes, and finished after 3 tries', async () => {
+    const tracker = createRefreshTracker('talabat', Infinity, [], fakeCollection().col);
+    const run = () => {
+      const s = fakeSite();
+      return crawlTalabatGrocery({
+        areas: [AREA], refresh: tracker, logger: quiet, pushProducts: async () => ({}),
+        fetchHtml: async url => { if (url.includes('/bakery/bread')) throw new Error('502'); return s.fetchHtml(url); },
+      }).then(p => ({ p, fetched: s.fetched }));
+    };
+    await run();
+    assert.equal(tracker.isFresh('store:690014'), false, 'not finished: one subcategory is missing');
+    const second = await run();
+    assert.equal(second.p.subcategoriesResumed, 3, 'only the failed one is read again');
+    await run();
+    assert.equal(tracker.isFresh('store:690014'), true, 'a page that never loads does not keep the store open forever');
+  });
+
+  test('waits while Scrape.do pauses the platform; stops when the account has no credits', async () => {
+    let paused = 2;
+    const s = fakeSite();
+    const p = await crawlTalabatGrocery({
+      areas: [AREA], dryRun: true, pauseMs: 1, logger: quiet,
+      fetchHtml: async url => { if (paused-- > 0) throw new ScrapeDoCircuitOpenError('paused'); return s.fetchHtml(url); },
+    });
+    assert.equal(p.errors.length, 0);
+    assert.equal(p.subcategories, 4);
+
+    let calls = 0;
+    const q = await crawlTalabatGrocery({
+      areas: [AREA], dryRun: true, logger: quiet, subcategoryConcurrency: 1,
+      fetchHtml: async url => { calls++; if (url.includes('/uae/groceries/')) return AREA_HTML; throw new ScrapeDoAccountError('no credits'); },
+    });
+    assert.equal(q.stopped, true);
+    assert.equal(calls, 2);
+  });
+
+  test('crawling continues while a batch is being written, and writes never overlap', async () => {
+    const s = fakeSite();
+    let writing = 0, most = 0, pushed = 0;
+    const p = await crawlTalabatGrocery({
+      areas: [AREA], pushBatchSize: 1, logger: quiet, fetchHtml: s.fetchHtml,
+      pushProducts: async batch => { most = Math.max(most, ++writing); await new Promise(r => setTimeout(r, 20)); writing--; pushed += batch.length; return { mongoInserted: batch.length }; },
+    });
+    assert.equal(most, 1);
+    assert.equal(pushed, 5);
+    assert.equal(p.productsPushed, 5, 'everything is written before the crawl returns');
   });
 
   test('counts unique products separately from product cards seen', async () => {

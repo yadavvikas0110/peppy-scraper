@@ -84,8 +84,8 @@ describe('Carrefour Now parser (real fixtures)', () => {
 
 describe('Carrefour Now config', () => {
   test('0-based page URLs', () => {
-    assert.equal(carrefourNowCategoryUrl('F1650000'), 'https://www.carrefouruae.com/mafuae/en/c/F1650000?currentPage=0');
-    assert.equal(carrefourNowCategoryUrl('F1650000', 2), 'https://www.carrefouruae.com/mafuae/en/c/F1650000?currentPage=2');
+    assert.equal(carrefourNowCategoryUrl('F1650000'), 'https://www.carrefouruae.com/mafuae/en/c/F1650000?currentPage=0&pageSize=60');
+    assert.equal(carrefourNowCategoryUrl('F1650000', 2), 'https://www.carrefouruae.com/mafuae/en/c/F1650000?currentPage=2&pageSize=60');
   });
   test('product URL from relative card path', () => {
     assert.equal(
@@ -125,7 +125,7 @@ describe('Carrefour Now collector (stubbed fetch)', () => {
 
   test('paginates, stops on empty page and on totalPages, dedupes by product id', async () => {
     const calls: string[] = [];
-    const r = await collectCarrefourNow({ categories: cats, fetchHtml: stub(calls), logger: quiet, requestDelayMs: 0, now: new Date('2026-11-27T00:00:00Z') });
+    const r = await collectCarrefourNow({ categories: cats, fetchHtml: stub(calls), logger: quiet, requestDelayMs: 0, concurrency: 1, now: new Date('2026-11-27T00:00:00Z') });
     assert.deepEqual(calls, [
       carrefourNowCategoryUrl('F6000000', 0),
       carrefourNowCategoryUrl('F6000000', 1),
@@ -159,6 +159,13 @@ describe('Carrefour Now collector (stubbed fetch)', () => {
     assert.equal(ftg.length, 6);
   });
 
+  test('categories read in parallel give the same products and subcategories, whichever page arrives first', async () => {
+    const slowFirst = async (url: string) => { if (url.includes('F6000000')) await new Promise(r => setTimeout(r, 30)); return pages[url]; };
+    const r = await collectCarrefourNow({ categories: cats, fetchHtml: slowFirst, logger: quiet, requestDelayMs: 0, concurrency: 2 });
+    assert.equal(r.bundles.length, 11 + 6);
+    assert.equal(r.bundles.filter(x => x.subCategory === 'Pantry & Staples').length, 11, 'products on both listings keep the first category');
+  });
+
   test('max caps page requests across categories', async () => {
     const calls: string[] = [];
     const r = await collectCarrefourNow({ categories: cats, fetchHtml: stub(calls), logger: quiet, requestDelayMs: 0, max: 3 });
@@ -190,7 +197,7 @@ describe('Carrefour Now collector (stubbed fetch)', () => {
 });
 
 describe('Carrefour Now run job (stubbed fetch + push)', () => {
-  const fetchHtml = async (url: string) => (url.endsWith('currentPage=0') ? FTG_P2 : FTG_P3_EMPTY);
+  const fetchHtml = async (url: string) => (url.includes('currentPage=0&') ? FTG_P2 : FTG_P3_EMPTY);
   const categories = [{ code: 'F1650000', subCategory: 'Bakery' }];
 
   test('dry run never pushes', async () => {

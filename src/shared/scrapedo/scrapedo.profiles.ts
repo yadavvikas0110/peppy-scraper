@@ -80,12 +80,18 @@ export const SCRAPE_DO_PROFILES: Record<string, PlatformProfile> = {
   talabat: { name: 'Talabat', hosts: /(^|\.)talabat\.com$/, listing: STANDARD, product: STANDARD },
   // deliveroo.ae: grocery (HOP) and dining — plain timed out for restaurants, UAE IP worked (1 credit)
   deliveroo: { name: 'Deliveroo', hosts: /(^|\.)deliveroo\.ae$/, listing: [uae(), residential()], product: [uae(), residential()] },
-  // minutes.noon.com: location-gated app, needs a browser with a UAE exit
+  // minutes.noon.com: a plain UAE request already carries the whole page's products (measured 19 Dec 2026, 1 credit);
+  // the browser is the fallback
   'noon-minutes': {
     name: 'Noon Minutes', hosts: /(^|\.)minutes\.noon\.com$/,
-    listing: [browser({ waitSelector: 'a[href*="/now-product/"]' }), browserResidential({ waitSelector: 'a[href*="/now-product/"]' })],
+    listing: [uae(), browser({ waitSelector: 'a[href*="/now-product/"]' }), browserResidential({ waitSelector: 'a[href*="/now-product/"]' })],
     product: [browser(), browserResidential()],
   },
+  // Grocery listings with their products embedded in the page (measured 21 Dec 2026, 1 credit)
+  lulu: { name: 'Lulu Hypermarket', hosts: /(^|\.)luluhypermarket\.com$/, listing: [uae(), residential()], product: [uae(), residential()] },
+  kibsons: { name: 'Kibsons', hosts: /(^|\.)kibsons\.com$/, listing: STANDARD, product: STANDARD },
+  // Spinneys product pages are plain; its category pages need a browser, which the shop refused (21 Dec 2026), so they are not read
+  spinneys: { name: 'Spinneys', hosts: /(^|\.)spinneys\.com$/, listing: [uae(), plain()], product: [uae(), plain()] },
 };
 
 /** The profile for a URL (by host), or null for hosts without one. */

@@ -11,10 +11,11 @@ import { candidatesFromCareemListing } from '../platforms/careem/careem.listing'
 import { candidatesFromNoonFoodListing } from '../platforms/noon-food/noon-food.listing';
 import { candidatesFromDeliverooListing, candidatesFromTalabatListing, storeCandidates, type DiscoveredPage } from './bulk.discover';
 import { selectForBatch } from './bulk.select';
+import { Semaphore } from '../../utils/semaphore';
 import type { ImportCandidate, ImportQueueItem } from './bulk.types';
 
 /*
- * Automatic dining import, one AREA at a time, every platform of the area in parallel:
+ * Automatic dining import, several AREAS at a time (runAreas), every platform of an area in parallel:
  *
  *   discover  read the area's listing page(s) on every platform → restaurants queued as "discovered"
  *   select    pick the restaurants not imported yet (per-platform quota, most-reviewed first, same-brand pairs first)
@@ -138,6 +139,15 @@ export interface AreaDeps {
   shouldStop: () => boolean;
   logger?: Pick<Console, 'log' | 'warn'>;
   sources?: Partial<Record<DiningPlatform, ListingSource>>;
+  /**
+   * Shared by every area running at once: areas list many of the same restaurants, so storing the candidates and
+   * picking the batch happens one area at a time (otherwise two areas could import the same restaurant).
+   */
+  selectLock?: Semaphore;
+  /** Batches of the areas running right now; their queued restaurants are not carried over into another area */
+  activeBatches?: Set<string>;
+  /** Called once this area no longer needs Scrape.do (only linking is left), so the next area can start */
+  onScrapeDone?: () => void;
 }
 
 export interface AreaOptions {
@@ -156,6 +166,8 @@ export interface AreaResult {
   batchId: string;
   discovered: Partial<Record<string, number>>;
   listingErrors: string[];
+  /** Listing pages that could not be fetched: worth reading again soon, unlike a listing that is simply empty */
+  pagesFailed?: number;
   queued: number;
   /** Of `queued`, restaurants already stored that were refreshed */
   refreshQueued?: number;
@@ -165,8 +177,19 @@ export interface AreaResult {
   creditsUsed: number;
   linked: number;
   groupsWithTwoPlatforms: number;
+  /** Listed restaurants still waiting to be imported (over the per-platform quota) */
+  leftover?: number;
   stopped?: string;
 }
+
+/** Listing pages read at once per platform and area (page 1 goes first, alone) */
+const LISTING_PAGE_WINDOW = 5;
+
+/**
+ * Most listing pages per platform and area. Talabat shows 15 outlets a page and pages to the very end (Business Bay:
+ * 8,143 outlets = 543 pages, read 2026-12-22), so a cap of 200 left two thirds of the big areas unseen.
+ */
+export const MAX_LISTING_PAGES = 1000;
 
 export async function discoverArea(area: DiningArea, deps: Pick<AreaDeps, 'fetchHtml' | 'logger' | 'sources' | 'shouldStop'>, opts: Pick<AreaOptions, 'defaultPages' | 'platforms'>) {
   const logger = deps.logger ?? console;
@@ -174,32 +197,49 @@ export async function discoverArea(area: DiningArea, deps: Pick<AreaDeps, 'fetch
   const found: ImportCandidate[] = [];
   const counts: Record<string, number> = {};
   const errors: string[] = [];
+  let pagesFailed = 0;
   const entries = Object.entries(area.listings).filter(([p]) => !opts.platforms?.length || opts.platforms.includes(p as DiningPlatform));
   await Promise.all(entries.map(async ([platform, listing]) => {
     const source = sources[platform as DiningPlatform];
     if (!source || !listing) { errors.push(`${platform}: no listing parser yet`); return; }
     counts[platform] = 0;
     const pages = listing.pages ?? opts.defaultPages ?? 1;
-    for (let p = 1; p <= pages; p++) {
-      if (deps.shouldStop()) return;
+    const seen = new Set<string>();
+    // Reads one page. 'end' = past the last page: nothing listed, or only restaurants already seen (a site that
+    // answers an out-of-range page with its last page again).
+    const readPage = async (p: number): Promise<'ok' | 'end'> => {
       const url = source.pageUrl(listing.url, p);
       try {
         const res = await deps.fetchHtml(url, source.fetchOptions(url));
         const page = source.parse(res.html, url);
-        if (!page || !page.candidates.length) {
+        const listed = page ? page.candidates.length + page.excluded.length : 0;
+        if (!page || !listed || (p === 1 && !page.candidates.length)) {
           if (p === 1) errors.push(`${platform}: no restaurants found on ${url}`);
-          break; // past the last page
+          return 'end';
         }
-        found.push(...page.candidates);
-        counts[platform] += page.candidates.length;
+        const fresh = page.candidates.filter(c => !seen.has(c.platformRestaurantId));
+        for (const c of fresh) seen.add(c.platformRestaurantId);
+        found.push(...fresh);
+        counts[platform] += fresh.length;
+        return fresh.length || page.excluded.length ? 'ok' : 'end';
       } catch (e: any) {
+        pagesFailed++;
         errors.push(`${platform} page ${p}: ${e?.message ?? e}`);
-        break;
+        return 'end';
       }
+    };
+    let next = 1;
+    while (next <= pages) {
+      if (deps.shouldStop()) return;
+      const size = next === 1 || source.pageUrl(listing.url, 2) === listing.url ? 1 : LISTING_PAGE_WINDOW;
+      const window = Array.from({ length: Math.min(size, pages - next + 1) }, (_, i) => next + i);
+      const outcomes = await Promise.all(window.map(readPage));
+      if (outcomes.includes('end') || source.pageUrl(listing.url, 2) === listing.url) break;
+      next += window.length;
     }
     logger.log(`[dining-auto] ${area.key} ${platform}: ${counts[platform]} restaurants on the listing`);
   }));
-  return { found, counts, errors };
+  return { found, counts, errors, pagesFailed };
 }
 
 export interface SelectOptions {
@@ -209,6 +249,8 @@ export interface SelectOptions {
   /** At most this many such refreshes per platform per area (oldest first) */
   refreshPerPlatform?: number;
   now?: Date;
+  /** Batches being imported right now by other areas: their queued restaurants stay theirs */
+  activeBatches?: Iterable<string>;
 }
 
 /**
@@ -232,7 +274,7 @@ export async function selectBatch(db: Db, queue: Collection<ImportQueueItem>, ca
   const lastScraped = new Map(known.map(r => [`${r.platform}:${r.platformRestaurantId}`, r.lastScrapedAtByLocale?.en ? new Date(r.lastScrapedAtByLocale.en) : null]));
 
   // 0. Restaurants still queued from an earlier batch of this area (budget reached, crash): carry them over
-  const carried: any = await queue.updateMany({ status: 'queued', batchId: { $ne: batchId }, ...byCandidate }, { $set: { batchId, updatedAt: now } });
+  const carried: any = await queue.updateMany({ status: 'queued', batchId: { $nin: [...new Set([batchId, ...(opts.activeBatches ?? [])])] }, ...byCandidate }, { $set: { batchId, updatedAt: now } });
   const carriedOver = Number(carried?.modifiedCount ?? 0);
 
   // 1. New restaurants
@@ -242,11 +284,12 @@ export async function selectBatch(db: Db, queue: Collection<ImportQueueItem>, ca
     await queue.updateOne({ _id: c._id }, { $set: { status: 'skipped', reason: 'ALREADY_IMPORTED', updatedAt: now } });
   }
   const quota = Object.fromEntries(platforms.map(p => [p, opts.perPlatform]));
-  const picks = selectForBatch(fresh, { quota, controls: 0 });
+  // No per-brand cap: every listed restaurant is wanted, and one left out means reading the whole listing again for it
+  const picks = selectForBatch(fresh, { quota, controls: 0, perBrandCap: Infinity });
   const tierPriority = { PAIR: 0, CONTROL: 1, FILL: 2 } as const;
   for (const p of picks) {
     await queue.updateOne(
-      { platform: p.platform, platformRestaurantId: p.platformRestaurantId },
+      { platform: p.platform, platformRestaurantId: p.platformRestaurantId, status: 'discovered' },
       { $set: { status: 'queued', batchId, reason: `${p.tier}: ${p.reason}`, pairKey: p.pairKey, priority: tierPriority[p.tier], updatedAt: now } },
     );
   }
@@ -276,23 +319,33 @@ export async function runArea(area: DiningArea, deps: AreaDeps, opts: AreaOption
   const logger = deps.logger ?? console;
   const result: AreaResult = { area: area.key, batchId: opts.batchId, discovered: {}, listingErrors: [], queued: 0, imported: 0, partial: 0, failed: 0, creditsUsed: 0, linked: 0, groupsWithTwoPlatforms: 0 };
 
-  const { found, counts, errors } = await discoverArea(area, deps, opts);
+  const { found, counts, errors, pagesFailed } = await discoverArea(area, deps, opts);
   result.discovered = counts;
   result.listingErrors = errors;
+  result.pagesFailed = pagesFailed;
   for (const e of errors) logger.warn(`[dining-auto] ${area.key} ${e}`);
-  if (found.length) await storeCandidates(deps.queue, found);
-  if (deps.shouldStop()) return { ...result, stopped: 'STOP_REQUESTED' };
-
-  const picked = found.length
-    ? await selectBatch(deps.db, deps.queue, found, opts.batchId, { perPlatform: opts.perPlatform, refreshHours: opts.refreshHours, refreshPerPlatform: opts.refreshPerPlatform })
-    : { added: 0, refreshed: 0 };
+  const select = async () => {
+    if (!found.length) return { added: 0, refreshed: 0 };
+    await storeCandidates(deps.queue, found);
+    if (deps.shouldStop()) return null;
+    deps.activeBatches?.add(opts.batchId);
+    const picked = await selectBatch(deps.db, deps.queue, found, opts.batchId, {
+      perPlatform: opts.perPlatform, refreshHours: opts.refreshHours, refreshPerPlatform: opts.refreshPerPlatform, activeBatches: deps.activeBatches,
+    });
+    const ids = [...new Set(found.map(c => c.platform))].map(p => ({ platform: p, platformRestaurantId: { $in: found.filter(c => c.platform === p).map(c => c.platformRestaurantId) } }));
+    result.leftover = (await deps.queue.find({ status: 'discovered', $or: ids }, { projection: { _id: 1 } }).toArray()).length;
+    return picked;
+  };
+  const picked = deps.shouldStop() ? null : await (deps.selectLock ? deps.selectLock.wrap(select) : select());
+  if (!picked) return { ...result, stopped: 'STOP_REQUESTED' };
   result.queued = picked.added + picked.refreshed;
   result.refreshQueued = picked.refreshed;
   logger.log(`[dining-auto] ${area.key}: ${picked.added} new restaurant(s) to import, ${picked.refreshed} to refresh (menu older than ${opts.refreshHours ?? 0} h) — batch ${opts.batchId}`);
   if (!result.queued) return result;
   if (deps.shouldStop()) return { ...result, stopped: 'STOP_REQUESTED' };
 
-  const run = await deps.runImport(opts.batchId);
+  const run = await deps.runImport(opts.batchId).finally(() => deps.activeBatches?.delete(opts.batchId));
+  deps.onScrapeDone?.();
   Object.assign(result, { imported: run.imported, partial: run.partial, failed: run.failed, creditsUsed: run.creditsUsed });
   if (run.stoppedReason) result.stopped = run.stoppedReason;
   logger.log(`[dining-auto] ${area.key}: imported ${run.imported}, partial ${run.partial}, failed ${run.failed}, ${run.creditsUsed} credits${run.stoppedReason ? ` (stopped: ${run.stoppedReason})` : ''}`);
@@ -305,6 +358,95 @@ export async function runArea(area: DiningArea, deps: AreaDeps, opts: AreaOption
     logger.log(`[dining-auto] ${area.key}: linked ${linked.restaurants} restaurant(s), ${linked.groupsWithTwoPlatforms} group(s) on 2+ platforms`);
   }
   return result;
+}
+
+// ─── Several areas at once ────────────────────────────────────────────────────
+
+export interface RunAreasOptions {
+  /** Areas scraped at once */
+  concurrency: number;
+  /** Start no further area once this many had something to import */
+  target: number;
+  shouldStop: () => boolean;
+  /** Runs one area; calls `scrapeDone` when only linking is left, which lets the next area start */
+  run: (area: DiningArea, scrapeDone: () => void) => Promise<AreaResult>;
+}
+
+export interface RunAreasResult {
+  results: AreaResult[];
+  /** Areas at the start of `order` that were fully handled, without a gap: the cursor moves past these */
+  handled: number;
+  active: number;
+  /** Why the pass ended early (Scrape.do limits, repeated failures, a stop request) */
+  stopped?: string;
+}
+
+/** An area's own credit budget being reached is normal: its leftovers stay queued for the area's next batch. */
+const endsPass = (stopped?: string) => !!stopped && !/^BUDGET_REACHED/.test(stopped);
+
+/** Scrapes `order` with `concurrency` areas in flight. Always waits for every started area, linking included. */
+export async function runAreas(order: DiningArea[], opts: RunAreasOptions): Promise<RunAreasResult> {
+  const slots = new Semaphore(Math.max(1, opts.concurrency));
+  const done = new Array<boolean>(order.length).fill(false);
+  const out: RunAreasResult = { results: [], handled: 0, active: 0 };
+  let failure: unknown;
+  const running: Array<Promise<void>> = [];
+  for (let i = 0; i < order.length; i++) {
+    await slots.acquire();
+    if (failure || out.stopped || out.active >= opts.target || opts.shouldStop()) { slots.release(); break; }
+    let released = false;
+    const release = () => { if (!released) { released = true; slots.release(); } };
+    let counted = false;
+    running.push((async () => {
+      try {
+        const res = await opts.run(order[i], () => { counted = true; out.active++; release(); });
+        out.results.push(res);
+        if (res.queued > 0 && !counted) out.active++;
+        if (endsPass(res.stopped)) out.stopped ??= res.stopped;
+        else done[i] = true;
+      } catch (e) {
+        failure ??= e;
+      } finally {
+        release();
+      }
+    })());
+  }
+  await Promise.all(running);
+  if (failure) throw failure;
+  const gap = done.indexOf(false);
+  out.handled = gap === -1 ? order.length : gap;
+  return out;
+}
+
+// ─── Recently listed areas ────────────────────────────────────────────────────
+
+/** How soon an area with listing pages that failed is read again */
+export const FAILED_PAGES_RETRY_HOURS = 1;
+
+/**
+ * Areas read within `hours`, whose listings would show the same restaurants again. One with failed pages is due again
+ * after FAILED_PAGES_RETRY_HOURS.
+ */
+export async function recentlyListedAreas(db: Db, hours: number, now = new Date()): Promise<Set<string>> {
+  if (hours <= 0) return new Set();
+  const docs = await db.collection<ListedState>(DINING_AUTO_STATE_COLLECTION)
+    .find({ listedAt: { $gte: new Date(now.getTime() - hours * 3600 * 1000) } }).toArray();
+  return new Set(docs.filter(d => !d.retryAt || d.retryAt > now).map(d => d.area));
+}
+
+interface ListedState { _id: string; area: string; listedAt: Date; retryAt?: Date | null }
+
+/**
+ * Whether the area can rest until its listing window ends. Reading a listing costs hundreds of requests, so the next pass
+ * reads it again only when that brings something: the area was cut short, or restaurants over the quota are left AND this
+ * pass did queue new ones. Leftovers that no pass picks, and a platform that lists nothing here, must not keep it open.
+ */
+export const areaComplete = (r: AreaResult) => !r.stopped && !(r.leftover && r.queued - (r.refreshQueued ?? 0) > 0);
+
+export async function markListed(db: Db, area: string, now = new Date(), pagesFailed = 0): Promise<void> {
+  const retryAt = pagesFailed ? new Date(now.getTime() + FAILED_PAGES_RETRY_HOURS * 3600 * 1000) : null;
+  await db.collection<ListedState>(DINING_AUTO_STATE_COLLECTION)
+    .updateOne({ _id: `listed:${area}` }, { $set: { area, listedAt: now, retryAt } }, { upsert: true });
 }
 
 // ─── Cursor ───────────────────────────────────────────────────────────────────

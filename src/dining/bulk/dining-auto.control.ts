@@ -2,6 +2,7 @@ import * as path from 'path';
 import { DINING_PLATFORMS } from '../dining.types';
 import { AutoLoopDeps, createAutoLoopController, listOf, nodeCliCommand, parseNumberFields } from '../../utils/auto-loop.control';
 import { DINING_AUTO_LOCK_FILE, DINING_AUTO_STOP_FILE } from './dining-auto.cli';
+import { MAX_LISTING_PAGES } from './dining-auto';
 
 /**
  * Dining in 24/7 mode (POST /api/dining/auto/start | stop, GET /api/dining/auto/status): one pass of dining-auto.cli
@@ -13,6 +14,8 @@ export interface DiningAutoOptions {
   areas?: string[];
   platforms?: string[];
   areasPerPass?: number;
+  areaConcurrency?: number;
+  listingHours?: number;
   perPlatform?: number;
   pages?: number;
   maxCredits?: number;
@@ -23,7 +26,8 @@ export interface DiningAutoOptions {
 }
 
 const LIMITS = {
-  areasPerPass: [1, 500], perPlatform: [1, 500], pages: [1, 50], maxCredits: [1, 100000], concurrency: [1, 50],
+  areasPerPass: [1, 500], areaConcurrency: [1, 50], listingHours: [0, 24 * 30],
+  perPlatform: [1, 500], pages: [1, MAX_LISTING_PAGES], maxCredits: [1, 100000], concurrency: [1, 600],
   refreshHours: [0, 24 * 30], refreshPerPlatform: [0, 500], intervalHours: [0, 24 * 7],
 } as const;
 
@@ -46,6 +50,8 @@ export function diningArgsFor(o: DiningAutoOptions): string[] {
   if (o.areas?.length) a.push('--areas', o.areas.join(','));
   if (o.platforms?.length) a.push('--platforms', o.platforms.join(','));
   if (o.areasPerPass !== undefined) a.push('--areas-per-pass', String(o.areasPerPass));
+  if (o.areaConcurrency !== undefined) a.push('--area-concurrency', String(o.areaConcurrency));
+  if (o.listingHours !== undefined) a.push('--listing-hours', String(o.listingHours));
   if (o.perPlatform !== undefined) a.push('--per-platform', String(o.perPlatform));
   if (o.pages !== undefined) a.push('--pages', String(o.pages));
   if (o.maxCredits !== undefined) a.push('--max-credits', String(o.maxCredits));

@@ -7,6 +7,11 @@ import { resolveDubaiAreas } from './talabat-grocery.config';
 import { DELIVEROO_STOP_FILE, NOON_STOP_FILE, STOP_FILE } from '../utils/stop-signal';
 import { runCarrefourNowJob } from './carrefour-now.collector';
 import { CARREFOUR_NOW_STOP_FILE, resolveCarrefourNowCategories } from './carrefour-now.config';
+import { KIBSONS } from './kibsons.platform';
+import { runListingJob } from './listing-grocery.collector';
+import type { ListingPlatform } from './listing-grocery.types';
+import { LULU } from './lulu.platform';
+import { SPINNEYS_SWIFT } from './spinneys-swift.platform';
 import { GroceryObsOptions, GroceryObsSummary, GroceryPlatform, withGroceryObs } from './grocery-obs';
 import type { ScrapeObsTrigger } from '../observability/scrape-obs.collections';
 
@@ -59,6 +64,9 @@ export interface GroceryJob {
   run: (o: { dryRun: boolean; logger: Pick<Console, 'log' | 'warn' | 'error'> }) => Promise<GroceryJobResult | null>;
 }
 
+/** Shops read from their listing or product pages by the shared collector */
+export const LISTING_PLATFORMS: ListingPlatform[] = [LULU, KIBSONS, SPINNEYS_SWIFT];
+
 export const GROCERY_JOBS: GroceryJob[] = [
   {
     key: 'talabat', label: 'Talabat Mart', stopFile: STOP_FILE,
@@ -80,6 +88,11 @@ export const GROCERY_JOBS: GroceryJob[] = [
     describe: () => `${resolveCarrefourNowCategories().length} categories (~10 credits per listing page of ~60 products)`,
     run: o => runCarrefourNowJob({ ...o, categories: resolveCarrefourNowCategories() }),
   },
+  ...LISTING_PLATFORMS.map((p): GroceryJob => ({
+    key: p.key, label: p.retailerName, stopFile: p.stopFile,
+    describe: () => p.loadCategories ? 'product pages from its sitemap, 1 credit each' : `${p.categories.length} categories`,
+    run: o => runListingJob(p, o),
+  })),
 ];
 
 export const GROCERY_JOB_KEYS = () => GROCERY_JOBS.map(j => j.key);

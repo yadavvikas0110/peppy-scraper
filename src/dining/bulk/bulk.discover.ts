@@ -88,20 +88,22 @@ export interface StoreResult {
 
 // New candidates are added as "discovered"; a known one keeps its status and only refreshes the listing facts.
 export async function storeCandidates(queue: Collection<ImportQueueItem>, candidates: ImportCandidate[], now = new Date()): Promise<StoreResult> {
-  let added = 0;
-  let alreadyKnown = 0;
-  for (const c of candidates) {
+  const ops = candidates.map(c => {
     const { platform, platformRestaurantId, offerLabels, ...facts } = c;
-    const res = await queue.updateOne(
-      { platform, platformRestaurantId },
-      {
-        $set: stripUndefined({ ...facts, offerLabels: offerLabels?.length ? offerLabels : undefined, updatedAt: now }),
-        $setOnInsert: { status: 'discovered', locales: {}, attempts: 0, creditsUsed: 0, discoveredAt: now },
+    return {
+      updateOne: {
+        filter: { platform, platformRestaurantId },
+        update: {
+          $set: stripUndefined({ ...facts, offerLabels: offerLabels?.length ? offerLabels : undefined, updatedAt: now }),
+          $setOnInsert: { status: 'discovered' as const, locales: {}, attempts: 0, creditsUsed: 0, discoveredAt: now },
+        },
+        upsert: true,
       },
-      { upsert: true }
-    );
-    if (res.upsertedCount) added++;
-    else alreadyKnown++;
+    };
+  });
+  let added = 0;
+  for (let i = 0; i < ops.length; i += 500) {
+    added += (await queue.bulkWrite(ops.slice(i, i + 500))).upsertedCount;
   }
-  return { added, alreadyKnown };
+  return { added, alreadyKnown: candidates.length - added };
 }

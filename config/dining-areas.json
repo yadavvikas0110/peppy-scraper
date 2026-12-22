@@ -8,15 +8,13 @@
       "lng": 55.265,
       "listings": {
         "talabat": {
-          "url": "https://www.talabat.com/uae/restaurants/1252/business-bay",
-          "pages": 2
+          "url": "https://www.talabat.com/uae/restaurants/1252/business-bay"
         },
         "deliveroo": {
           "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrr38f9rb6b&collection=restaurants"
         },
         "careem": {
-          "url": "https://www.careem.com/en-ae/food/city/dubai/l/business-bay/",
-          "pages": 2
+          "url": "https://www.careem.com/en-ae/food/city/dubai/l/business-bay/"
         },
         "noon-food": {
           "url": "https://food.noon.com/_svc/mp-food-api-catalog/api/canonical-zone/Business%20Bay"
@@ -30,15 +28,13 @@
       "lng": 55.1403,
       "listings": {
         "talabat": {
-          "url": "https://www.talabat.com/uae/restaurants/1272/dubai-marina",
-          "pages": 2
+          "url": "https://www.talabat.com/uae/restaurants/1272/dubai-marina"
         },
         "deliveroo": {
           "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrnwtzbw05d&collection=restaurants"
         },
         "careem": {
-          "url": "https://www.careem.com/en-ae/food/city/dubai/l/dubai-marina/",
-          "pages": 2
+          "url": "https://www.careem.com/en-ae/food/city/dubai/l/dubai-marina/"
         },
         "noon-food": {
           "url": "https://food.noon.com/_svc/mp-food-api-catalog/api/canonical-zone/Dubai%20Marina"
@@ -52,15 +48,13 @@
       "lng": 55.1418,
       "listings": {
         "talabat": {
-          "url": "https://www.talabat.com/uae/restaurants/1308/jumeirah-lakes-towers-jlt",
-          "pages": 2
+          "url": "https://www.talabat.com/uae/restaurants/1308/jumeirah-lakes-towers-jlt"
         },
         "deliveroo": {
           "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrnwg9p304p&collection=restaurants"
         },
         "careem": {
-          "url": "https://www.careem.com/en-ae/food/city/dubai/l/jumeirah-lake-towers/",
-          "pages": 2
+          "url": "https://www.careem.com/en-ae/food/city/dubai/l/jumeirah-lake-towers/"
         }
       }
     },
@@ -71,15 +65,13 @@
       "lng": 55.134,
       "listings": {
         "talabat": {
-          "url": "https://www.talabat.com/uae/restaurants/1305/jumeirah-beach-residence-jbr",
-          "pages": 2
+          "url": "https://www.talabat.com/uae/restaurants/1305/jumeirah-beach-residence-jbr"
         },
         "deliveroo": {
           "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrnwt73gq41&collection=restaurants"
         },
         "careem": {
-          "url": "https://www.careem.com/en-ae/food/city/dubai/l/jumeirah-beach-residence/",
-          "pages": 2
+          "url": "https://www.careem.com/en-ae/food/city/dubai/l/jumeirah-beach-residence/"
         }
       }
     },
@@ -90,15 +82,13 @@
       "lng": 55.2744,
       "listings": {
         "talabat": {
-          "url": "https://www.talabat.com/uae/restaurants/1258/downtown-burj-khalifa",
-          "pages": 2
+          "url": "https://www.talabat.com/uae/restaurants/1258/downtown-burj-khalifa"
         },
         "deliveroo": {
           "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrr3g186feb&collection=restaurants"
         },
         "careem": {
-          "url": "https://www.careem.com/en-ae/food/city/dubai/l/downtown-dubai/",
-          "pages": 2
+          "url": "https://www.careem.com/en-ae/food/city/dubai/l/downtown-dubai/"
         },
         "noon-food": {
           "url": "https://food.noon.com/_svc/mp-food-api-catalog/api/canonical-zone/Downtown"
@@ -112,15 +102,13 @@
       "lng": 55.1965,
       "listings": {
         "talabat": {
-          "url": "https://www.talabat.com/uae/restaurants/1174/al-barsha-1",
-          "pages": 2
+          "url": "https://www.talabat.com/uae/restaurants/1174/al-barsha-1"
         },
         "deliveroo": {
           "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrqb5bcgsvr&collection=restaurants"
         },
         "careem": {
-          "url": "https://www.careem.com/en-ae/food/city/dubai/l/al-barsha/",
-          "pages": 2
+          "url": "https://www.careem.com/en-ae/food/city/dubai/l/al-barsha/"
         }
       }
     },
@@ -131,8 +119,7 @@
       "lng": 55.175,
       "listings": {
         "talabat": {
-          "url": "https://www.talabat.com/uae/restaurants/1350/barsha-heights-tecom",
-          "pages": 2
+          "url": "https://www.talabat.com/uae/restaurants/1350/barsha-heights-tecom"
         },
         "deliveroo": {
           "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrnz8c0wevu&collection=restaurants"
@@ -149,15 +136,13 @@
       "lng": 55.256,
       "listings": {
         "talabat": {
-          "url": "https://www.talabat.com/uae/restaurants/1302/jumeirah-1",
-          "pages": 2
+          "url": "https://www.talabat.com/uae/restaurants/1302/jumeirah-1"
         },
         "deliveroo": {
           "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrr3qu5npgg&collection=restaurants"
         },
         "careem": {
-          "url": "https://www.careem.com/en-ae/food/city/dubai/l/jumeirah/",
-          "pages": 2
+          "url": "https://www.careem.com/en-ae/food/city/dubai/l/jumeirah/"
         }
       }
     },
@@ -168,15 +153,13 @@
       "lng": 55.304,
       "listings": {
         "talabat": {
-          "url": "https://www.talabat.com/uae/restaurants/1187/al-karama",
-          "pages": 2
+          "url": "https://www.talabat.com/uae/restaurants/1187/al-karama"
         },
         "deliveroo": {
           "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrrd7x0uwem&collection=restaurants"
         },
         "careem": {
-          "url": "https://www.careem.com/en-ae/food/city/dubai/l/al-karama/",
-          "pages": 2
+          "url": "https://www.careem.com/en-ae/food/city/dubai/l/al-karama/"
         },
         "noon-food": {
           "url": "https://food.noon.com/_svc/mp-food-api-catalog/api/canonical-zone/Karama"
@@ -190,15 +173,13 @@
       "lng": 55.293,
       "listings": {
         "talabat": {
-          "url": "https://www.talabat.com/uae/restaurants/1193/al-mankhool",
-          "pages": 2
+          "url": "https://www.talabat.com/uae/restaurants/1193/al-mankhool"
         },
         "deliveroo": {
           "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrrdhzps3cp&collection=restaurants"
         },
         "careem": {
-          "url": "https://www.careem.com/en-ae/food/city/dubai/l/bur-dubai/",
-          "pages": 2
+          "url": "https://www.careem.com/en-ae/food/city/dubai/l/bur-dubai/"
         }
       }
     },
@@ -209,8 +190,7 @@
       "lng": 55.315,
       "listings": {
         "talabat": {
-          "url": "https://www.talabat.com/uae/restaurants/1329/oud-metha",
-          "pages": 2
+          "url": "https://www.talabat.com/uae/restaurants/1329/oud-metha"
         },
         "deliveroo": {
           "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrrd9xnsyt3&collection=restaurants"
@@ -224,15 +204,13 @@
       "lng": 55.278,
       "listings": {
         "talabat": {
-          "url": "https://www.talabat.com/uae/restaurants/1233/al-satwa",
-          "pages": 2
+          "url": "https://www.talabat.com/uae/restaurants/1233/al-satwa"
         },
         "deliveroo": {
           "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrr9bs5yb03&collection=restaurants"
         },
         "careem": {
-          "url": "https://www.careem.com/en-ae/food/city/dubai/l/al-satwa/",
-          "pages": 2
+          "url": "https://www.careem.com/en-ae/food/city/dubai/l/al-satwa/"
         }
       }
     },
@@ -243,15 +221,13 @@
       "lng": 55.324,
       "listings": {
         "talabat": {
-          "url": "https://www.talabat.com/uae/restaurants/1200/al-muraqqabat",
-          "pages": 2
+          "url": "https://www.talabat.com/uae/restaurants/1200/al-muraqqabat"
         },
         "deliveroo": {
           "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrrdzt9neu2&collection=restaurants"
         },
         "careem": {
-          "url": "https://www.careem.com/en-ae/food/city/dubai/l/deira/",
-          "pages": 2
+          "url": "https://www.careem.com/en-ae/food/city/dubai/l/deira/"
         },
         "noon-food": {
           "url": "https://food.noon.com/_svc/mp-food-api-catalog/api/canonical-zone/Deira"
@@ -265,8 +241,7 @@
       "lng": 55.333,
       "listings": {
         "talabat": {
-          "url": "https://www.talabat.com/uae/restaurants/1335/port-saeed",
-          "pages": 2
+          "url": "https://www.talabat.com/uae/restaurants/1335/port-saeed"
         },
         "deliveroo": {
           "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrrejs3035p&collection=restaurants"
@@ -280,8 +255,7 @@
       "lng": 55.348,
       "listings": {
         "talabat": {
-          "url": "https://www.talabat.com/uae/restaurants/1182/al-garhoud",
-          "pages": 2
+          "url": "https://www.talabat.com/uae/restaurants/1182/al-garhoud"
         },
         "deliveroo": {
           "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrre7r5juk0&collection=restaurants"
@@ -295,15 +269,13 @@
       "lng": 55.38,
       "listings": {
         "talabat": {
-          "url": "https://www.talabat.com/uae/restaurants/1215/al-qusais-1",
-          "pages": 2
+          "url": "https://www.talabat.com/uae/restaurants/1215/al-qusais-1"
         },
         "deliveroo": {
           "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrru4yrz98u&collection=restaurants"
         },
         "careem": {
-          "url": "https://www.careem.com/en-ae/food/city/dubai/l/al-qusais/",
-          "pages": 2
+          "url": "https://www.careem.com/en-ae/food/city/dubai/l/al-qusais/"
         }
       }
     },
@@ -314,15 +286,13 @@
       "lng": 55.37,
       "listings": {
         "talabat": {
-          "url": "https://www.talabat.com/uae/restaurants/1204/al-nahda-1",
-          "pages": 2
+          "url": "https://www.talabat.com/uae/restaurants/1204/al-nahda-1"
         },
         "deliveroo": {
           "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrrggzhyt8q&collection=restaurants"
         },
         "careem": {
-          "url": "https://www.careem.com/en-ae/food/city/dubai/l/al-nahda/",
-          "pages": 2
+          "url": "https://www.careem.com/en-ae/food/city/dubai/l/al-nahda/"
         }
       }
     },
@@ -333,15 +303,13 @@
       "lng": 55.42,
       "listings": {
         "talabat": {
-          "url": "https://www.talabat.com/uae/restaurants/1315/mirdif",
-          "pages": 2
+          "url": "https://www.talabat.com/uae/restaurants/1315/mirdif"
         },
         "deliveroo": {
           "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrrmp5t5sg0&collection=restaurants"
         },
         "careem": {
-          "url": "https://www.careem.com/en-ae/food/city/dubai/l/mirdif/",
-          "pages": 2
+          "url": "https://www.careem.com/en-ae/food/city/dubai/l/mirdif/"
         }
       }
     },
@@ -352,8 +320,7 @@
       "lng": 55.39,
       "listings": {
         "talabat": {
-          "url": "https://www.talabat.com/uae/restaurants/1225/al-rashidiya",
-          "pages": 2
+          "url": "https://www.talabat.com/uae/restaurants/1225/al-rashidiya"
         },
         "deliveroo": {
           "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrrs3jv0x39&collection=restaurants"
@@ -367,8 +334,7 @@
       "lng": 55.353,
       "listings": {
         "talabat": {
-          "url": "https://www.talabat.com/uae/restaurants/1263/dubai-festival-city",
-          "pages": 2
+          "url": "https://www.talabat.com/uae/restaurants/1263/dubai-festival-city"
         },
         "deliveroo": {
           "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrr7xdbf3s6&collection=restaurants"
@@ -385,15 +351,13 @@
       "lng": 55.345,
       "listings": {
         "talabat": {
-          "url": "https://www.talabat.com/uae/restaurants/1336/dubai-creek-harbour",
-          "pages": 2
+          "url": "https://www.talabat.com/uae/restaurants/1336/dubai-creek-harbour"
         },
         "deliveroo": {
           "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrr77sbxurp&collection=restaurants"
         },
         "careem": {
-          "url": "https://www.careem.com/en-ae/food/city/dubai/l/dubai-creek-harbour/",
-          "pages": 2
+          "url": "https://www.careem.com/en-ae/food/city/dubai/l/dubai-creek-harbour/"
         }
       }
     },
@@ -404,8 +368,7 @@
       "lng": 55.335,
       "listings": {
         "talabat": {
-          "url": "https://www.talabat.com/uae/restaurants/1185/al-jaddaf",
-          "pages": 2
+          "url": "https://www.talabat.com/uae/restaurants/1185/al-jaddaf"
         },
         "deliveroo": {
           "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrr7nv9qzyt&collection=restaurants"
@@ -419,15 +382,13 @@
       "lng": 55.381,
       "listings": {
         "talabat": {
-          "url": "https://www.talabat.com/uae/restaurants/1277/dubai-silicon-oasis",
-          "pages": 2
+          "url": "https://www.talabat.com/uae/restaurants/1277/dubai-silicon-oasis"
         },
         "deliveroo": {
           "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrquhz0ybfx&collection=restaurants"
         },
         "careem": {
-          "url": "https://www.careem.com/en-ae/food/city/dubai/l/dubai-silicon-oasis/",
-          "pages": 2
+          "url": "https://www.careem.com/en-ae/food/city/dubai/l/dubai-silicon-oasis/"
         },
         "noon-food": {
           "url": "https://food.noon.com/_svc/mp-food-api-catalog/api/canonical-zone/Dubai%20Silicon%20Oasis"
@@ -441,15 +402,13 @@
       "lng": 55.408,
       "listings": {
         "talabat": {
-          "url": "https://www.talabat.com/uae/restaurants/1292/international-city",
-          "pages": 2
+          "url": "https://www.talabat.com/uae/restaurants/1292/international-city"
         },
         "deliveroo": {
           "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrrhufygvx6&collection=restaurants"
         },
         "careem": {
-          "url": "https://www.careem.com/en-ae/food/city/dubai/l/international-city/",
-          "pages": 2
+          "url": "https://www.careem.com/en-ae/food/city/dubai/l/international-city/"
         }
       }
     },
@@ -460,15 +419,13 @@
       "lng": 55.235,
       "listings": {
         "talabat": {
-          "url": "https://www.talabat.com/uae/restaurants/1207/al-quoz-1",
-          "pages": 2
+          "url": "https://www.talabat.com/uae/restaurants/1207/al-quoz-1"
         },
         "deliveroo": {
           "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrr0csbhz9p&collection=restaurants"
         },
         "careem": {
-          "url": "https://www.careem.com/en-ae/food/city/dubai/l/al-quoz/",
-          "pages": 2
+          "url": "https://www.careem.com/en-ae/food/city/dubai/l/al-quoz/"
         }
       }
     },
@@ -479,15 +436,13 @@
       "lng": 55.255,
       "listings": {
         "talabat": {
-          "url": "https://www.talabat.com/uae/restaurants/1244/al-wasl",
-          "pages": 2
+          "url": "https://www.talabat.com/uae/restaurants/1244/al-wasl"
         },
         "deliveroo": {
           "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrr36e7wb6j&collection=restaurants"
         },
         "careem": {
-          "url": "https://www.careem.com/en-ae/food/city/dubai/l/al-wasl/",
-          "pages": 2
+          "url": "https://www.careem.com/en-ae/food/city/dubai/l/al-wasl/"
         }
       }
     },
@@ -498,15 +453,13 @@
       "lng": 55.139,
       "listings": {
         "talabat": {
-          "url": "https://www.talabat.com/uae/restaurants/1333/the-palm-jumeirah",
-          "pages": 2
+          "url": "https://www.talabat.com/uae/restaurants/1333/the-palm-jumeirah"
         },
         "deliveroo": {
           "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrnyewfrfdm&collection=restaurants"
         },
         "careem": {
-          "url": "https://www.careem.com/en-ae/food/city/dubai/l/palm-jumeirah/",
-          "pages": 2
+          "url": "https://www.careem.com/en-ae/food/city/dubai/l/palm-jumeirah/"
         }
       }
     },
@@ -517,8 +470,7 @@
       "lng": 55.156,
       "listings": {
         "talabat": {
-          "url": "https://www.talabat.com/uae/restaurants/1274/dubai-media-city",
-          "pages": 2
+          "url": "https://www.talabat.com/uae/restaurants/1274/dubai-media-city"
         },
         "deliveroo": {
           "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrnz0537fnr&collection=restaurants"
@@ -532,15 +484,13 @@
       "lng": 55.209,
       "listings": {
         "talabat": {
-          "url": "https://www.talabat.com/uae/restaurants/1310/jumeirah-village-circle-jvc",
-          "pages": 2
+          "url": "https://www.talabat.com/uae/restaurants/1310/jumeirah-village-circle-jvc"
         },
         "deliveroo": {
           "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrq83cgqbnj&collection=restaurants"
         },
         "careem": {
-          "url": "https://www.careem.com/en-ae/food/city/dubai/l/jumeirah-village-circle/",
-          "pages": 2
+          "url": "https://www.careem.com/en-ae/food/city/dubai/l/jumeirah-village-circle/"
         }
       }
     },
@@ -551,8 +501,7 @@
       "lng": 55.189,
       "listings": {
         "talabat": {
-          "url": "https://www.talabat.com/uae/restaurants/1311/jumeirah-village-triangle-jvt",
-          "pages": 2
+          "url": "https://www.talabat.com/uae/restaurants/1311/jumeirah-village-triangle-jvt"
         },
         "deliveroo": {
           "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrnrzg7hvth&collection=restaurants"
@@ -566,15 +515,13 @@
       "lng": 55.219,
       "listings": {
         "talabat": {
-          "url": "https://www.talabat.com/uae/restaurants/1278/dubai-sports-city",
-          "pages": 2
+          "url": "https://www.talabat.com/uae/restaurants/1278/dubai-sports-city"
         },
         "deliveroo": {
           "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrq2w1nxzys&collection=restaurants"
         },
         "careem": {
-          "url": "https://www.careem.com/en-ae/food/city/dubai/l/dubai-sports-city/",
-          "pages": 2
+          "url": "https://www.careem.com/en-ae/food/city/dubai/l/dubai-sports-city/"
         },
         "noon-food": {
           "url": "https://food.noon.com/_svc/mp-food-api-catalog/api/canonical-zone/Dubai%20Sports%20City"
@@ -588,15 +535,13 @@
       "lng": 55.238,
       "listings": {
         "talabat": {
-          "url": "https://www.talabat.com/uae/restaurants/1276/dubai-motor-city",
-          "pages": 2
+          "url": "https://www.talabat.com/uae/restaurants/1276/dubai-motor-city"
         },
         "deliveroo": {
           "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrq2zr1dwqh&collection=restaurants"
         },
         "careem": {
-          "url": "https://www.careem.com/en-ae/food/city/dubai/l/motor-city/",
-          "pages": 2
+          "url": "https://www.careem.com/en-ae/food/city/dubai/l/motor-city/"
         }
       }
     },
@@ -607,8 +552,7 @@
       "lng": 55.241,
       "listings": {
         "talabat": {
-          "url": "https://www.talabat.com/uae/restaurants/6474/arjan",
-          "pages": 2
+          "url": "https://www.talabat.com/uae/restaurants/6474/arjan"
         },
         "deliveroo": {
           "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrq94c22s5p&collection=restaurants"
@@ -622,15 +566,13 @@
       "lng": 55.145,
       "listings": {
         "talabat": {
-          "url": "https://www.talabat.com/uae/restaurants/1181/al-furjan",
-          "pages": 2
+          "url": "https://www.talabat.com/uae/restaurants/1181/al-furjan"
         },
         "deliveroo": {
           "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrnqu52gduq&collection=restaurants"
         },
         "careem": {
-          "url": "https://www.careem.com/en-ae/food/city/dubai/l/al-furjan/",
-          "pages": 2
+          "url": "https://www.careem.com/en-ae/food/city/dubai/l/al-furjan/"
         }
       }
     },
@@ -641,8 +583,7 @@
       "lng": 55.145,
       "listings": {
         "talabat": {
-          "url": "https://www.talabat.com/uae/restaurants/1257/discovery-gardens",
-          "pages": 2
+          "url": "https://www.talabat.com/uae/restaurants/1257/discovery-gardens"
         },
         "deliveroo": {
           "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrnqy52gtkr&collection=restaurants"
@@ -659,15 +600,13 @@
       "lng": 55.245,
       "listings": {
         "talabat": {
-          "url": "https://www.talabat.com/uae/restaurants/6946/dubai-hills",
-          "pages": 2
+          "url": "https://www.talabat.com/uae/restaurants/6946/dubai-hills"
         },
         "deliveroo": {
           "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrqc5hhmg38&collection=restaurants"
         },
         "careem": {
-          "url": "https://www.careem.com/en-ae/food/city/dubai/l/dubai-hills-estate/",
-          "pages": 2
+          "url": "https://www.careem.com/en-ae/food/city/dubai/l/dubai-hills-estate/"
         }
       }
     },
@@ -678,15 +617,13 @@
       "lng": 55.269,
       "listings": {
         "talabat": {
-          "url": "https://www.talabat.com/uae/restaurants/1246/arabian-ranches",
-          "pages": 2
+          "url": "https://www.talabat.com/uae/restaurants/1246/arabian-ranches"
         },
         "deliveroo": {
           "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrq99jevn92&collection=restaurants"
         },
         "careem": {
-          "url": "https://www.careem.com/en-ae/food/city/dubai/l/arabian-ranches/",
-          "pages": 2
+          "url": "https://www.careem.com/en-ae/food/city/dubai/l/arabian-ranches/"
         }
       }
     },
@@ -697,8 +634,7 @@
       "lng": 55.248,
       "listings": {
         "talabat": {
-          "url": "https://www.talabat.com/uae/restaurants/8909/damac-hills",
-          "pages": 2
+          "url": "https://www.talabat.com/uae/restaurants/8909/damac-hills"
         },
         "deliveroo": {
           "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrq35q3e9q9&collection=restaurants"
@@ -712,8 +648,7 @@
       "lng": 55.29,
       "listings": {
         "talabat": {
-          "url": "https://www.talabat.com/uae/restaurants/8908/town-square",
-          "pages": 2
+          "url": "https://www.talabat.com/uae/restaurants/8908/town-square"
         },
         "deliveroo": {
           "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrq61kzq3hh&collection=restaurants"
@@ -727,18 +662,183 @@
       "lng": 55.17,
       "listings": {
         "talabat": {
-          "url": "https://www.talabat.com/uae/restaurants/1286/the-greens",
-          "pages": 2
+          "url": "https://www.talabat.com/uae/restaurants/1286/the-greens"
         },
         "deliveroo": {
           "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrnz2tdf1mx&collection=restaurants"
         },
         "careem": {
-          "url": "https://www.careem.com/en-ae/food/city/dubai/l/the-greens/",
-          "pages": 2
+          "url": "https://www.careem.com/en-ae/food/city/dubai/l/the-greens/"
         },
         "noon-food": {
           "url": "https://food.noon.com/_svc/mp-food-api-catalog/api/canonical-zone/The%20Greens"
+        }
+      }
+    },
+    {
+      "key": "al-sufouh",
+      "name": "Al Sufouh",
+      "lat": 25.113,
+      "lng": 55.176,
+      "listings": {
+        "talabat": {
+          "url": "https://www.talabat.com/uae/restaurants/1231/al-sufouh-1"
+        },
+        "deliveroo": {
+          "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrnze9vvfx8&collection=restaurants"
+        },
+        "careem": {
+          "url": "https://www.careem.com/en-ae/food/city/dubai/l/al-sufouh/"
+        }
+      }
+    },
+    {
+      "key": "bluewaters-island",
+      "name": "Bluewaters Island",
+      "lat": 25.0795,
+      "lng": 55.1215,
+      "listings": {
+        "deliveroo": {
+          "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrnwmd68j9k&collection=restaurants"
+        },
+        "careem": {
+          "url": "https://www.careem.com/en-ae/food/city/dubai/l/bluewaters-island/"
+        }
+      }
+    },
+    {
+      "key": "city-walk",
+      "name": "City Walk",
+      "lat": 25.2075,
+      "lng": 55.262,
+      "listings": {
+        "deliveroo": {
+          "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrr3sbs3ftf&collection=restaurants"
+        },
+        "careem": {
+          "url": "https://www.careem.com/en-ae/food/city/dubai/l/city-walk/"
+        }
+      }
+    },
+    {
+      "key": "difc",
+      "name": "DIFC",
+      "lat": 25.2117,
+      "lng": 55.282,
+      "listings": {
+        "talabat": {
+          "url": "https://www.talabat.com/uae/restaurants/1256/difc"
+        },
+        "deliveroo": {
+          "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrr3vxhgcwb&collection=restaurants"
+        },
+        "careem": {
+          "url": "https://www.careem.com/en-ae/food/city/dubai/l/difc/"
+        }
+      }
+    },
+    {
+      "key": "design-district",
+      "name": "Dubai Design District (d3)",
+      "lat": 25.188,
+      "lng": 55.2985,
+      "listings": {
+        "talabat": {
+          "url": "https://www.talabat.com/uae/restaurants/4577/dubai-design-district"
+        },
+        "deliveroo": {
+          "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrr6374srw0&collection=restaurants"
+        },
+        "careem": {
+          "url": "https://www.careem.com/en-ae/food/city/dubai/l/dubai-design-district/"
+        }
+      }
+    },
+    {
+      "key": "emirates-hills",
+      "name": "Emirates Hills",
+      "lat": 25.0685,
+      "lng": 55.1685,
+      "listings": {
+        "talabat": {
+          "url": "https://www.talabat.com/uae/restaurants/1282/emirates-hills"
+        },
+        "deliveroo": {
+          "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrnx7s6x5p5&collection=restaurants"
+        },
+        "careem": {
+          "url": "https://www.careem.com/en-ae/food/city/dubai/l/emirates-hills/"
+        }
+      }
+    },
+    {
+      "key": "jebel-ali",
+      "name": "Jebel Ali",
+      "lat": 25.028,
+      "lng": 55.127,
+      "listings": {
+        "talabat": {
+          "url": "https://www.talabat.com/uae/restaurants/1293/jebel-ali-1"
+        },
+        "deliveroo": {
+          "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrnqknq8jqe&collection=restaurants"
+        },
+        "careem": {
+          "url": "https://www.careem.com/en-ae/food/city/dubai/l/jebel-ali/"
+        }
+      }
+    },
+    {
+      "key": "jumeirah-golf-estates",
+      "name": "Jumeirah Golf Estates",
+      "lat": 25.0205,
+      "lng": 55.201,
+      "listings": {
+        "talabat": {
+          "url": "https://www.talabat.com/uae/restaurants/1306/jumeirah-golf-estates"
+        },
+        "deliveroo": {
+          "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrq24u4ux2b&collection=restaurants"
+        },
+        "careem": {
+          "url": "https://www.careem.com/en-ae/food/city/dubai/l/jumeirah-golf-estates/"
+        }
+      }
+    },
+    {
+      "key": "meydan",
+      "name": "Meydan",
+      "lat": 25.157,
+      "lng": 55.301,
+      "listings": {
+        "talabat": {
+          "url": "https://www.talabat.com/uae/restaurants/5645/meydan-south"
+        },
+        "deliveroo": {
+          "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrr47synswq&collection=restaurants"
+        },
+        "careem": {
+          "url": "https://www.careem.com/en-ae/food/city/dubai/l/meydan/"
+        }
+      }
+    },
+    {
+      "key": "umm-suqeim",
+      "name": "Umm Suqeim",
+      "lat": 25.151,
+      "lng": 55.21,
+      "listings": {
+        "talabat": {
+          "url": "https://www.talabat.com/uae/restaurants/1358/umm-suqeim-2"
+        },
+        "deliveroo": {
+          "url": "https://deliveroo.ae/en/restaurants/dubai/dubai-business-bay?geohash=thrr06dennpy&collection=restaurants"
+        },
+        "careem": {
+          "url": "https://www.careem.com/en-ae/food/city/dubai/l/umm-suqeim/"
+        },
+        "noon-food": {
+          "url": "https://food.noon.com/_svc/mp-food-api-catalog/api/canonical-zone/Umm%20Suqeim"
         }
       }
     }

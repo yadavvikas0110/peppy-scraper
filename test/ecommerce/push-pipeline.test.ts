@@ -120,6 +120,13 @@ describe('derivePricing', () => {
     assert.equal(d.isTopRated, true);
   });
 
+  test('hasPriceDrop says whether the buyable offers differ in price', () => {
+    assert.equal(derivePricing([r('amazon', 100, 'available'), r('noon', 130, 'unknown')]).hasPriceDrop, true);
+    assert.equal(derivePricing([r('amazon', 100, 'available'), r('noon', 130, 'unavailable')]).hasPriceDrop, false);
+    assert.equal(derivePricing([r('amazon', 100, 'available')]).hasPriceDrop, false);
+    assert.equal(derivePricing([]).hasPriceDrop, false);
+  });
+
   test('a product whose offers are all unavailable has no price (hidden from listings)', () => {
     const d = derivePricing([r('amazon', 999, 'unavailable')], 5, 500);
     assert.equal(d.lowestPrice, null);

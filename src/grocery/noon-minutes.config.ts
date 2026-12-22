@@ -52,6 +52,14 @@ export const NOON_ALL_CATEGORY_SLUGS: string[] = [
   'hair_care', 'feminine_care', 'oral_care', 'sun_care', 'mens_grooming', 'ae_laundry_care',
   'ae_tissues_rolls', 'ae_household_cleaning', 'ae_disposables', 'diapers_wipes', 'baby_care',
   'baby_food', 'formula', 'baby_feeding', 'pets',
+  // Added 19 Dec 2026 from the live category page: household, kitchen, health and party supplies. Only adult
+  // products (Sexual_Wellness) are left out.
+  'kitchen_dining', 'bath_bedding', 'home_improvement', 'beauty_appliances_accessories', 'kids_oralcare',
+  'multivitamins_supplements', 'fitness_supplements', 'first_aid', 'cough_cold', 'pain_relief', 'digestive_care',
+  'diabetic_care', 'equipment_devices', 'ayurveda_essential_oils', 'party_supplies', 'stationery_gifting',
+  // Not groceries, added on request 21 Dec 2026 (about 2,200 products); stored under Groceries → General like the others
+  'mobiles_tablets', 'mobile_accessories', 'laptops_accessories', 'headphones_speakers', 'cameras_and_streaming', 'wearables',
+  'appliances', 'Gaming', 'Toys', 'Books', 'Sports_outdoor', 'apparel', 'jewelry', 'opticals', 'gifting',
 ];
 
 /**
@@ -85,19 +93,25 @@ export function resolveNoonCategories(env: NodeJS.ProcessEnv = process.env): Noo
   return NOON_FULL_CATEGORIES;
 }
 
-/** Category listing URL. `rows` asks noon for a larger first page so one render yields more items. */
-export function noonCategoryUrl(slug: string, rows = NOON_CRAWL_DEFAULTS.rowsPerCategory): string {
-  return `${NOON_MINUTES_ORIGIN}/uae-en/search/?f%5Bcategory%5D=${encodeURIComponent(slug)}&rows=${rows}`;
+/** Category listing URL of a page (1-based). noon returns at most 200 products per page. */
+export function noonCategoryUrl(slug: string, page = 1, rows = NOON_CRAWL_DEFAULTS.rowsPerPage): string {
+  return `${NOON_MINUTES_ORIGIN}/uae-en/search/?f%5Bcategory%5D=${encodeURIComponent(slug)}&rows=${rows}${page > 1 ? `&page=${page}` : ''}`;
 }
 
 export const NOON_CRAWL_DEFAULTS = {
   /**
-   * Budget guard on browser renders per run (renders cost more than Unlocker requests).
-   * NO CAP by default — render every category. Re-impose a cap with NOON_MAX_REQUESTS.
+   * Budget guard on page requests per run.
+   * NO CAP by default — read every page of every category. Re-impose a cap with NOON_MAX_REQUESTS.
    */
   maxRequests: process.env.NOON_MAX_REQUESTS ? Number(process.env.NOON_MAX_REQUESTS) : Infinity,
-  /** Products requested per category page render (higher = more items per render = more data). */
-  rowsPerCategory: Number(process.env.NOON_ROWS || 500),
+  /** Pages read at once. */
+  concurrency: Math.max(1, Number(process.env.NOON_CONCURRENCY) || 15),
+  /** Products per page (noon caps it at 200; a higher value would only be cut down) */
+  rowsPerPage: Math.min(200, Math.max(1, Number(process.env.NOON_ROWS) || 200)),
+  /** Safety cap on pages per category (Snacks has 6) */
+  maxPagesPerCategory: Math.max(1, Number(process.env.NOON_MAX_PAGES) || 50),
+  /** Categories collected and saved together: a stop or crash loses at most this many */
+  categoriesPerSave: 10,
   /** Products pushed to Mongo per batch. */
   pushBatchSize: Number(process.env.GROCERY_PUSH_BATCH || 200),
   /** How long to wait for the product grid to render (ms). */

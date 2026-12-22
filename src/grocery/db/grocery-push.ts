@@ -111,6 +111,11 @@ async function withGroceryCollection<T>(fn: (col: Collection) => Promise<T>): Pr
   }
 }
 
+/** Re-hosts a batch's images ahead of its write (pushGroceryToDatabase then finds them on our bucket and skips them). */
+export async function prepareGroceryImages(bundles: BundledProduct[]): Promise<void> {
+  if (isS3Configured()) await rehostGroceryImages(bundles, await defaultImageMap());
+}
+
 // Retailer image CDNs that refuse direct downloads (Carrefour: cdn.mafrservices.com) go through Scrape.do, as in shopping.
 const groceryUploader = createImageUploader();
 
