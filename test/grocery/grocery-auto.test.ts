@@ -117,7 +117,7 @@ describe('grocery refresh after N hours', () => {
 
   test('Carrefour Now skips fresh categories and marks only fully crawled ones done', async () => {
     const pages: Record<string, string> = {};
-    const t = createRefreshTracker('carrefour-now', 168, [{ _id: 'c:cat:FRESH', platform: 'carrefour-now', unit: 'cat:FRESH', doneAt: ago(1) }], null, now);
+    const t = createRefreshTracker('carrefour-now', 168, [{ _id: 'c:cat:FRESH', platform: 'carrefour-now', unit: 'cat:FRESH', doneAt: ago(1) }], null, now, 0); // no retry wait: 'not done' shows as due
     const fetched: string[] = [];
     const r = await collectCarrefourNow({
       categories: [{ code: 'FRESH', subCategory: 'Snacks' } as any, { code: 'EMPTY', subCategory: 'Snacks' } as any],

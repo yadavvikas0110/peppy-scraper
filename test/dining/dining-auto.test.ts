@@ -153,6 +153,11 @@ describe('dining auto-import', () => {
     assert.ok('options' in o);
     assert.deepEqual(diningArgsFor((o as any).options), ['--platforms', 'deliveroo', '--areas-per-pass', '5']);
     assert.match((parseDiningAutoOptions({ perPlatform: 0 }) as any).error, /perPlatform/);
+    // Talabat pages to the end of big areas (Business Bay: 543 pages of 15), so up to 1000 listing pages are allowed
+    assert.equal((parseDiningAutoOptions({ pages: 600 }) as any).options.pages, 600);
+    assert.match((parseDiningAutoOptions({ pages: 1001 }) as any).error, /pages/);
+    assert.equal(parseDiningAutoArgs(['--pages', '600'], {}).pages, 600);
+    assert.equal(parseDiningAutoArgs([], { DINING_AUTO_PAGES: '600' }).pages, 600);
   });
 });
 

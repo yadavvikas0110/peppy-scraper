@@ -87,6 +87,7 @@ export async function collectNoonMinutes(opts: NoonCollectOptions = {}): Promise
   const due = categories.filter(cat => !refresh.isFresh(noonUnit(cat.slug)));
   const pages = new Map<string, TalabatGroceryItem[][]>(due.map(cat => [cat.slug, []]));
   const failed = new Set<string>(); // a page is missing (error, request cap, stop): read again next pass
+  const errored = new Set<string>(); // a page could not be read (not cap/stop): wait before trying again
   let requests = 0;
 
   const readPage = async (slug: string, page: number): Promise<number> => {
@@ -98,10 +99,11 @@ export async function collectNoonMinutes(opts: NoonCollectOptions = {}): Promise
       pagesFetched++;
       pages.get(slug)![page - 1] = parsed.items;
       warnings.push(...parsed.warnings.map(w => `${slug} p${page}: ${w}`));
-      if (!parsed.items.length) failed.add(slug);
+      if (!parsed.items.length) { failed.add(slug); errored.add(slug); }
       return parsed.pageCount ?? 1;
     } catch (e: any) {
       failed.add(slug);
+      errored.add(slug);
       warnings.push(`fetch failed for ${slug} p${page}: ${e?.message ?? e}`);
       logger.warn(`[noon] fetch failed: ${slug} p${page} — ${e?.message ?? e}`);
       return 0;
@@ -120,6 +122,7 @@ export async function collectNoonMinutes(opts: NoonCollectOptions = {}): Promise
   await forEachLimit(rest, NOON_CRAWL_DEFAULTS.concurrency, async r => { await readPage(r.slug, r.page); return true; });
 
   for (const cat of due) {
+    if (errored.has(cat.slug)) refresh.failed(noonUnit(cat.slug));
     const read = pages.get(cat.slug)!.filter(Boolean);
     if (!read.length) continue;
     const items = read.flat();

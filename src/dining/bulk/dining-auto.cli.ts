@@ -8,7 +8,7 @@ import { ensureImportQueueIndexes, getImportQueueCollection } from './bulk.colle
 import { linkBatch } from './bulk.link';
 import { runBulkImport } from './bulk.run';
 import { Semaphore } from '../../utils/semaphore';
-import { areaComplete, areasForPass, loadAreas, markListed, readCursor, recentlyListedAreas, runArea, runAreas, writeCursor } from './dining-auto';
+import { MAX_LISTING_PAGES, areaComplete, areasForPass, loadAreas, markListed, readCursor, recentlyListedAreas, runArea, runAreas, writeCursor } from './dining-auto';
 
 /*
  * One pass of automatic dining import (see dining-auto.ts). Started by the 24/7 API (POST /api/dining/auto/start) or by hand:
@@ -22,7 +22,7 @@ import { areaComplete, areasForPass, loadAreas, markListed, readCursor, recently
  *   --area-concurrency N   areas scraped at once [DINING_AUTO_AREA_CONCURRENCY, 10]
  *   --listing-hours N      skip an area whose listing was read within N hours (1 h if pages failed) [DINING_AUTO_LISTING_FRESH_HOURS, 6; 0 = never skip]
  *   --per-platform N       new restaurants per platform per area [DINING_AUTO_PER_PLATFORM, 30]
- *   --pages N              most listing pages per platform when the area does not say; stops at the last page [DINING_AUTO_PAGES, 2]
+ *   --pages N              most listing pages per platform when the area does not say (max 1000); stops at the last page [DINING_AUTO_PAGES, 2]
  *   --max-credits N        Scrape.do credits per area for menu imports [DINING_AUTO_MAX_CREDITS_PER_AREA, 400]
  *   --concurrency N        restaurants imported at once, all areas together [DINING_AUTO_CONCURRENCY, 5]
  *   --platforms a,b        only these platforms
@@ -62,7 +62,7 @@ export function parseDiningAutoArgs(argv: string[], env: NodeJS.ProcessEnv = pro
     areaConcurrency: fromEnv('DINING_AUTO_AREA_CONCURRENCY', 10, 1, 50),
     listingHours: fromEnv('DINING_AUTO_LISTING_FRESH_HOURS', 6, 0, 24 * 30),
     perPlatform: fromEnv('DINING_AUTO_PER_PLATFORM', 30, 1, 500),
-    pages: fromEnv('DINING_AUTO_PAGES', 2, 1, 200),
+    pages: fromEnv('DINING_AUTO_PAGES', 2, 1, MAX_LISTING_PAGES),
     maxCredits: fromEnv('DINING_AUTO_MAX_CREDITS_PER_AREA', 400, 1, 100000),
     concurrency: fromEnv('DINING_AUTO_CONCURRENCY', 5, 1, 600),
     refreshHours: fromEnv('DINING_REFRESH_HOURS', 168, 0, 24 * 30),
@@ -78,7 +78,7 @@ export function parseDiningAutoArgs(argv: string[], env: NodeJS.ProcessEnv = pro
       case '--area-concurrency': args.areaConcurrency = int(a, val(), 1, 50); break;
       case '--listing-hours': args.listingHours = int(a, val(), 0, 24 * 30); break;
       case '--per-platform': args.perPlatform = int(a, val(), 1, 500); break;
-      case '--pages': args.pages = int(a, val(), 1, 200); break;
+      case '--pages': args.pages = int(a, val(), 1, MAX_LISTING_PAGES); break;
       case '--max-credits': args.maxCredits = int(a, val(), 1, 100000); break;
       case '--concurrency': args.concurrency = int(a, val(), 1, 600); break;
       case '--refresh-hours': args.refreshHours = int(a, val(), 0, 24 * 30); break;

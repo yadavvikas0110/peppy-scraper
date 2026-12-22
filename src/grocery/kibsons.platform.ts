@@ -23,7 +23,7 @@ export const KIBSONS_CATEGORIES: ListingCategory[] = [
   ...group('Pantry & Staples', 'pantry', 'breakfast-cereals cans-jars-packets condiments-dressings deli-dips diy-meals flours-mixes honey-jams-spreads instant-fix oil-vinegar pasta-noodles pulses-seeds rice-grains sauces-ingredients spices-seasonings sugar-baking superfoods world-foods'),
   ...group('Pantry & Staples', 'quick-meals', 'appetizers asian breakfast deli-dips desserts european freshly-prepared grab-go heat-eat italian kids-meals sides soups-salads sous-vide sushi'),
   ...group('General', 'flowers', 'everyday-flowers flower-arrangement flower-bouquets flower-sets plants specials'),
-  ...group('General', 'gifting', 'balloons cakes-cupcakes cards-shop flowers-shop fruit-hampers gift-sets gift-sweets holidays-occasions party-supplies'),
+  ...group('General', 'gifting', 'balloons cakes-cupcakes cards-shop fruit-hampers gift-sets gift-sweets holidays-occasions party-supplies'),
   ...group('General', 'home', 'batteries-phone-accessories bbq-accessories car-maintenance cleaning-supplies food-drink-containers holidays-occasions home-fragrance kitchen-appliances kitchenware laundry-care pets plants tabletop-dining tissue-rolls-paper-towels'),
   ...group('General', 'kids', 'art-supplies- baby-food baby-gear baby-toys bathing-grooming bottles-pacifiers breast-feeding kids-meals kids-toys mealtime-essentials nappies-potty-training nursery-items school-supplies swimming-essentials teething-dental'),
   ...group('General', 'self-care', 'bath-shower bathing-grooming body-care dental-care facial-care feminine-care hair-care health-supplements masks-sanitizers mens-grooming-skin-care sports-energy-drinks suncare-outdoor'),

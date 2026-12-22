@@ -110,6 +110,7 @@ export async function collectDeliverooGrocery(
     const url = ensureEnglish(store.url);
     if (refresh.isFresh(deliverooUnit(url))) continue;
     let complete = true;
+    let errored = false; // a page could not be read (not cap/stop): wait before trying the store again
     const readPage = async (pageUrl: string): Promise<string | null> => {
       if (requests >= maxRequests || opts.shouldStop?.()) { complete = false; return null; }
       requests++;
@@ -117,6 +118,7 @@ export async function collectDeliverooGrocery(
         return await fetchHtml(pageUrl);
       } catch (e: any) {
         complete = false;
+        errored = true;
         warnings.push(`fetch failed for ${pageUrl}: ${e?.message ?? e}`);
         logger.warn(`[deliveroo] fetch failed: ${pageUrl} — ${e?.message ?? e}`);
         return null;
@@ -126,7 +128,7 @@ export async function collectDeliverooGrocery(
     };
 
     const front = await readPage(url);
-    if (front === null) continue;
+    if (front === null) { if (errored) refresh.failed(deliverooUnit(url)); continue; }
     storesFetched++;
     const first = parseDeliverooGrocery(front, url);
     warnings.push(...first.warnings.map(w => `${url}: ${w}`));
@@ -162,6 +164,7 @@ export async function collectDeliverooGrocery(
       if (bundle) bundles.push(bundle);
     }
     if (items.length && complete) refresh.done(deliverooUnit(url));
+    else if (errored || !items.length) refresh.failed(deliverooUnit(url));
     logger.log(`[deliveroo] ${store.retailerName}: ${aisles.length} aisles, ${bundles.length - before} products (${url})`);
   }
 

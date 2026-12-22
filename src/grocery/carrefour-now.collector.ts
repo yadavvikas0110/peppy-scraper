@@ -99,6 +99,7 @@ export async function collectCarrefourNow(opts: CarrefourNowCollectOptions = {})
   const due = categories.filter(cat => !refresh.isFresh(`cat:${cat.code}`));
   const pagesOf = new Map<string, Page[]>(due.map(cat => [cat.code, []]));
   const finishedCats = new Set<string>(); // reached the category's end (empty page, last page or page cap), not cut short
+  const erroredCats = new Set<string>(); // a page could not be read, or the first page was empty: wait before trying again
   let stopped = false;
   await forEachLimit(due, concurrency, async cat => {
     let paged = false;
@@ -118,6 +119,7 @@ export async function collectCarrefourNow(opts: CarrefourNowCollectOptions = {})
       } catch (e: any) {
         warnings.push(`fetch failed for ${cat.code} p${page}: ${e?.message ?? e}`);
         logger.warn(`[carrefour-now] fetch failed: ${url} — ${e?.message ?? e}`);
+        erroredCats.add(cat.code);
         return true; // next category; a failed page usually means the rest would fail too
       }
       const parsed = parseCarrefourNow(html, url);
@@ -128,6 +130,7 @@ export async function collectCarrefourNow(opts: CarrefourNowCollectOptions = {})
       if (parsed.items.length > 0 || page === 0) warnings.push(...parsed.warnings.map(w => `${cat.code} p${page}: ${w}`));
       if (parsed.items.length === 0) {
         if (page > 0) finishedCats.add(cat.code);
+        else erroredCats.add(cat.code);
         return true; // empty page → end of this category
       }
       pagesOf.get(cat.code)!.push({ page, parsed });
@@ -156,6 +159,7 @@ export async function collectCarrefourNow(opts: CarrefourNowCollectOptions = {})
       }
     }
     if (finishedCats.has(cat.code)) refresh.done(`cat:${cat.code}`);
+    else if (erroredCats.has(cat.code)) refresh.failed(`cat:${cat.code}`);
   }
 
   return { bundles, pagesFetched, itemsSeen, warnings };

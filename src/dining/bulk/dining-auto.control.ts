@@ -2,6 +2,7 @@ import * as path from 'path';
 import { DINING_PLATFORMS } from '../dining.types';
 import { AutoLoopDeps, createAutoLoopController, listOf, nodeCliCommand, parseNumberFields } from '../../utils/auto-loop.control';
 import { DINING_AUTO_LOCK_FILE, DINING_AUTO_STOP_FILE } from './dining-auto.cli';
+import { MAX_LISTING_PAGES } from './dining-auto';
 
 /**
  * Dining in 24/7 mode (POST /api/dining/auto/start | stop, GET /api/dining/auto/status): one pass of dining-auto.cli
@@ -26,7 +27,7 @@ export interface DiningAutoOptions {
 
 const LIMITS = {
   areasPerPass: [1, 500], areaConcurrency: [1, 50], listingHours: [0, 24 * 30],
-  perPlatform: [1, 500], pages: [1, 200], maxCredits: [1, 100000], concurrency: [1, 600],
+  perPlatform: [1, 500], pages: [1, MAX_LISTING_PAGES], maxCredits: [1, 100000], concurrency: [1, 600],
   refreshHours: [0, 24 * 30], refreshPerPlatform: [0, 500], intervalHours: [0, 24 * 7],
 } as const;
 

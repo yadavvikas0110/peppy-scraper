@@ -65,6 +65,7 @@ export async function collectListings(platform: ListingPlatform, opts: ListingCo
   const pages = new Map<string, ListingItem[][]>(due.map(c => [c.slug, []]));
   const totals = new Map<string, number>();
   const incomplete = new Set<string>(); // a page is missing (error, request cap, stop): read again next pass
+  const failed = new Set<string>(); // a page could not be read (not cap/stop): wait before trying again
 
   const readPage = async ({ slug, urls }: ListingCategory, page: number): Promise<number> => {
     if (out.requests >= max || out.fatal || opts.shouldStop?.()) { incomplete.add(slug); return 0; }
@@ -83,6 +84,7 @@ export async function collectListings(platform: ListingPlatform, opts: ListingCo
         return 0;
       }
       if (e instanceof ScrapeDoAccountError) out.fatal = e.message;
+      else failed.add(slug); // an account problem is not the category's fault
       incomplete.add(slug);
       out.warnings.push(`${slug} p${page}: ${e?.message ?? e}`);
       return 0;
@@ -118,6 +120,7 @@ export async function collectListings(platform: ListingPlatform, opts: ListingCo
       added++;
     }
     if (!incomplete.has(c.slug)) refresh.done(listingUnit(c.slug));
+    else if (failed.has(c.slug)) refresh.failed(listingUnit(c.slug));
     logger.log(`[${platform.key}] ${c.slug} → ${pages.get(c.slug)!.filter(Boolean).length} page(s), ${items.length} of ${totals.get(c.slug) ?? items.length} items, +${added} new${incomplete.has(c.slug) ? ' (incomplete)' : ''}`);
   }
   return out;

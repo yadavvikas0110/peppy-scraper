@@ -26,7 +26,7 @@ describe('noon Minutes: every page, from the data embedded in the page', () => {
   });
 
   test('all pages are read; a category with a failed page is not marked done', async () => {
-    const t = createRefreshTracker('noon-minutes', 168, [{ _id: 'n:cat:a', platform: 'noon-minutes', unit: 'cat:a', doneAt: new Date() }], null);
+    const t = createRefreshTracker('noon-minutes', 168, [{ _id: 'n:cat:a', platform: 'noon-minutes', unit: 'cat:a', doneAt: new Date() }], null, new Date(), 0); // no retry wait: 'not done' shows as due
     const r = await collectNoonMinutes({
       categories: [{ slug: 'a', subCategory: 'Snacks' }, { slug: 'b', subCategory: 'Snacks' }],
       fetchHtml: async url => {
@@ -73,10 +73,13 @@ describe('Deliveroo: aisles and partner stores', () => {
     assert.equal(t.isFresh(deliverooUnit(ensureEnglish(store.url))), true);
   });
 
-  test('a store with a failed aisle keeps its products but is read again next pass', async () => {
-    const t = createRefreshTracker('deliveroo', 168, [], null);
+  test('a store with a failed aisle keeps its products but is not done: read again after its retry wait', async () => {
+    const t = createRefreshTracker('deliveroo', 168, [], null, new Date(), 0);
     assert.equal((await run(true, t)).bundles.length, 2);
     assert.equal(t.isFresh(deliverooUnit(ensureEnglish(store.url))), false);
+    const waiting = createRefreshTracker('deliveroo', 168, [], null, new Date(), 6);
+    await run(true, waiting);
+    assert.equal(waiting.isFresh(deliverooUnit(ensureEnglish(store.url))), true, 'within GROCERY_RETRY_HOURS: no new pass for it');
   });
 
   test('aisles are also found from the category links of the page, which can be the only source', async () => {

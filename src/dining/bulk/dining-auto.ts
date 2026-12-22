@@ -185,6 +185,12 @@ export interface AreaResult {
 /** Listing pages read at once per platform and area (page 1 goes first, alone) */
 const LISTING_PAGE_WINDOW = 5;
 
+/**
+ * Most listing pages per platform and area. Talabat shows 15 outlets a page and pages to the very end (Business Bay:
+ * 8,143 outlets = 543 pages, read 2026-12-22), so a cap of 200 left two thirds of the big areas unseen.
+ */
+export const MAX_LISTING_PAGES = 1000;
+
 export async function discoverArea(area: DiningArea, deps: Pick<AreaDeps, 'fetchHtml' | 'logger' | 'sources' | 'shouldStop'>, opts: Pick<AreaOptions, 'defaultPages' | 'platforms'>) {
   const logger = deps.logger ?? console;
   const sources = deps.sources ?? LISTING_SOURCES;
