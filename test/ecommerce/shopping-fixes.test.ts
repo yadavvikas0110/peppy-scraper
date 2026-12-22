@@ -114,3 +114,30 @@ describe('per-platform refresh windows', () => {
     assert.equal(buildFreshIndex(docs, ago(200)).size > 0, true);
   });
 });
+
+describe('fresh index at scale (heap out of memory, 22 Dec)', () => {
+  test('reads products through the cursor in batches and keeps hashed keys only', async () => {
+    const { loadFreshIndex, OfferKeySet } = await import('../../src/shopping/shopping-fresh');
+    const now = new Date('2026-12-22T12:00:00Z');
+    const docs = Array.from({ length: 3 }, (_, i) => ({ retailers: [{ retailerId: 'noon', productUrl: `https://www.noon.com/uae-en/p/N${i}/p/`, lastSeenAt: now }] }));
+    let batch = 0;
+    let toArrayCalled = false;
+    const cursor = {
+      batchSize(n: number) { batch = n; return this; },
+      toArray: async () => { toArrayCalled = true; return docs; },
+      async *[Symbol.asyncIterator]() { for (const d of docs) yield d; },
+    };
+    const idx = await loadFreshIndex({ find: () => cursor }, 168, now);
+    assert.equal(batch, 5000);
+    assert.equal(toArrayCalled, false);
+    assert.equal(idx.isFresh('noon', 'https://www.noon.com/uae-en/p/N1/p/'), true);
+    assert.equal(idx.isFresh('noon', 'https://www.noon.com/uae-en/p/N9/p/'), false);
+
+    const set = new OfferKeySet();
+    for (const k of ['a', 'b', 'a', 'c', 'b']) set.add(k);
+    set.seal();
+    assert.equal(set.size, 3);
+    assert.equal(set.has('c'), true);
+    assert.equal(set.has('d'), false);
+  });
+});
