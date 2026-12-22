@@ -121,6 +121,19 @@ async function main(argv: string[]): Promise<number> {
         },
         merges: { insertOne: d => mergesCol.insertOne(d), deleteOne: f => mergesCol.deleteOne(f) },
         claims: { updateMany: (f, u) => db.collection(OFFER_IDENTITY_COLLECTION).updateMany(f, u) },
+        images: {
+          isOwn: isOwnS3Url,
+          // The other retailer's product may still hold retailer URLs (Carrefour's CDN cannot even be shown as is)
+          async rehost(urls) {
+            try { for (const [source, url] of await imageMap.lookup(urls)) rehoster.seed(source, url); } catch { /* upload instead */ }
+            const before = new Set(rehoster.mapping.keys());
+            const out = new Map<string, string>();
+            await Promise.all(urls.map(async u => { const own = await rehoster.rehost(u); if (own) out.set(u, own); }));
+            const fresh = [...rehoster.mapping.entries()].filter(([source]) => !before.has(source));
+            if (fresh.length) await imageMap.save(fresh).catch(() => {});
+            return out;
+          },
+        },
       },
       creditsUsed: () => (scrapeDoUsage().credits ?? 0) + (scrapeDoImageUsage.credits ?? 0),
       daily: {

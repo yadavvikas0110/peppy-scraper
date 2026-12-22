@@ -177,16 +177,27 @@ const unionOf = (...lists: Array<unknown[] | undefined>) => {
   return all.length ? all : undefined;
 };
 
+/** Retailer image URLs (gallery and offer images) of the documents that are not on our S3/CDN yet. */
+export function foreignImagesOf(docs: any[], isOwn: (url: string) => boolean): string[] {
+  const urls = docs.flatMap(d => [...(d?.images ?? []), ...(d?.retailers ?? []).map((r: any) => r?.imageUrl)]);
+  return [...new Set(urls.filter((u: unknown): u is string => typeof u === 'string' && !!u && !isOwn(u)))];
+}
+
+/** Images of a merge: retailer URLs swapped for their S3 copies; `pending` = some are still retailer URLs. */
+export interface MergeImages { swap: Map<string, string>; pending: boolean }
+
 /** $set for the surviving document: both retailers' offers, the best of each field, pricing recomputed. */
-export function planMerge(survivor: any, loser: any, now: Date): Record<string, unknown> {
+export function planMerge(survivor: any, loser: any, now: Date, images?: MergeImages): Record<string, unknown> {
   const have = retailerIds(survivor);
-  const retailers = [...(survivor.retailers ?? []), ...(loser.retailers ?? []).filter((r: any) => !have.has(r?.retailerId))];
+  const own = (u: any) => (typeof u === 'string' && images?.swap.get(u)) || u;
+  const retailers = [...(survivor.retailers ?? []), ...(loser.retailers ?? []).filter((r: any) => !have.has(r?.retailerId))]
+    .map((r: any) => (r?.imageUrl && images?.swap.has(r.imageUrl) ? { ...r, imageUrl: images.swap.get(r.imageUrl) } : r));
   const rated = [survivor, loser].filter(d => typeof d.rating === 'number').sort((a, b) => (b.reviewCount ?? -1) - (a.reviewCount ?? -1))[0];
   const rating = rated?.rating;
   const reviewCount = rated?.reviewCount;
   const set: Record<string, unknown> = {
     retailers,
-    images: [...new Set([...(survivor.images ?? []), ...(loser.images ?? [])].filter(Boolean))].slice(0, 15),
+    images: [...new Set([...(survivor.images ?? []), ...(loser.images ?? [])].filter(Boolean).map(own))].slice(0, 15),
     tags: unionOf(survivor.tags, loser.tags) ?? [],
     gtins: unionOf(survivor.gtins, loser.gtins),
     matchKeys: unionOf(survivor.matchKeys, loser.matchKeys),
@@ -201,7 +212,8 @@ export function planMerge(survivor: any, loser: any, now: Date): Record<string, 
     createdAt: [survivor.createdAt, loser.createdAt].filter(Boolean).sort((a: any, b: any) => +new Date(a) - +new Date(b))[0] ?? now,
     updatedAt: now,
   };
-  if (survivor.imagesPending || loser.imagesPending) set.imagesPending = true;
+  // A retailer URL left in the result (upload failed, or no uploader) goes to the background image worker
+  if (survivor.imagesPending || loser.imagesPending || images?.pending) set.imagesPending = true;
   for (const k of Object.keys(set)) if (set[k] === undefined) delete set[k];
   return set;
 }
@@ -216,6 +228,11 @@ export interface MergeStore {
   merges: { insertOne(doc: any): Promise<unknown>; deleteOne(filter: object): Promise<unknown> };
   /** product_offer_identity: listing claims follow the product they now belong to */
   claims?: { updateMany(filter: object, update: object): Promise<unknown> };
+  /**
+   * Images of both documents that are not on S3 yet (e.g. the other retailer's product came from an older ingest) are
+   * uploaded before the merge is written. Returns source → S3 URL for the uploads that worked.
+   */
+  images?: { isOwn(url: string): boolean; rehost(urls: string[]): Promise<Map<string, string>> };
 }
 
 export type MergeOutcome = { merged: true; survivorId: unknown; loserId: unknown } | { merged: false; reason: string };
@@ -233,6 +250,14 @@ export async function mergeIntoSurvivor(store: MergeStore, a: any, b: any, now: 
   if (!survivor || !loser) return { merged: false, reason: 'gone' };
   if ([...retailerIds(loser)].some(r => retailerIds(survivor).has(r))) return { merged: false, reason: 'same_retailer' };
 
+  // Uploads happen before anything is written, so a slow image never holds a half-done merge
+  let images: MergeImages | undefined;
+  if (store.images) {
+    const foreign = foreignImagesOf([survivor, loser], store.images.isOwn);
+    const swap = foreign.length ? await store.images.rehost(foreign).catch(() => new Map<string, string>()) : new Map<string, string>();
+    images = { swap, pending: foreign.some(u => !swap.has(u)) };
+  }
+
   try {
     await store.merges.insertOne({ _id: String(loser._id), into: survivor._id, at: now, reason, loser });
   } catch {
@@ -246,7 +271,7 @@ export async function mergeIntoSurvivor(store: MergeStore, a: any, b: any, now: 
   for (let attempt = 0; attempt < 4 && survivor; attempt++) {
     const r = await store.products.updateOne(
       { _id: survivor._id, updatedAt: survivor.updatedAt ?? null },
-      { $set: planMerge(survivor, loser, now) },
+      { $set: planMerge(survivor, loser, now, images && { ...images, pending: images.pending || foreignImagesOf([survivor], store.images!.isOwn).some(u => !images!.swap.has(u)) }) },
     );
     if (r.matchedCount) {
       await store.claims?.updateMany({ productId: loser._id }, { $set: { productId: survivor._id } }).catch(() => {});

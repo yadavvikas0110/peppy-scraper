@@ -203,6 +203,36 @@ describe('price comparison merge', () => {
     assert.equal(busy.products.get(String(noon()._id)).name, noon().name);
     assert.equal(busy.merges.size, 0, 'no merge record left behind');
   });
+  test("the other retailer's images are uploaded to S3 before the merge; a failed upload goes to the image worker", async () => {
+    const carrefourImg = 'https://cdn.mafrservices.com/pim-content/UAE/media/product/1/x.jpg';
+    const withOffer = (extra: any = {}) => noon({ imagesPending: undefined, images: ['https://f.nooncdn.com/n.jpg', carrefourImg],
+      retailers: [{ retailerId: 'noon', price: 849, stockStatus: 'available', externalId: 'N123', imageUrl: carrefourImg }], ...extra });
+    const uploaded: string[][] = [];
+    const ok = memoryStore([amazon(), withOffer()]);
+    ok.store.images = {
+      isOwn: u => u.startsWith(CDN),
+      async rehost(urls) { uploaded.push(urls); return new Map(urls.map(u => [u, `${CDN}s3-${urls.indexOf(u)}.jpg`])); },
+    };
+    assert.equal((await mergeIntoSurvivor(ok.store, amazon(), withOffer(), NOW, 'gtin')).merged, true);
+    const d = ok.products.get(String(amazon()._id));
+    assert.deepEqual(uploaded, [['https://f.nooncdn.com/n.jpg', carrefourImg]], 'only images not on S3, each once');
+    assert.ok(d.images.every((u: string) => u.startsWith(CDN)), 'gallery all on S3');
+    assert.ok(d.retailers.every((r: any) => !r.imageUrl || r.imageUrl.startsWith(CDN)), 'offer images on S3');
+    assert.equal(d.imagesPending, undefined, 'nothing left for the worker');
+    assert.equal(ok.merges.get(String(withOffer()._id)).loser.images[1], carrefourImg, 'snapshot keeps the original for undo');
+
+    const half = memoryStore([amazon(), withOffer()]);
+    half.store.images = { isOwn: u => u.startsWith(CDN), async rehost(urls) { return new Map([[urls[0], `${CDN}s3.jpg`]]); } };
+    await mergeIntoSurvivor(half.store, amazon(), withOffer(), NOW, 'gtin');
+    const h = half.products.get(String(amazon()._id));
+    assert.equal(h.imagesPending, true, 'the failed one is uploaded later by the image worker');
+    assert.ok(h.images.includes(carrefourImg));
+
+    const down = memoryStore([amazon(), withOffer()]);
+    down.store.images = { isOwn: u => u.startsWith(CDN), async rehost() { throw new Error('S3 down'); } };
+    assert.equal((await mergeIntoSurvivor(down.store, amazon(), withOffer(), NOW, 'gtin')).merged, true, 'an upload error never blocks the merge');
+    assert.equal(down.products.get(String(amazon()._id)).imagesPending, true);
+  });
 });
 
 describe('enrichment pass', () => {
