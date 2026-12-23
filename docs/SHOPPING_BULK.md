@@ -191,6 +191,10 @@ at a time per process, image uploads inside the run, and searches re-run long af
   page) rests `SHOPPING_QUERY_REST_HOURS` (24), doubling each time up to `SHOPPING_QUERY_MAX_REST_HOURS` (720).
   When every search is resting the run waits `SHOPPING_QUERY_IDLE_MINUTES` (30) and exits. `--categories` ignores it.
   Other knobs: `SHOPPING_QUERY_EMA_ALPHA` (0.5), `SHOPPING_QUERY_PRIOR` (8).
+  Yield is kept per search and platform (`<key>@<platform>`; the platform's share of the new products is split by
+  products collected), so a keyword exhausted on Noon still runs on Amazon, and resting applies per platform.
+  Platforms take turns in the order: each adds its own best search next, so deep high-yield Noon category pages
+  cannot starve the other platforms. Old bare-key stats are read only for single-platform listing-URL entries.
 * **Early stop** — in deeper (new-only) pagination a search stops after `SHOPPING_BULK_LOW_YIELD_PAGES` (2) pages in
   a row where fewer than `SHOPPING_BULK_MIN_NEW_SHARE` (0.15) of the cards were new. `0` turns it off.
 * **Trending catalog** — `npm run shopping:catalog:trending` builds `config/shopping-catalog-trending.json` from

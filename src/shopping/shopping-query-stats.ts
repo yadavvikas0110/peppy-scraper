@@ -6,9 +6,17 @@
  * that yield (unexplored searches get an optimistic prior so they are tried), and searches that keep returning
  * mostly known products are rested with a growing back-off, so credits go where new products still are.
  *
- * Collection: shopping_query_stats { _id: key, runs, pages, found, inserted, ema, lowStreak, restUntil, lastRunAt }
+ * Yield is kept per search AND platform (`<key>@<platform>`): the same keyword can be exhausted on one platform and
+ * still full of new products on another, and a platform switched off for a while must not inherit the other
+ * platforms' low yield. Ordering is a fair share: platforms take turns, each picking its own best search next, so
+ * one platform with deep, high-yield pages (Noon category pages) never keeps the others from running.
+ *
+ * Collection: shopping_query_stats { _id: "<key>@<platform>", runs, pages, found, inserted, ema, lowStreak, restUntil, lastRunAt }
+ * (older documents keyed by the bare catalog key are still read for single-platform listing-URL entries, whose
+ * history was only ever that one platform)
  */
 import type { CatalogCategory } from './shopping-bulk';
+import type { SiteKey } from '../config/sites';
 
 export const QUERY_STATS_COLLECTION = 'shopping_query_stats';
 
@@ -102,26 +110,89 @@ export function scoreOf(stats: QueryStats | undefined, policy: QueryPolicy = DEF
 
 export interface PrioritizeResult {
   categories: CatalogCategory[];
+  /** searches left out entirely: resting on every one of their platforms */
   resting: number;
+  /** searches never run on any of their platforms */
   unexplored: number;
+  /** search × platform pairs left out because that platform rests the search (the search may still run elsewhere) */
+  restingPlatforms?: number;
+}
+
+/** Stats document id for one search on one platform. */
+export function platformStatsKey(key: string, platform: string): string {
+  return `${key}@${platform}`;
+}
+
+/** Every stats id prioritizeCategories may read for these categories. */
+export function statsKeysFor(categories: CatalogCategory[]): string[] {
+  const keys = new Set<string>();
+  for (const c of categories) {
+    for (const p of c.platforms) keys.add(platformStatsKey(c.key, p));
+    if (legacyApplies(c)) keys.add(c.key);
+  }
+  return [...keys];
+}
+
+/** A bare-key stats document only ever described a listing-URL entry's one platform (the catalog allows no other). */
+function legacyApplies(c: CatalogCategory): boolean {
+  return !!c.listingUrl && c.platforms.length === 1;
+}
+
+function statsFor(c: CatalogCategory, platform: SiteKey, stats: Map<string, QueryStats>): QueryStats | undefined {
+  return stats.get(platformStatsKey(c.key, platform)) ?? (legacyApplies(c) ? stats.get(c.key) : undefined);
 }
 
 /**
- * Drops searches that are resting and orders the rest by expected yield (highest first). Ties keep catalog order,
- * so a fresh deployment behaves like before until stats exist.
+ * Orders the searches for a pass.
+ *  • per platform: a search resting on that platform is left off it (the search runs on its other platforms only);
+ *    a search resting everywhere is left out
+ *  • each platform ranks its searches by its own yield (never-run ones get the prior)
+ *  • platforms take turns: each turn, the next platform adds its best search not yet added (with every non-resting
+ *    platform of that search). So a 100-search chunk on two platforms holds about 50 of each platform's best.
  */
 export function prioritizeCategories(categories: CatalogCategory[], stats: Map<string, QueryStats>, now: Date, policy: QueryPolicy = DEFAULT_QUERY_POLICY): PrioritizeResult {
   let resting = 0;
   let unexplored = 0;
-  const kept: Array<{ c: CatalogCategory; score: number; i: number }> = [];
-  categories.forEach((c, i) => {
-    const s = stats.get(c.key);
-    if (!s) unexplored++;
-    if (s?.restUntil && new Date(s.restUntil).getTime() > now.getTime()) { resting++; return; }
-    kept.push({ c, score: scoreOf(s, policy), i });
+  let restingPlatforms = 0;
+  const kept: CatalogCategory[] = [];
+  const queues = new Map<SiteKey, Array<{ idx: number; score: number }>>();
+  categories.forEach(c => {
+    const open: SiteKey[] = [];
+    const scores: number[] = [];
+    let seen = false;
+    for (const p of c.platforms) {
+      const s = statsFor(c, p, stats);
+      if (s) seen = true;
+      if (s?.restUntil && new Date(s.restUntil).getTime() > now.getTime()) { restingPlatforms++; continue; }
+      open.push(p);
+      scores.push(scoreOf(s, policy));
+    }
+    if (!seen) unexplored++;
+    if (!open.length) { resting++; return; }
+    const idx = kept.length;
+    kept.push(open.length === c.platforms.length ? c : { ...c, platforms: open });
+    open.forEach((p, k) => {
+      if (!queues.has(p)) queues.set(p, []);
+      queues.get(p)!.push({ idx, score: scores[k] });
+    });
   });
-  kept.sort((a, b) => b.score - a.score || a.i - b.i);
-  return { categories: kept.map(k => k.c), resting, unexplored };
+  for (const q of queues.values()) q.sort((a, b) => b.score - a.score || a.idx - b.idx);
+  const order: CatalogCategory[] = [];
+  const added = new Set<number>();
+  const cursors = new Map<SiteKey, number>([...queues.keys()].map(p => [p, 0]));
+  const turns = [...queues.keys()];
+  while (order.length < kept.length) {
+    let progressed = false;
+    for (const p of turns) {
+      const q = queues.get(p)!;
+      let at = cursors.get(p)!;
+      while (at < q.length && added.has(q[at].idx)) at++;
+      if (at < q.length) { added.add(q[at].idx); order.push(kept[q[at].idx]); at++; progressed = true; }
+      cursors.set(p, at);
+    }
+    if (!progressed) break;
+  }
+  return { categories: order, resting, unexplored, restingPlatforms };
 }
 
 interface StatsCollection {

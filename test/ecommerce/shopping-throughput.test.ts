@@ -12,7 +12,8 @@ import {
 } from '../../src/cron/push-pipeline';
 import { BundledProduct, RetailerOffer } from '../../src/parsers/types';
 import { mostlyKnown } from '../../src/services/playwright.service';
-import { nextStats, prioritizeCategories, scoreOf, DEFAULT_QUERY_POLICY, QueryStats, queryPolicyFromEnv } from '../../src/shopping/shopping-query-stats';
+import { nextStats, prioritizeCategories, scoreOf, DEFAULT_QUERY_POLICY, QueryStats, queryPolicyFromEnv, statsKeysFor } from '../../src/shopping/shopping-query-stats';
+import { perPlatformYield } from '../../src/shopping/shopping-bulk';
 import { CatalogCategory, createLimiter } from '../../src/shopping/shopping-bulk';
 import { scaleSettings } from '../../src/shopping/shopping-bulk.cli';
 import { dailyIncrements } from '../../src/shopping/shopping-bulk.store';
@@ -300,12 +301,52 @@ describe('discovery', () => {
   test('prioritize: resting searches are skipped, the rest ordered by yield, unexplored ones get the prior', () => {
     const c = (key: string): CatalogCategory => ({ key, label: key, category: key, broadCategory: 'Electronics', subCategory: 'Smartphones', count: 1, platforms: ['amazon'] });
     const st = (key: string, ema: number, restUntil: Date | null = null): QueryStats => ({ _id: key, runs: 1, pages: 1, found: 1, inserted: 1, ema, lowStreak: 0, restUntil, lastRunAt: NOW });
-    const stats = new Map([['low', st('low', 2)], ['high', st('high', 20)], ['rest', st('rest', 0, new Date(NOW.getTime() + 3600e3))]]);
+    const stats = new Map([['low@amazon', st('low@amazon', 2)], ['high@amazon', st('high@amazon', 20)], ['rest@amazon', st('rest@amazon', 0, new Date(NOW.getTime() + 3600e3))]]);
     const r = prioritizeCategories(['low', 'new', 'rest', 'high'].map(c), stats, NOW);
     assert.deepEqual(r.categories.map(x => x.key), ['high', 'new', 'low']);
     assert.deepEqual([r.resting, r.unexplored], [1, 1]);
     assert.equal(scoreOf(undefined), DEFAULT_QUERY_POLICY.prior);
     assert.throws(() => queryPolicyFromEnv({ SHOPPING_QUERY_MIN_YIELD: '-1' }), /SHOPPING_QUERY_MIN_YIELD/);
+  });
+
+  const cat = (key: string, platforms: CatalogCategory['platforms'], extra: Partial<CatalogCategory> = {}): CatalogCategory =>
+    ({ key, label: key, category: key, broadCategory: 'Electronics', subCategory: 'Smartphones', count: 1, platforms, ...extra });
+  const stat = (id: string, ema: number, restUntil: Date | null = null): [string, QueryStats] =>
+    [id, { _id: id, runs: 1, pages: 1, found: 1, inserted: 1, ema, lowStreak: 0, restUntil, lastRunAt: NOW }];
+  const later = new Date(NOW.getTime() + 3600e3);
+
+  test('fair share: platforms take turns, so high-yield Noon pages never starve Amazon searches', () => {
+    // 4 Noon category pages with a high yield (bare legacy keys, single-platform listing URLs), then 3 Amazon searches
+    const noon = ['n1', 'n2', 'n3', 'n4'].map(k => cat(k, ['noon'], { listingUrl: `https://www.noon.com/uae-en/${k}/` }));
+    const amazon = ['a1', 'a2', 'a3'].map(k => cat(k, ['amazon']));
+    const stats = new Map([stat('n1', 40), stat('n2', 30), stat('n3', 25), stat('n4', 20), stat('a1@amazon', 2), stat('a3@amazon', 9)]);
+    const r = prioritizeCategories([...noon, ...amazon], stats, NOW);
+    assert.deepEqual(r.categories.map(x => x.key), ['n1', 'a3', 'n2', 'a2', 'n3', 'a1', 'n4'], 'alternating, each platform best-first');
+    assert.deepEqual(statsKeysFor([noon[0], amazon[0]]).sort(), ['a1@amazon', 'n1', 'n1@noon']);
+  });
+
+  test('per platform: low yield on Noon does not rest the same search on Amazon; old mixed stats are ignored', () => {
+    const shared = cat('kettle', ['amazon', 'noon']);
+    // The bare-key document was written while only Noon ran: it must not rest the search for Amazon
+    const stats = new Map([stat('kettle', 0, later), stat('kettle@noon', 0, later)]);
+    const r = prioritizeCategories([shared], stats, NOW);
+    assert.deepEqual(r.categories.map(x => [x.key, x.platforms]), [['kettle', ['amazon']]], 'runs on Amazon only');
+    assert.deepEqual([r.resting, r.restingPlatforms], [0, 1]);
+    const both = prioritizeCategories([shared], new Map([stat('kettle@noon', 0, later), stat('kettle@amazon', 0, later)]), NOW);
+    assert.deepEqual([both.categories.length, both.resting], [0, 1], 'resting on every platform → left out');
+  });
+
+  test('per-platform yield: new products shared by products collected; platforms without listing pages record nothing', () => {
+    const out = perPlatformYield([
+      { site: 'amazon', status: 'complete', scraped: 300, failed: 0, listingPages: 10 },
+      { site: 'noon', status: 'complete', scraped: 100, failed: 0, listingPages: 5 },
+      { site: 'carrefour', status: 'complete', scraped: 0, failed: 0, listingPages: 0 },
+    ] as any, 200);
+    assert.deepEqual(out, [
+      { site: 'amazon', outcome: { pages: 10, found: 300, inserted: 150 } },
+      { site: 'noon', outcome: { pages: 5, found: 100, inserted: 50 } },
+    ]);
+    assert.deepEqual(perPlatformYield([{ site: 'noon', status: 'complete', scraped: 0, failed: 0, listingPages: 3 }] as any, 0)[0].outcome, { pages: 3, found: 0, inserted: 0 });
   });
 });
 

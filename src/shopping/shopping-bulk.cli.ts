@@ -28,7 +28,7 @@ import { partitionSites } from '../config/transport-policy';
 import { defaultBulkScrapeDeps, scrapeBulk } from '../services/playwright.service';
 import { createIdentityClaims, createMappingThrottle, pushToDatabase, OFFER_IDENTITY_COLLECTION } from '../cron/push-pipeline';
 import { needsScrapeDoForImage } from '../services/scrapedo-images';
-import { createQueryStatsStore, prioritizeCategories, queryPolicyFromEnv, QUERY_STATS_COLLECTION } from './shopping-query-stats';
+import { createQueryStatsStore, prioritizeCategories, queryPolicyFromEnv, QUERY_STATS_COLLECTION, statsKeysFor } from './shopping-query-stats';
 import { imageWorkerSettings, startImageWorker } from './shopping-image-worker';
 import { assertSafeWriteTarget } from '../shared/db/mongo';
 import { isOwnS3Url } from '../utils/s3.util';
@@ -290,10 +290,13 @@ async function main(): Promise<number> {
     if (!args.dryRun) queryStats = store;
     if (scale.prioritize && !args.categories?.length) {
       try {
-        const known = await store.load(categories.map(c => c.key));
+        const known = await store.load(statsKeysFor(categories));
         const ranked = prioritizeCategories(categories, known, new Date(), policy);
-        console.log(`[bulk] search priority: ${ranked.categories.length} searches to run, best recorded yield first ` +
-          `(${ranked.unexplored} never run yet, ${ranked.resting} resting after low yield)`);
+        const perPlatform = new Map<string, number>();
+        for (const c of ranked.categories) for (const p of c.platforms) perPlatform.set(p, (perPlatform.get(p) ?? 0) + 1);
+        console.log(`[bulk] search priority: ${ranked.categories.length} searches to run, platforms take turns, each its best yield first ` +
+          `(${ranked.unexplored} never run yet, ${ranked.resting} resting on every platform, ${ranked.restingPlatforms ?? 0} search × platform pairs resting); ` +
+          `searches per platform: ${[...perPlatform].map(([p, n]) => `${p} ${n}`).join(', ') || 'none'}`);
         categories.splice(0, categories.length, ...ranked.categories);
         if (!categories.length) {
           // Every search is resting: wait instead of exiting at once (PM2 would restart the run in a tight loop)

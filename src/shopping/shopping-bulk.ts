@@ -28,7 +28,7 @@ import type { BulkScrapeDeps, BundledBulkResult, JobStatus, SiteOutcome, scrapeB
 import type { PushResult } from '../cron/push-pipeline';
 import type { ImageRehoster } from '../custom/core/images-s3';
 import { BundleImageStats, ImageMapStore, prepareBundleImagesDeferred, rehostBundleImages } from '../services/shopping-images';
-import type { QueryOutcome } from './shopping-query-stats';
+import { platformStatsKey, type QueryOutcome } from './shopping-query-stats';
 
 // ── Catalog ───────────────────────────────────────────────────────────────────
 
@@ -303,7 +303,7 @@ export interface BulkRunDeps {
   scrapeDoUsage?: () => unknown;
   /** With asyncImages: hosts whose images must still be uploaded before the write (no direct download) */
   mustUploadImageNow?: (url: string) => boolean;
-  /** Discovery yield per catalog key (shopping_query_stats); never throws */
+  /** Discovery yield per catalog key and platform (shopping_query_stats, id "<key>@<platform>"); never throws */
   recordQuery?: (key: string, outcome: QueryOutcome) => Promise<void>;
 }
 
@@ -470,7 +470,7 @@ export async function runShoppingBulk(options: BulkRunOptions, deps: BulkRunDeps
       const pushed = await writeSlot(() => deps.push!(result.bundles));
       const tWritten = deps.now().getTime();
       const timings = { scrapeMs: tScraped - t0, imagesMs: tImages - tScraped, writeMs: tWritten - tImages };
-      await deps.recordQuery?.(c.key, { pages: listingPages, found: scraped.scraped, inserted: pushed.mongoInserted });
+      for (const o of perPlatformYield(result.siteResults, pushed.mongoInserted)) await deps.recordQuery?.(platformStatsKey(c.key, o.site), o.outcome);
       log.log(`[bulk:${c.key}] ${result.status}: ${scraped.bundles} products (${scraped.comparisons} compared) → ` +
         `${pushed.mongoInserted} new, ${pushed.mongoUpdated} updated, ${pushed.matchedExisting} merged into existing; ` +
         `images (run so far) ${images.uploaded} uploaded, ${images.known ?? 0} already on S3, ${images.failed} failed`);
@@ -524,4 +524,22 @@ export async function runShoppingBulk(options: BulkRunOptions, deps: BulkRunDeps
     `${report.totals.comparisons} compared across platforms; ${report.totals.inserted} new, ${report.totals.updated} updated` +
     (report.reportFile ? ` — report ${report.reportFile}` : ''));
   return report;
+}
+
+/**
+ * One yield sample per platform of a category. The write reports only a total of new products, so it is shared out
+ * in proportion to the products each platform collected (those not skipped as fresh), which is where new products
+ * come from. Platforms that fetched no listing page (resumed, unsupported) record no yield.
+ */
+export function perPlatformYield(siteResults: SiteOutcome[], inserted: number): Array<{ site: SiteKey; outcome: QueryOutcome }> {
+  const counted = siteResults.filter(r => (r.listingPages ?? 0) > 0);
+  const total = counted.reduce((n, r) => n + Math.max(0, r.scraped), 0);
+  return counted.map(r => ({
+    site: r.site,
+    outcome: {
+      pages: r.listingPages ?? 0,
+      found: r.scraped,
+      inserted: total > 0 ? Math.round(inserted * Math.max(0, r.scraped) / total) : 0,
+    },
+  }));
 }
