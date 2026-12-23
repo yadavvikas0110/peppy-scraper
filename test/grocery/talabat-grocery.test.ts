@@ -113,7 +113,7 @@ describe('parseDeliverooGrocery', () => {
     );
   });
 
-  test('collector produces Deliveroo Hop Groceries bundles with unique per-item URLs (no network/DB)', async () => {
+  test('collector produces Deliveroo Hop Groceries bundles: store menu as the link, a unique identity per item (no network/DB)', async () => {
     const res = await collectDeliverooGrocery(['https://deliveroo.ae/menu/Dubai/hopjlt/deliveroo-hop-goldcrest'], {
       fetchHtml: async () => DELIVEROO_FIXTURE,
       logger: { log() {}, warn() {} },
@@ -124,8 +124,10 @@ describe('parseDeliverooGrocery', () => {
     assert.equal(b.retailers[0].retailerId, 'deliveroo');
     assert.equal(b.retailers[0].retailerName, 'Deliveroo Hop');
     assert.equal(b.retailers[0].currency, 'AED');
-    const urls = res.bundles.map(x => x.retailers[0].productUrl);
-    assert.equal(new Set(urls).size, urls.length); // unique per item
+    // Items have no page of their own on Deliveroo: the link opens the store menu (an /<item id> path is a 404)
+    assert.ok(res.bundles.every(x => x.retailers[0].productUrl === 'https://deliveroo.ae/en/menu/Dubai/hopjlt/deliveroo-hop-goldcrest'));
+    const ids = res.bundles.map(x => x.retailers[0].canonicalUrl);
+    assert.equal(new Set(ids).size, ids.length); // identity stays unique per item
   });
 });
 

@@ -468,7 +468,10 @@ export function buildCandidateQuery(products: MongoProduct[]): Record<string, un
     for (const r of p.retailers) {
       if (r.externalId) ids.add(r.externalId);
       if (r.canonicalUrl) canonical.add(r.canonicalUrl);
-      if (r.productUrl) urls.add(r.productUrl);
+      // A link shared by many offers (a Deliveroo store menu: the offer's own identity is its canonicalUrl) would load
+      // every product of that store; such offers are found by id and canonical URL instead
+      const sharedLink = !!r.canonicalUrl && r.canonicalUrl !== canonicalProductUrl(r.productUrl);
+      if (r.productUrl && !sharedLink) urls.add(r.productUrl);
     }
   }
   const or: Record<string, unknown>[] = [{ name: { $in: [...names] } }];

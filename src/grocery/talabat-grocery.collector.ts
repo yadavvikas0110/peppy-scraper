@@ -1,3 +1,4 @@
+import { canonicalProductUrl } from '../services/product-identity';
 import { fetchHTMLViaUnlocker } from '../services/brightdata.service';
 import { fetchGroceryPageViaScrapeDo, scrapeDoEnabledFor } from '../services/scrapedo-transport';
 import { BundledProduct, normalizeGtin, RetailerOffer, toStockStatus } from '../parsers/types';
@@ -61,6 +62,12 @@ export interface GroceryBundleContext {
   retailerId: string;
   retailerName: string;
   sourceUrl: string;
+  /**
+   * The page a shopper should open, when the item has no page of its own (Deliveroo: items open in a pop-up on the
+   * store menu, and /menu/.../<store>/<item id> is a 404). The offer keeps its per-item identity URL as canonicalUrl,
+   * so offers of one store never collapse into one product. Used only for items with a SKU.
+   */
+  linkUrl?: string;
   observedAt: string;
 }
 
@@ -74,6 +81,8 @@ export function itemToBundle(
   const inStock = item.stockAmount === null ? null : item.stockAmount > 0;
   const rating = typeof item.rating === 'number' && item.rating > 0 && item.rating <= 5 ? item.rating : null;
   const reviewCount = rating !== null && typeof item.reviewCount === 'number' && item.reviewCount > 0 ? Math.round(item.reviewCount) : null;
+  const identityUrl = itemUrl(ctx.sourceUrl, item);
+  const link = ctx.linkUrl && item.sku ? ctx.linkUrl : identityUrl;
   const offer: RetailerOffer = {
     retailerId: ctx.retailerId,
     retailerName: ctx.retailerName,
@@ -81,7 +90,8 @@ export function itemToBundle(
     currency: CURRENCY,
     inStock,
     stockStatus: toStockStatus(inStock),
-    productUrl: itemUrl(ctx.sourceUrl, item),
+    productUrl: link,
+    ...(link !== identityUrl ? { canonicalUrl: canonicalProductUrl(identityUrl) } : {}),
     imageUrl: images[0],
     ratings: rating,
     reviewCount,

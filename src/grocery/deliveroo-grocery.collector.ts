@@ -14,7 +14,7 @@ import {
 import { BundledProduct } from '../parsers/types';
 import { forEachLimit } from '../utils/for-each-limit';
 import { deliverooCategoryIds, parseDeliverooGrocery } from './deliveroo-grocery.parser';
-import { itemToBundle, itemUrl } from './talabat-grocery.collector';
+import { itemToBundle } from './talabat-grocery.collector';
 import {
   DELIVEROO_CRAWL_DEFAULTS,
   DELIVEROO_PILOT_STORES,
@@ -158,7 +158,9 @@ export async function collectDeliverooGrocery(
         tags: ['grocery', 'groceries', 'deliveroo'],
         retailerId: store.retailerId,
         retailerName: store.retailerName,
-        sourceUrl: itemUrl(url, item), // unique per item so distinct SKUs aren't collapsed
+        // The store menu is the page to open (items have no page of their own); the per-item URL stays the identity
+        sourceUrl: url,
+        linkUrl: url,
         observedAt,
       });
       if (bundle) bundles.push(bundle);
