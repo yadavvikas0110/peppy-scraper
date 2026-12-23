@@ -27,6 +27,23 @@ export interface ProductData {
    * or barcode yet; the product page is fetched later (POST /api/shopping/enrich). Absent = full product page.
    */
   detailLevel?: DetailLevel;
+  /** This listing's place in the retailer's own variation family (Amazon: parent ASIN + "60 Count (Pack of 4)") */
+  variation?: ProductVariation | null;
+}
+
+/**
+ * A retailer's variation family: listings with the same parentId are one product in different sizes, packs or
+ * colours (Amazon shows them as options of one page, and shares their reviews).
+ */
+export interface ProductVariation {
+  /** Retailer's family id (Amazon parent ASIN) */
+  parentId: string;
+  /** This listing's option, e.g. "500 g", "60 Count (Pack of 4)", "Black · 256 GB" */
+  label: string;
+  /** Name of the option, e.g. "Size", "Style", "Colour / Size" */
+  dimension?: string;
+  /** Number of listings in the family on the page */
+  familySize?: number;
 }
 
 export type DetailLevel = 'listing' | 'full';
@@ -68,6 +85,8 @@ export interface RetailerOffer {
   gtin?: string | null;
   /** See ProductData.detailLevel */
   detailLevel?: DetailLevel;
+  /** See ProductData.variation */
+  variation?: ProductVariation | null;
 }
 
 export interface BundledProduct {

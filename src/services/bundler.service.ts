@@ -217,6 +217,7 @@ export function buildOffer(site: SiteKey, data: ProductData): RetailerOffer {
     canonicalUrl: canonicalProductUrl(data.productUrl),
     observedAt: data.scrapedAt ?? null,
     ...(data.detailLevel === 'listing' ? { detailLevel: 'listing' as const } : {}),
+    ...(data.variation ? { variation: data.variation } : {}),
     // Only a regular price above what the customer pays is a discount. A parser that reports the
     // field (custom scraper) sends null for "no discount seen" so a stale stored value is cleared;
     // parsers that never report it leave the key absent (stored value untouched, as before).

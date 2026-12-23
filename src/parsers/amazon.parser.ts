@@ -1,5 +1,5 @@
 import * as cheerio from 'cheerio';
-import { ProductData } from './types';
+import { ProductData, ProductVariation } from './types';
 
 // Only containers that hold the buy-box price of *this* product. A page-wide `.a-price`
 // also matches carousels, "other sellers" and accessory suggestions, so it is never used.
@@ -114,6 +114,36 @@ export function extractAmazonBrand($: cheerio.CheerioAPI): string | null {
   return clean(m?.[1]);
 }
 
+const ASIN_IN_URL = /\/(?:dp|gp\/product)\/([A-Z0-9]{10})(?:[/?#]|$)/i;
+
+/** First JSON object literal after `"<key>" :` in the page (Amazon's variation data has no nested objects). */
+function jsonObjectAfter(html: string, key: string): Record<string, unknown> | null {
+  const m = new RegExp(`"${key}"\\s*:\\s*(\\{[^{}]*\\})`).exec(html);
+  if (!m) return null;
+  try { return JSON.parse(m[1]); } catch { return null; }
+}
+
+/**
+ * The listing's variation family from an Amazon product page: parent ASIN, this ASIN's option label
+ * ("60 Count (Pack of 4)") and the option name ("Style"). Null when the page has no other variations.
+ * Verified on amazon.ae, 23 Dec 2026 (WaterWipes: 9 listings under one parent ASIN).
+ */
+export function extractAmazonVariation(html: string, url: string): ProductVariation | null {
+  const parentId = /"parentAsin"\s*:\s*"([A-Z0-9]{10})"/.exec(html)?.[1];
+  if (!parentId) return null;
+  const dims = jsonObjectAfter(html, 'dimensionValuesDisplayData');
+  if (!dims) return null;
+  const asins = Object.keys(dims);
+  if (asins.length < 2) return null;
+  const own = /"currentAsin"\s*:\s*"([A-Z0-9]{10})"/.exec(html)?.[1] ?? ASIN_IN_URL.exec(url)?.[1]?.toUpperCase();
+  const values = own ? dims[own] : undefined;
+  const label = Array.isArray(values) ? values.filter(v => typeof v === 'string' && v.trim()).map(v => (v as string).trim()).join(' · ') : '';
+  if (!label) return null;
+  const labels = jsonObjectAfter(html, 'variationDisplayLabels');
+  const dimension = labels ? Object.values(labels).filter((v): v is string => typeof v === 'string' && !!v.trim()).join(' / ') : '';
+  return { parentId, label, ...(dimension ? { dimension } : {}), familySize: asins.length };
+}
+
 export function parseAmazon(html: string, url: string): ProductData {
   const $ = cheerio.load(html);
 
@@ -158,5 +188,6 @@ export function parseAmazon(html: string, url: string): ProductData {
     inStock,
     category: null,
     brand: extractAmazonBrand($),
+    variation: extractAmazonVariation(html, url),
   };
 }

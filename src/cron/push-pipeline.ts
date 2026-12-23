@@ -12,7 +12,7 @@ import * as fs from 'fs';
 import * as crypto from 'crypto';
 import { Collection, MongoClient, ObjectId } from 'mongodb';
 import axios from 'axios';
-import { BundledProduct, RetailerOffer, StockStatus, toStockStatus, normalizeGtin } from '../parsers/types';
+import { BundledProduct, ProductVariation, RetailerOffer, StockStatus, toStockStatus, normalizeGtin } from '../parsers/types';
 import { embedBatch, isEmbeddingAvailable } from '../services/embedding.service';
 import { connectChroma, upsertProductsBatch, isChromaAvailable } from '../services/chroma.service';
 import { getMongoConfig, redactMongoUri } from '../shared/db/mongo';
@@ -170,6 +170,8 @@ export interface MongoRetailerOffer {
   gtin?: string;
   /** 'listing' = observed on a search page only; the product page has not been read yet (see mergeOffer) */
   detailLevel?: 'listing';
+  /** Retailer's variation family (parent ASIN, option label); kept when a later scrape does not read it */
+  variation?: ProductVariation;
 }
 
 export interface MongoProduct {
@@ -223,6 +225,7 @@ export function toMongoOffer(r: RetailerOffer): MongoRetailerOffer | null {
       : r.originalPrice === undefined ? undefined : null,
     gtin:         normalizeGtin(r.gtin) ?? undefined,
     detailLevel:  r.detailLevel === 'listing' ? 'listing' as const : undefined,
+    variation:    r.variation ?? undefined,
   });
 }
 
@@ -647,6 +650,9 @@ export function sameOffers(stored: any[] | undefined, next: any[] | undefined, r
  * Re-seeing a product with the same price and stock no longer rewrites it (and its 40+ index entries); the product is
  * re-flagged for backend mapping only when a mapping input changed — a price change alone does not re-run variant grouping.
  */
+const variationsKey = (offers: any[] | undefined): string =>
+  (offers ?? []).map(o => o?.variation ? `${o.retailerId}:${o.variation.parentId}:${o.variation.label}` : '').filter(Boolean).sort().join('|');
+
 export function planUpdate(base: any, fields: Record<string, unknown>, now: Date, refreshMs = DEFAULT_LAST_SEEN_REFRESH_MS): Record<string, unknown> | null {
   const changed: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(fields)) {
@@ -657,7 +663,9 @@ export function planUpdate(base: any, fields: Record<string, unknown>, now: Date
     if (!same) changed[k] = v;
   }
   if (!Object.keys(changed).length) return null;
-  const remap = MAPPING_INPUT_FIELDS.some(k => k in changed) || !base?.ingestMappingStatus;
+  const remap = MAPPING_INPUT_FIELDS.some(k => k in changed) || !base?.ingestMappingStatus
+    // A retailer variation family seen for the first time (or changed) is an input of variant grouping
+    || ('retailers' in changed && variationsKey(base?.retailers) !== variationsKey(changed.retailers as any[]));
   return {
     ...changed,
     ...(remap ? { ingestMappingStatus: 'pending', ingestPendingAt: now } : {}),
