@@ -25,9 +25,11 @@ export function itemUrl(sourceUrl: string, item: TalabatGroceryItem): string {
   try {
     const u = new URL(sourceUrl);
     const path = u.pathname.replace(/\/+$/, '');
-    // Idempotent: when the URL is already the item's own page (ends with the token), don't append
-    // again (noon passes a real per-product URL). Otherwise append to make a shared page URL unique.
-    if (path.endsWith(`/${encodeURIComponent(token)}`) || path.endsWith(`/${token}`)) {
+    // Idempotent: when the URL is already the item's own page (ends with its slug or its id), don't append
+    // again (noon and the listing platforms pass a real per-product URL; Careem Quik's ends with the id,
+    // /pdp/<slug>/<id>/, and gives 404 with anything after it). Otherwise append to make a shared page URL unique.
+    const own = [token, item.sku].filter((t): t is string => !!t);
+    if (own.some(t => path.endsWith(`/${encodeURIComponent(t)}`) || path.endsWith(`/${t}`))) {
       u.pathname = path;
     } else {
       u.pathname = `${path}/${encodeURIComponent(token)}`;

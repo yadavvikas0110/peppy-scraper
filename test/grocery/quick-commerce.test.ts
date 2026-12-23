@@ -7,6 +7,7 @@ import { CAREEM_QUIK, CAREEM_QUIK_CATEGORIES, isGtin, parseCareemQuik, parseCare
 import { collectListings, pacedFetch } from '../../src/grocery/listing-grocery.collector';
 import { GROCERY_JOB_KEYS } from '../../src/grocery/grocery-all';
 import type { ListingPlatform } from '../../src/grocery/listing-grocery.types';
+import { itemUrl } from '../../src/grocery/talabat-grocery.collector';
 
 // Live responses of 22 Dec 2026, trimmed (Amazon: 4 of 12 products; Careem: the product list and pager only)
 const fx = (f: string) => fs.readFileSync(path.join(__dirname, 'fixtures', f), 'utf8');
@@ -92,6 +93,17 @@ describe('Careem Quik (careem.com/en-ae/quik)', () => {
     assert.equal(CAREEM_QUIK.concurrency, 1);
     assert.equal(CAREEM_QUIK.pageUrl('fruits', 1), 'https://www.careem.com/en-ae/quik/cat/fruits/');
     assert.equal(CAREEM_QUIK.pageUrl('fruits', 2), 'https://www.careem.com/en-ae/quik/cat/fruits/?page=2');
+  });
+});
+
+describe('stored product link', () => {
+  test('a product page URL ending with its id is kept: Careem Quik /pdp/<slug>/<id>/ (anything after the id is a 404)', () => {
+    const plum = parseCareemQuik(QUIK_FRUITS_P2).items[0];
+    assert.equal(itemUrl(plum.productUrl!, plum as any), 'https://www.careem.com/en-ae/quik/pdp/plum-red-500-g/407986');
+    const amazon = { sku: 'B0C4BGFQ1Q', slug: 'B0C4BGFQ1Q' };
+    assert.equal(itemUrl('https://www.amazon.ae/dp/B0C4BGFQ1Q', amazon as any), 'https://www.amazon.ae/dp/B0C4BGFQ1Q');
+    // A shared category page (Talabat) still gets the item's slug, so items never share a URL
+    assert.equal(itemUrl('https://www.talabat.com/uae/grocery/600/dairy', { sku: '9', slug: 'milk-1l' } as any), 'https://www.talabat.com/uae/grocery/600/dairy/milk-1l');
   });
 });
 
