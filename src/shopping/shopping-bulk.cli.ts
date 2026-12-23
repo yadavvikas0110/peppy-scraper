@@ -29,7 +29,7 @@ import { defaultBulkScrapeDeps, scrapeBulk } from '../services/playwright.servic
 import { createIdentityClaims, createMappingThrottle, pushToDatabase, OFFER_IDENTITY_COLLECTION } from '../cron/push-pipeline';
 import { needsScrapeDoForImage } from '../services/scrapedo-images';
 import { createQueryStatsStore, prioritizeCategories, queryPolicyFromEnv, QUERY_STATS_COLLECTION } from './shopping-query-stats';
-import { startImageWorker } from './shopping-image-worker';
+import { imageWorkerSettings, startImageWorker } from './shopping-image-worker';
 import { assertSafeWriteTarget } from '../shared/db/mongo';
 import { isOwnS3Url } from '../utils/s3.util';
 import { createMongoImageMap, createS3Rehoster } from '../services/shopping-images';
@@ -276,8 +276,9 @@ async function main(): Promise<number> {
       lastSeenRefreshMs: scale.lastSeenRefreshHours * 3600 * 1000, requestMapping: () => throttle.request(),
     });
     if (scale.asyncImages) {
-      imageWorker = startImageWorker({ products, rehoster: createS3Rehoster(), imageMap, newRehoster: () => createS3Rehoster() }, {
-        batchSize: Number(process.env.SHOPPING_IMAGE_WORKER_BATCH) || 200,
+      const w = imageWorkerSettings();
+      imageWorker = startImageWorker({ products, rehoster: createS3Rehoster(w.concurrency), imageMap, newRehoster: () => createS3Rehoster(w.concurrency) }, {
+        batchSize: w.batchSize, lanes: w.lanes,
       });
     }
   }

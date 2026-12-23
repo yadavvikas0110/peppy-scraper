@@ -82,6 +82,9 @@ export const SCRAPE_DO_PROFILES: Record<string, PlatformProfile> = {
   // Careem Quik grocery pages (22 Dec 2026): plain HTML, UAE prices; 1 credit. No residential rung: robots.txt asks for
   // a slow crawl, and a page the cheap rungs cannot read is retried next pass. (Careem dining has its own client.)
   'careem-quik': { name: 'Careem Quik', hosts: /(^|\.)careem\.com$/, listing: [uae(), plain()], product: [uae(), plain()] },
+  // Talabat's grocery store feed (vendor id), the one www.talabat.com request left: Scrape.do serves it only with
+  // super=true (its Talabat guide, Dec 2026); plain and UAE-IP requests get a 400. Matched by path in profileForUrl.
+  'talabat-feed': { name: 'Talabat store feed', hosts: /^$/, listing: [residential(90_000)], product: [residential(90_000)] },
   'talabat-api': { name: 'Talabat API', hosts: /^api\.talabat\.com$/, listing: [plain(), uae()], product: [plain(), uae()] },
   talabat: { name: 'Talabat', hosts: /(^|\.)talabat\.com$/, listing: STANDARD, product: STANDARD },
   // deliveroo.ae: grocery (HOP) and dining — plain timed out for restaurants, UAE IP worked (1 credit)
@@ -104,6 +107,9 @@ export const SCRAPE_DO_PROFILES: Record<string, PlatformProfile> = {
 export function profileForUrl(url: string): { key: string; profile: PlatformProfile } | null {
   let host: string;
   try { host = new URL(url).hostname.toLowerCase(); } catch { return null; }
+  if (/(^|\.)talabat\.com$/.test(host) && /^\/nextApi\/groceries\//.test(new URL(url).pathname)) {
+    return { key: 'talabat-feed', profile: SCRAPE_DO_PROFILES['talabat-feed'] };
+  }
   // Specific hosts before general ones (minutes.noon.com before noon.com)
   if (SCRAPE_DO_PROFILES['noon-minutes'].hosts.test(host)) return { key: 'noon-minutes', profile: SCRAPE_DO_PROFILES['noon-minutes'] };
   for (const [key, profile] of Object.entries(SCRAPE_DO_PROFILES)) {

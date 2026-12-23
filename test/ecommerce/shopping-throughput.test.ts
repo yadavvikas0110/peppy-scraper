@@ -18,7 +18,7 @@ import { scaleSettings } from '../../src/shopping/shopping-bulk.cli';
 import { dailyIncrements } from '../../src/shopping/shopping-bulk.store';
 import { prepareBundleImagesDeferred } from '../../src/services/shopping-images';
 import { ImageRehoster } from '../../src/custom/core/images-s3';
-import { applyUploads, runImagePass } from '../../src/shopping/shopping-image-worker';
+import { applyUploads, imageWorkerSettings, runImagePass, startImageWorker } from '../../src/shopping/shopping-image-worker';
 import { trendingTerm, termsFromSitemap, buildLexicon, taxonomyForTerm, buildTrendingCatalog } from '../../src/shopping/catalog-trending.cli';
 import { BudgetStore, createSharedBudget, scrapeDoProcessMax } from '../../src/shared/scrapedo/scrapedo.budget';
 
@@ -404,6 +404,52 @@ describe('background images', () => {
     assert.equal(updates[0].f.updatedAt.getTime(), new Date(SEEN).getTime());
     assert.deepEqual(updates[0].u.$set.images, [`${CDN}a.jpg`]);
     assert.equal(updates[0].u.$set.imagesPending, false);
+  });
+
+  test('worker lanes run at the same time and never take the same product twice', async () => {
+    // An in-memory backlog that honours the worker's filter (imagesPending, _id $nin), sort (updatedAt) and limit
+    const backlog = Array.from({ length: 40 }, (_, i) => ({
+      _id: new ObjectId(), imagesPending: true, updatedAt: new Date(Date.parse(SEEN) + i),
+      images: [`https://r/${i}.jpg`], retailers: [{ retailerId: 'amazon', imageUrl: `https://r/${i}.jpg` }],
+    }));
+    const picked: string[] = [];
+    let busy = 0; let maxBusy = 0;
+    const products = {
+      find: (f: any, o: any) => ({
+        toArray: async () => {
+          const skip = new Set((f._id?.$nin ?? []).map(String));
+          const out = backlog.filter(d => d.imagesPending && !skip.has(String(d._id)))
+            .sort((a, b) => a.updatedAt.getTime() - b.updatedAt.getTime()).slice(0, o.limit).map(clone);
+          picked.push(...out.map(d => String(d._id)));
+          return out;
+        },
+      }),
+      updateOne: async (f: any, u: any) => {
+        const d = backlog.find(x => String(x._id) === String(f._id))!;
+        Object.assign(d, u.$set);
+        return { matchedCount: 1 };
+      },
+    };
+    const slow = new ImageRehoster(async url => {
+      busy++; maxBusy = Math.max(maxBusy, busy);
+      await new Promise(r => setTimeout(r, 5));
+      busy--;
+      return `${CDN}${url.split('/').pop()}`;
+    }, own, 8, { warn() {} });
+    const worker = startImageWorker({ products, rehoster: slow, now: () => NOW, log: { log() {}, warn() {} } }, { batchSize: 5, lanes: 4, idleMs: 5 });
+    for (let i = 0; i < 200 && backlog.some(d => d.imagesPending); i++) await new Promise(r => setTimeout(r, 5));
+    await worker.stop();
+    assert.equal(backlog.filter(d => d.imagesPending).length, 0, 'whole backlog done');
+    assert.equal(new Set(picked).size, picked.length, 'no product picked by two lanes');
+    assert.equal(worker.totals.completed, 40);
+    assert.ok(maxBusy > 5, `uploads from several lanes overlap (max ${maxBusy} at once)`);
+    assert.ok(maxBusy <= 8, 'never more uploads at once than the rehoster allows');
+  });
+
+  test('worker settings: defaults, env overrides and caps', () => {
+    assert.deepEqual(imageWorkerSettings({}), { batchSize: 200, lanes: 4, concurrency: 32 });
+    assert.deepEqual(imageWorkerSettings({ SHOPPING_IMAGE_WORKER_BATCH: '500', SHOPPING_IMAGE_WORKER_LANES: '8', SHOPPING_IMAGE_WORKER_CONCURRENCY: '64' }), { batchSize: 500, lanes: 8, concurrency: 64 });
+    assert.deepEqual(imageWorkerSettings({ SHOPPING_IMAGE_WORKER_BATCH: '99999', SHOPPING_IMAGE_WORKER_LANES: '0', SHOPPING_IMAGE_WORKER_CONCURRENCY: 'x' }), { batchSize: 2000, lanes: 4, concurrency: 32 });
   });
 });
 

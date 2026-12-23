@@ -181,6 +181,10 @@ at a time per process, image uploads inside the run, and searches re-run long af
   retailer URL and the product gets `imagesPending: true`. The image worker (started inside the bulk run, or on its own
   with `npm run shopping:images:worker`; `:once` for one pass, `:status` for the backlog) uploads them, writing only if
   the product was not changed in between, and gives up on an image after 3 attempts (`imageUploadFailed`).
+  It works on `SHOPPING_IMAGE_WORKER_LANES` (4) batches of `SHOPPING_IMAGE_WORKER_BATCH` (200) products at the same
+  time, never the same product in two lanes, with `SHOPPING_IMAGE_WORKER_CONCURRENCY` (32) uploads at once in all.
+  The backlog lives in the database (`imagesPending`), so a restart or deploy loses nothing. Run the worker inside the
+  bulk run or on its own, not both.
 * **Query yield** — every search records pages read, products found and new products in `shopping_query_stats`
   (EMA of new per listing page). With `SHOPPING_QUERY_PRIORITY` (default on in listing-only / new-only mode) searches
   are run best-yield first, unexplored ones get a prior, and a search below `SHOPPING_QUERY_MIN_YIELD` (1 new per

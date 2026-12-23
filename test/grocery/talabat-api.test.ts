@@ -8,7 +8,7 @@ import {
   findVendorId, parseTalabatApiProducts, parseTalabatCategoryTree, talabatCategoryTreeUrl, talabatProductsUrl, talabatVendorFeedUrl,
 } from '../../src/grocery/talabat-api';
 import { itemToBundle } from '../../src/grocery/talabat-grocery.collector';
-import { profileForUrl } from '../../src/shared/scrapedo/scrapedo.profiles';
+import { profileForUrl, rungsFor } from '../../src/shared/scrapedo/scrapedo.profiles';
 
 const fixture = (name: string) => readFileSync(join(__dirname, 'fixtures', 'talabat-api', name), 'utf8');
 const quiet = { log: () => {}, warn: () => {}, error: () => {} };
@@ -55,9 +55,13 @@ describe('Talabat Mart API: parsing (live responses, 22 Dec 2026)', () => {
     assert.equal(findVendorId('{"dhVendorId":"704392"}'), null, 'only a UUID is accepted by the API');
   });
 
-  test('api.talabat.com has its own cheap Scrape.do profile; www keeps the residential step for the feed', () => {
+  test('api.talabat.com has its own cheap Scrape.do profile; the store feed goes straight to super=true', () => {
     assert.equal(profileForUrl(talabatProductsUrl(VENDOR, 'c', 0))?.key, 'talabat-api');
-    assert.equal(profileForUrl(talabatVendorFeedUrl('704392'))?.key, 'talabat');
+    // Plain and UAE-IP requests for www.talabat.com get a 400 from Scrape.do (22 Dec 2026, production log)
+    assert.equal(profileForUrl(talabatVendorFeedUrl('704392'))?.key, 'talabat-feed');
+    const rungs = rungsFor(talabatVendorFeedUrl('704392'), 'listing').rungs;
+    assert.deepEqual(rungs.map(r => r.options.super), [true]);
+    assert.equal(profileForUrl('https://www.talabat.com/uae/restaurants')?.key, 'talabat'); // dining pages unchanged
   });
 });
 

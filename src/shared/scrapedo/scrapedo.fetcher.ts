@@ -86,6 +86,11 @@ type Outcome = 'escalate' | 'temporary' | 'account' | 'not-found' | 'unreadable'
 function classify(e: unknown): { outcome: Outcome; reason: string } {
   if (e instanceof ScrapeDoError) {
     const status = e.statusCode ?? e.initialStatusCode;
+    // "This page is currently not available through the API" is a 400 about one site's pages, not about our account:
+    // another option (residential) may be allowed, and every other site keeps working
+    if (e.category === 'config' && /not (currently )?available through the API|currently not available/i.test(e.message)) {
+      return { outcome: 'escalate', reason: e.message };
+    }
     if (e.category === 'auth' || e.category === 'quota' || e.category === 'config') return { outcome: 'account', reason: e.message };
     if (status === 404 || status === 410) return { outcome: 'not-found', reason: `HTTP ${status}` };
     if (e.category === 'timeout' || e.category === 'target_5xx' || e.category === 'network') return { outcome: 'temporary', reason: e.message };

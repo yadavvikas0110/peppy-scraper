@@ -30,7 +30,7 @@ export class ImageRehoster {
   constructor(
     private readonly upload: ImageUploader,
     private readonly isOwn: (url: string) => boolean,
-    concurrency = 4,
+    readonly concurrency = 4,
     private readonly logger: Pick<Console, 'warn'> = console,
   ) {
     this.sem = new Semaphore(concurrency);

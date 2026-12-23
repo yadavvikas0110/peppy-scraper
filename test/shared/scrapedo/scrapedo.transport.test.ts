@@ -83,6 +83,17 @@ describe('profiled fetch: retry rules', () => {
     assert.equal(nf.calls.length, 1);
   });
 
+  test('a site Scrape.do does not serve through plain requests (400 "not available through the API") is not an account problem', async () => {
+    const notServed = () => { throw new ScrapeDoError({ category: 'config', statusCode: 400, message: 'Scrape.do rejected the request parameters (400): {"StatusCode":400,"Message":["This page is currently not available through the API"]}' }); };
+    const f = fakeClient([notServed, notServed, () => ok('<html>x</html>', 10)]);
+    const fetcher = createProfiledFetcher({ client: f.client as any, logger: quiet, sleep: noSleep });
+    const r = await fetcher.fetch('https://www.amazon.ae/x', { kind: 'listing' });
+    assert.equal(r.rung, 'residential-uae');
+    // A real parameter error still stops at once
+    const bad = createProfiledFetcher({ client: fakeClient([() => { throw err('config', 400); }]).client as any, logger: quiet, sleep: noSleep });
+    await assert.rejects(bad.fetch('https://www.amazon.ae/x', { kind: 'listing' }), ScrapeDoAccountError);
+  });
+
   test('all options failed with a temporary error → one delayed retry of the cheapest such option', async () => {
     const f = fakeClient([() => { throw err('timeout'); }, () => { throw err('blocked'); }, () => { throw err('blocked'); }, () => ok('<html>x</html>')]);
     let slept = 0;

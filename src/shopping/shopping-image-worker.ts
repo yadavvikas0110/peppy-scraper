@@ -33,14 +33,37 @@ export interface ImagePassResult { picked: number; completed: number; retried: n
 
 export const PENDING_IMAGES_FILTER = { imagesPending: true };
 
+export interface ImageWorkerSettings { batchSize: number; lanes: number; concurrency: number }
+
+/**
+ * Worker settings from env. The worker has its own upload concurrency, separate from the uploads done while products
+ * are written (SHOPPING_IMAGE_CONCURRENCY):
+ *   SHOPPING_IMAGE_WORKER_CONCURRENCY  uploads at once across all lanes (default 32, max 128)
+ *   SHOPPING_IMAGE_WORKER_LANES        batches worked on at the same time (default 4, max 32)
+ *   SHOPPING_IMAGE_WORKER_BATCH        products per batch (default 200, max 2000)
+ */
+export function imageWorkerSettings(env: NodeJS.ProcessEnv = process.env): ImageWorkerSettings {
+  const num = (name: string, def: number, max: number) => {
+    const n = Math.floor(Number(env[name]));
+    return Number.isFinite(n) && n > 0 ? Math.min(n, max) : def;
+  };
+  return {
+    batchSize: num('SHOPPING_IMAGE_WORKER_BATCH', 200, 2000),
+    lanes: num('SHOPPING_IMAGE_WORKER_LANES', 4, 32),
+    concurrency: num('SHOPPING_IMAGE_WORKER_CONCURRENCY', 32, 128),
+  };
+}
+
 /** Partial index so finding the backlog never scans products_clean. */
 export async function ensureImageWorkerIndex(products: PendingImagesCollection): Promise<void> {
   await products.createIndex?.({ imagesPending: 1, updatedAt: 1 }, { partialFilterExpression: { imagesPending: true }, name: 'imagesPending_backlog' })
     .catch((e: any) => console.warn(`[images:worker] backlog index not created: ${e?.message ?? e}`));
 }
 
-async function findPending(products: PendingImagesCollection, limit: number): Promise<any[]> {
-  const cursor = products.find(PENDING_IMAGES_FILTER, { projection: { images: 1, retailers: 1, updatedAt: 1, imageAttempts: 1 }, sort: { updatedAt: 1 }, limit });
+/** Oldest pending products first; `exclude` holds ids another lane is working on right now. */
+export async function findPending(products: PendingImagesCollection, limit: number, exclude: unknown[] = []): Promise<any[]> {
+  const filter = exclude.length ? { ...PENDING_IMAGES_FILTER, _id: { $nin: exclude } } : PENDING_IMAGES_FILTER;
+  const cursor = products.find(filter, { projection: { images: 1, retailers: 1, updatedAt: 1, imageAttempts: 1 }, sort: { updatedAt: 1 }, limit });
   return cursor.toArray();
 }
 
@@ -70,13 +93,14 @@ export function applyUploads(
   return { images, retailers, stillPending, failed, allFailed };
 }
 
-export async function runImagePass(deps: ImageWorkerDeps, opts: { batchSize?: number; maxAttempts?: number } = {}): Promise<ImagePassResult> {
+/** One pass over a batch: the given `docs`, or the oldest pending products when none are given. */
+export async function runImagePass(deps: ImageWorkerDeps, opts: { batchSize?: number; maxAttempts?: number; docs?: any[] } = {}): Promise<ImagePassResult> {
   const now = deps.now ?? (() => new Date());
   const log = deps.log ?? console;
   const batchSize = Math.max(1, opts.batchSize ?? 200);
   const maxAttempts = Math.max(1, opts.maxAttempts ?? 3);
   const result: ImagePassResult = { picked: 0, completed: 0, retried: 0, conflicts: 0, failedImages: 0 };
-  const docs = await findPending(deps.products, batchSize);
+  const docs = opts.docs ?? await findPending(deps.products, batchSize);
   result.picked = docs.length;
   if (!docs.length) return result;
 
@@ -93,7 +117,8 @@ export async function runImagePass(deps: ImageWorkerDeps, opts: { batchSize?: nu
     try { await deps.imageMap.save(fresh); } catch (e: any) { log.warn(`[images:worker] image map not saved: ${e?.message ?? e}`); }
   }
 
-  for (const d of docs) {
+  // Writes run together: one product's write no longer waits for the one before it
+  await Promise.all(docs.map(async d => {
     const attempts = (d.imageAttempts ?? 0) + 1;
     const giveUp = (u: string) => attempts >= maxAttempts || deps.rehoster.permanentFailures.has(u);
     const next = applyUploads(d, uploaded, isOwn, giveUp);
@@ -112,47 +137,81 @@ export async function runImagePass(deps: ImageWorkerDeps, opts: { batchSize?: nu
       Object.keys(unset).length ? { $set: set, $unset: unset } : { $set: set },
     );
     if (!r.matchedCount) { result.conflicts++; if (next.stillPending) result.retried--; else result.completed--; }
-  }
+  }));
   return result;
 }
 
 /**
  * Runs passes until stopped: back to back while there is a backlog, every `idleMs` when there is none.
- * Returns stop(), which resolves once the pass in flight has finished.
+ *
+ * `lanes` passes run at the same time, each on its own batch: a batch is picked (one lane at a time) leaving out the
+ * products other lanes are still working on, so no product is uploaded twice. All lanes share one rehoster, so
+ * uploads at once stay at the rehoster's concurrency; lanes only keep it busy while a pass waits on its slowest image
+ * or writes its products.
+ *
+ * Nothing is kept in memory between passes: the backlog is the imagesPending flag in the database. A restart or a
+ * deploy loses nothing — products in flight simply stay pending and are picked up again (their S3 keys are content
+ * hashes, so an image uploaded twice lands on the same object).
+ *
+ * Returns stop(), which resolves once the passes in flight have finished.
  */
 export function startImageWorker(
   deps: ImageWorkerDeps & { newRehoster?: () => ImageRehoster },
-  opts: { batchSize?: number; maxAttempts?: number; idleMs?: number; rehosterEvery?: number } = {},
+  opts: { batchSize?: number; maxAttempts?: number; idleMs?: number; rehosterEvery?: number; lanes?: number } = {},
 ): { stop(): Promise<void>; totals: ImagePassResult } {
   const log = deps.log ?? console;
   const totals: ImagePassResult = { picked: 0, completed: 0, retried: 0, conflicts: 0, failedImages: 0 };
+  const lanes = Math.max(1, Math.min(32, Math.floor(opts.lanes ?? 1)));
+  const batchSize = Math.max(1, opts.batchSize ?? 200);
   let stopped = false;
-  let wake: (() => void) | null = null;
+  const wakers = new Set<() => void>();
   let passes = 0;
   let rehoster = deps.rehoster;
-  const loop = (async () => {
-    await ensureImageWorkerIndex(deps.products);
+  const inFlight = new Map<string, unknown>();
+  let picking: Promise<unknown> = Promise.resolve();
+  // One lane picks at a time, so two lanes never take the same products
+  const pick = (): Promise<any[]> => {
+    const next = picking.then(async () => {
+      const docs = await findPending(deps.products, batchSize, [...inFlight.values()]);
+      for (const d of docs) inFlight.set(String(d._id), d._id);
+      return docs;
+    });
+    picking = next.catch(() => {});
+    return next;
+  };
+  const sleep = () => new Promise<void>(res => {
+    const done = () => { clearTimeout(t); wakers.delete(done); res(); };
+    const t = setTimeout(done, opts.idleMs ?? 30_000); t.unref?.();
+    wakers.add(done);
+  });
+  const lane = async () => {
     while (!stopped) {
       let r: ImagePassResult | null = null;
+      let docs: any[] = [];
       try {
         // A fresh rehoster now and then keeps its per-URL cache from growing without bound in a 24/7 process
-        if (deps.newRehoster && passes > 0 && passes % (opts.rehosterEvery ?? 50) === 0) rehoster = deps.newRehoster();
-        r = await runImagePass({ ...deps, rehoster }, opts);
+        if (deps.newRehoster && passes > 0 && passes % (opts.rehosterEvery ?? 50 * lanes) === 0) rehoster = deps.newRehoster();
+        docs = await pick();
+        r = await runImagePass({ ...deps, rehoster }, { ...opts, docs });
         passes++;
         for (const k of Object.keys(totals) as Array<keyof ImagePassResult>) totals[k] += r[k];
         if (r.picked) log.log(`[images:worker] ${r.completed} product(s) done, ${r.retried} to retry, ${r.conflicts} busy, ${r.failedImages} image(s) failed`);
       } catch (e: any) {
         log.warn(`[images:worker] pass failed: ${e?.message ?? e}`);
+      } finally {
+        for (const d of docs) inFlight.delete(String(d._id));
       }
       if (stopped) break;
-      if (!r || r.picked === 0 || r.completed + r.retried === 0) {
-        await new Promise<void>(res => { wake = res; const t = setTimeout(res, opts.idleMs ?? 30_000); t.unref?.(); });
-        wake = null;
-      }
+      if (!r || r.picked === 0 || r.completed + r.retried === 0) await sleep();
     }
+  };
+  const loop = (async () => {
+    await ensureImageWorkerIndex(deps.products);
+    if (lanes > 1) log.log(`[images:worker] ${lanes} lanes of ${batchSize} product(s), ${rehoster.concurrency} upload(s) at once`);
+    await Promise.all(Array.from({ length: lanes }, () => lane()));
   })();
   return {
     totals,
-    async stop() { stopped = true; wake?.(); await loop; },
+    async stop() { stopped = true; for (const w of [...wakers]) w(); await loop; },
   };
 }
