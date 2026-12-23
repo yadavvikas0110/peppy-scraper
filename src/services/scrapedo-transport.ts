@@ -34,6 +34,7 @@ import { parseOunass, parseOunassSearch } from '../parsers/ounass.parser';
 import { fillFromJsonLd } from '../parsers/jsonld';
 import { profileForUrl, SCRAPE_DO_PROFILES } from '../shared/scrapedo/scrapedo.profiles';
 import { ProfiledFetcher, sharedProfiledFetcher } from '../shared/scrapedo/scrapedo.fetcher';
+import { aiPriceFallback } from './ai-price-fallback';
 
 export const SCRAPE_DO_PLATFORM_KEYS = Object.keys(SCRAPE_DO_PROFILES);
 
@@ -122,7 +123,9 @@ export async function fetchListingViaScrapeDo(
 export async function scrapeProductViaScrapeDo(url: string, fetcher: ProfiledFetcher = sharedProfiledFetcher()): Promise<ProductData> {
   const key = profileForUrl(url)?.key ?? 'default';
   const res = await fetcher.fetch(url, { kind: 'product', isUsable: (h, u) => isProductPage(parseProduct(key, h, u)) });
-  return { ...parseProduct(key, res.html, res.finalUrl || url), productUrl: url };
+  const parsed = { ...parseProduct(key, res.html, res.finalUrl || url), productUrl: url };
+  // Parser found the product but no price: optional AI reading of the same page (off unless AI_PARSE_FALLBACK=1)
+  return parsed.price == null ? aiPriceFallback().fill(parsed, res.html, url) : parsed;
 }
 
 /** Grocery pages (Talabat Mart, Deliveroo HOP, Noon Minutes): usable when the page carries its data. */

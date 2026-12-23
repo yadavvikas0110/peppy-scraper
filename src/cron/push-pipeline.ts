@@ -17,6 +17,8 @@ import { embedBatch, isEmbeddingAvailable } from '../services/embedding.service'
 import { connectChroma, upsertProductsBatch, isChromaAvailable } from '../services/chroma.service';
 import { getMongoConfig, redactMongoUri } from '../shared/db/mongo';
 import { groceryMatchKey } from '../grocery/grocery-match-key';
+import { priceHistoryFor, priceObservations, type PriceHistorySink, type PriceObservation } from '../services/price-history';
+import { priceGuardFor, type PriceGuard } from '../services/price-guard';
 import { realImages } from '../grocery/placeholder-images';
 import { canonicalProductUrl, isAffiliateUrl, marketplaceIdFor, offerIdentityKey } from '../services/product-identity';
 import { SCRAPER_API_KEY_HEADER } from '../utils/api-key';
@@ -566,6 +568,10 @@ export interface ProductsCollection {
   createIndex?(spec: object, options?: object): Promise<unknown>;
   /** Present on real collections ("db.products_clean"); identifies the collection for the once-per-process index check */
   namespace?: string;
+  /** Present on real collections: price history and the price check write next to the products, on the same client */
+  client?: any;
+  dbName?: string;
+  collectionName?: string;
 }
 
 async function withProductsCollection<T>(fn: (col: Collection) => Promise<T>): Promise<T> {
@@ -778,6 +784,10 @@ export interface WriteOptions extends MergeOptions {
   lastSeenRefreshMs?: number;
   /** false: a same-titled product may absorb another listing of the same retailer (grocery's behaviour) */
   distinctListings?: boolean;
+  /** Price change points (default: from PRICE_HISTORY_ENABLED for the collection's database; null = off) */
+  priceHistory?: PriceHistorySink | null;
+  /** Statistical price check (default: from PRICE_GUARD_MODE; null = off) */
+  priceGuard?: PriceGuard | null;
 }
 
 export interface WriteResult {
@@ -802,6 +812,10 @@ export interface WriteResult {
 export async function writeProducts(col: ProductsCollection, products: MongoProduct[], now: Date, opts: WriteOptions = {}): Promise<WriteResult> {
   const result: WriteResult = { inserted: 0, updated: 0, matched: 0, conflicts: 0, skipped: 0, unchanged: 0, nameCollisions: 0 };
   const refreshMs = opts.lastSeenRefreshMs ?? DEFAULT_LAST_SEEN_REFRESH_MS;
+  // Both are side records: any failure inside them is logged and the product write goes on exactly as before
+  const history = opts.priceHistory !== undefined ? opts.priceHistory : priceHistoryFor(col);
+  const guard = opts.priceGuard !== undefined ? opts.priceGuard : priceGuardFor(col);
+  const collectionName = col.collectionName ?? col.namespace?.split('.').slice(1).join('.') ?? 'products';
   const find = (p: MongoProduct, docs: any[]) => findExistingDocument(p, docs, { distinctListings: opts.distinctListings });
   let pending = products;
   const ATTEMPTS = 2;
@@ -840,6 +854,23 @@ export async function writeProducts(col: ProductsCollection, products: MongoProd
         }
       }
 
+      if (guard) {
+        for (const w of working.values()) {
+          try {
+            const checked = await guard.check(w.base, w.fields.retailers as any[] | undefined, now);
+            if (checked.retailers) {
+              const rating = (w.fields.rating ?? w.base?.rating) as number | undefined;
+              const reviewCount = (w.fields.reviewCount ?? w.base?.reviewCount) as number | undefined;
+              w.fields = { ...w.fields, retailers: checked.retailers, ...derivePricing(checked.retailers, rating, reviewCount) };
+            }
+            if (checked.suspects.length) await guard.report(checked.suspects, collectionName);
+          } catch (e: any) {
+            console.warn(`[price-guard] check skipped: ${e?.message ?? e}`);
+          }
+        }
+      }
+      const points: PriceObservation[] = [];
+
       if (inserts.length) {
         let toInsert = inserts;
         if (opts.identity) {
@@ -855,6 +886,7 @@ export async function writeProducts(col: ProductsCollection, products: MongoProd
           try {
             const r = await col.insertMany(toInsert.map(x => x.doc), { ordered: false });
             result.inserted += r.insertedCount;
+            if (history) for (const x of toInsert) points.push(...priceObservations(x.doc._id, undefined, x.doc.retailers, collectionName, now));
           } catch (e: any) {
             const errs = writeErrorsOf(e);
             if (!errs.length || errs.some(w => !isDuplicateKey(w))) throw e;
@@ -900,7 +932,14 @@ export async function writeProducts(col: ProductsCollection, products: MongoProd
           result.conflicts++;
           retry.push(...u.sources);
         }
+        if (history) {
+          const lost = new Set(conflicted);
+          for (const u of updates) if (!lost.has(u) && 'retailers' in u.set) {
+            points.push(...priceObservations(u.base._id, u.base.retailers, u.set.retailers as any[], collectionName, now));
+          }
+        }
       }
+      if (history && points.length) await history.record(points);
     }
     pending = retry;
   }

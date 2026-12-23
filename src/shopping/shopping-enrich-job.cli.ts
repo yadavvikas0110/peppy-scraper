@@ -97,6 +97,9 @@ async function main(argv: string[]): Promise<number> {
       bulkWrite: (ops: any[], o?: object) => products.bulkWrite(ops, o),
       insertMany: async () => ({ insertedCount: 0 }),
       namespace: products.namespace,
+      client: products.client,
+      dbName: products.dbName,
+      collectionName: products.collectionName,
     };
 
     console.log(`[enrich-job] pass: cap ${settings.dailyCredits} credits/day, ${settings.concurrency} at once, ` +

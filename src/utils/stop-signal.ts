@@ -19,6 +19,8 @@ export const SHOPPING_BULK_LOCK_FILE = path.join(process.cwd(), 'output', 'shopp
 export const SHOPPING_BULK_STOP_FILE = path.join(process.cwd(), 'output', 'stop.shopping-bulk.signal');
 export const SHOPPING_ENRICH_LOCK_FILE = path.join(process.cwd(), 'output', 'shopping-enrich.lock');
 export const SHOPPING_ENRICH_STOP_FILE = path.join(process.cwd(), 'output', 'stop.shopping-enrich.signal');
+export const POPULAR_REFRESH_LOCK_FILE = path.join(process.cwd(), 'output', 'popular-refresh.lock');
+export const POPULAR_REFRESH_STOP_FILE = path.join(process.cwd(), 'output', 'stop.popular-refresh.signal');
 
 export function shouldStop(stopFile: string = STOP_FILE): boolean {
   return fs.existsSync(stopFile);
@@ -28,7 +30,7 @@ export function clearStopSignal(stopFile: string = STOP_FILE): void {
   try { fs.unlinkSync(stopFile); } catch {}
 }
 
-export type LockMode = 'full' | 'demo' | 'grocery' | 'shopping-bulk' | 'dining-auto' | 'shopping-enrich';
+export type LockMode = 'full' | 'demo' | 'grocery' | 'shopping-bulk' | 'dining-auto' | 'shopping-enrich' | 'popular-refresh';
 
 export interface LockInfo { pid: number; startedAt: string; mode?: LockMode; host?: string }
 

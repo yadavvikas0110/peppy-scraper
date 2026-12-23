@@ -82,13 +82,17 @@
     "shopping:enrich:job": "node --env-file=.env dist/src/shopping/shopping-enrich-job.cli.js",
     "shopping:enrich:status": "node --env-file=.env dist/src/shopping/shopping-enrich-job.cli.js --status",
     "shopping:enrich:preview": "node --env-file=.env dist/src/shopping/shopping-enrich-job.cli.js --preview",
-    "test:e2e:enrich": "npm run -s build && node test/e2e/shopping-enrich.e2e.cjs"
+    "test:e2e:enrich": "npm run -s build && node test/e2e/shopping-enrich.e2e.cjs",
+    "alerts:check": "node dist/src/observability/scrape-alerts.cli.js",
+    "popular:tiers": "node dist/src/shopping/popular-refresh.cli.js --tiers",
+    "popular:refresh": "node dist/src/shopping/popular-refresh.cli.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@aws-sdk/client-s3": "^3.1152.0",
     "@types/node-cron": "^3.0.11",
     "axios": "^1.15.2",
