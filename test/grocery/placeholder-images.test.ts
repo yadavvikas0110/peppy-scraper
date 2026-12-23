@@ -89,3 +89,30 @@ describe('stored placeholder clean-up', () => {
     assert.deepEqual(writes[1][1].deleteOne.filter, { _id: 2, updatedAt: 't2' });
   });
 });
+
+describe('merge with a stored placeholder', () => {
+  test('a scraped real photo replaces a stored placeholder; nothing new keeps what is stored', async () => {
+    const { mergeImages } = await import('../../src/cron/push-pipeline');
+    const own = (u: string) => u.startsWith(CDN);
+    assert.deepEqual(mergeImages([PH_SVG], [REAL], { isOwnImage: own }), [REAL]);
+    assert.deepEqual(mergeImages([NESTO_LOGO], [REAL], { isOwnImage: own }), [REAL]);
+    assert.deepEqual(mergeImages([PH_SVG], [], { isOwnImage: own }), [PH_SVG]);
+    assert.deepEqual(mergeImages([REAL], [`${CDN}/other.jpg`], { isOwnImage: own }), [REAL]);
+  });
+});
+
+describe('borrowing a same-name photo', () => {
+  test('an image-less product takes the borrowed photo; others stay image-less', async () => {
+    const { nameKey } = await import('../../src/grocery/fix-grocery-placeholder-images.cli');
+    assert.equal(nameKey('Rani Peach Juice, 240ml'), nameKey('rani peach juice 240ML'));
+    const b = planPlaceholderFix({ images: [PH_SVG], retailers: [{ imageUrl: PH_SVG }] }, REAL);
+    assert.ok(b.kind === 'update' && b.borrowed && b.images[0] === REAL);
+    const docs = [
+      { _id: 1, name: 'Rani Peach Juice, 240ml', images: [PH_SVG], retailers: [{ imageUrl: PH_SVG }], updatedAt: 't1' },
+      { _id: 2, name: 'Unknown Item', images: [PH_SVG], retailers: [{ imageUrl: PH_SVG }], updatedAt: 't2' },
+    ];
+    const col = { find: () => ({ maxTimeMS() {}, async *[Symbol.asyncIterator]() { yield* docs; } }), bulkWrite: async () => ({ modifiedCount: 0, deletedCount: 0 }) };
+    const rep = await fixPlaceholderImages(col, { apply: false, borrow: new Map([[nameKey('rani peach juice 240ml'), REAL]]), log: { log() {} } });
+    assert.deepEqual([rep.borrowed, rep.imageless], [1, 1]);
+  });
+});

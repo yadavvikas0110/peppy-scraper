@@ -17,6 +17,7 @@ import { embedBatch, isEmbeddingAvailable } from '../services/embedding.service'
 import { connectChroma, upsertProductsBatch, isChromaAvailable } from '../services/chroma.service';
 import { getMongoConfig, redactMongoUri } from '../shared/db/mongo';
 import { groceryMatchKey } from '../grocery/grocery-match-key';
+import { realImages } from '../grocery/placeholder-images';
 import { canonicalProductUrl, isAffiliateUrl, marketplaceIdFor, offerIdentityKey } from '../services/product-identity';
 import { SCRAPER_API_KEY_HEADER } from '../utils/api-key';
 import { crossMatchKeys, findCrossRetailerMatch } from '../services/cross-match';
@@ -370,8 +371,9 @@ export interface MergeOptions {
 
 /** Stored images win (admin edits survive) — unless they are retailer URLs and we now have our own copies. */
 export function mergeImages(existing: string[] | undefined, incoming: string[], opts: MergeOptions = {}): string[] {
-  const stored = (existing ?? []).filter(Boolean);
-  if (!stored.length) return incoming;
+  // A stored placeholder ("no photo" picture, store logo) is no image: a scraped real photo replaces it
+  const stored = realImages(existing);
+  if (!stored.length) return incoming.length ? incoming : (existing ?? []).filter(Boolean);
   if (!opts.isOwnImage || !incoming.length) return stored;
   const own = stored.filter(u => opts.isOwnImage!(u));
   if (own.length === stored.length) return stored;
@@ -408,7 +410,7 @@ export function mergeProduct(existing: any | null, p: MongoProduct, now: Date, o
   // page added — stored images still come first, so nothing an admin set is dropped
   const listingOnlyBefore = stored.length > 0 && stored.every(r => r?.detailLevel === 'listing');
   const fullNow = p.retailers.some(r => r.detailLevel !== 'listing');
-  const storedImages: string[] = (existing?.images ?? []).filter(Boolean);
+  const storedImages: string[] = realImages(existing?.images);
   const images = listingOnlyBefore && fullNow && p.images.length
     ? opts.preferPageGallery
       ? [...new Set([...p.images, ...(opts.isOwnImage ? storedImages.filter(u => opts.isOwnImage!(u) && !isCardImageCopy(u, existing)) : [])])]
