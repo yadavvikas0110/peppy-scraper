@@ -102,8 +102,11 @@ describe('stored product link', () => {
     assert.equal(itemUrl(plum.productUrl!, plum as any), 'https://www.careem.com/en-ae/quik/pdp/plum-red-500-g/407986');
     const amazon = { sku: 'B0C4BGFQ1Q', slug: 'B0C4BGFQ1Q' };
     assert.equal(itemUrl('https://www.amazon.ae/dp/B0C4BGFQ1Q', amazon as any), 'https://www.amazon.ae/dp/B0C4BGFQ1Q');
-    // A shared category page (Talabat) still gets the item's slug, so items never share a URL
-    assert.equal(itemUrl('https://www.talabat.com/uae/grocery/600/dairy', { sku: '9', slug: 'milk-1l' } as any), 'https://www.talabat.com/uae/grocery/600/dairy/milk-1l');
+    // Talabat: the item's own product page (/product/<slug>/s/<sku>), never the category page + slug (a 404)
+    assert.equal(
+      itemUrl('https://www.talabat.com/uae/grocery/798724/atlantics-mini-mart/personal-care/skin-body-care?aid=1176&page=2', { sku: '909946', slug: 'dettol-handwash-200ml' } as any),
+      'https://www.talabat.com/uae/grocery/798724/atlantics-mini-mart/product/dettol-handwash-200ml/s/909946?aid=1176',
+    );
   });
 });
 

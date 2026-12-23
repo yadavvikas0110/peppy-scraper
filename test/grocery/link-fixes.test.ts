@@ -78,3 +78,18 @@ describe('link check verdicts', () => {
     assert.equal(classifyPage('https://www.noon.com/uae-en/kettle/N1/p', 'https://www.noon.com/uae-en/kettle/N1/p/', page('Kettle')).verdict, 'ok', 'trailing slash only');
   });
 });
+
+describe('Talabat link repair', () => {
+  test('category page + slug, and store/s/<sku>, become the product page; product pages are left alone', async () => {
+    const { fixTalabatUrl } = await import('../../src/grocery/fix-grocery-links.cli');
+    const bad = 'https://www.talabat.com/uae/grocery/798724/atlantics-mini-mart-jumeirah-village-circle-jvc/personal-care/skin-body-care/dettol-fresh-citrus-orange-blossom-scent-liquid-handwash-pump-200ml?aid=1176&page=2';
+    const good = 'https://www.talabat.com/uae/grocery/798724/atlantics-mini-mart-jumeirah-village-circle-jvc/product/dettol-fresh-citrus-orange-blossom-scent-liquid-handwash-pump-200ml/s/914001?aid=1176';
+    assert.equal(fixTalabatUrl(bad, { externalId: '914001' }), good);
+    assert.equal(fixTalabatUrl(good, { externalId: '914001' }), null);
+    assert.equal(
+      fixTalabatUrl('https://www.talabat.com/uae/grocery/683794/casinetto/snacks-candy/crackers?aid=1176', { externalId: 'BARD030' }, { name: 'Bardi Crackers, 200g' }),
+      'https://www.talabat.com/uae/grocery/683794/casinetto/product/bardi-crackers-200g/s/BARD030?aid=1176',
+    );
+    assert.equal(fixTalabatUrl(bad, { externalId: null }), null); // no SKU: nothing to build from
+  });
+});

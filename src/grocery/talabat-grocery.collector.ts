@@ -21,7 +21,36 @@ const CURRENCY = 'AED'; // Talabat UAE serves prices in AED major units.
  * a URL or they collapse into one document. We append the item's own slug (fallback: SKU) to the
  * category path to give each item a unique, on-domain URL.
  */
+const TALABAT_STORE_PATH = /^\/([a-z]{2,3}\/)?([a-z]{2,3})\/grocery\/(\d+)\/([^/?#]+)/i;
+
+/** URL slug of a product name, the way Talabat writes them ("Dettol Handwash, 200ml" → "dettol-handwash-200ml"). */
+export const slugify = (s: string): string =>
+  s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
+/**
+ * Talabat's own product page: /<country>/grocery/<branch id>/<store slug>/product/<item slug>/s/<sku>?aid=<area>
+ * (seen on indexed pages, 23 Dec 2026). The category page with the item slug after it, which we stored before, is a 404.
+ * Null when the URL is not a Talabat store URL or there is no SKU.
+ */
+export function talabatProductUrl(storeOrPageUrl: string, sku: string | null | undefined, slug: string | null | undefined): string | null {
+  if (!sku) return null;
+  try {
+    const u = new URL(storeOrPageUrl);
+    if (!/(^|\.)talabat\.com$/i.test(u.hostname)) return null;
+    const m = TALABAT_STORE_PATH.exec(u.pathname);
+    if (!m) return null;
+    const [, lang = '', country, branchId, storeSlug] = m;
+    const itemSlug = slugify(slug ?? '') || 'item';
+    const aid = u.searchParams.get('aid');
+    return `${u.origin}/${lang}${country}/grocery/${branchId}/${storeSlug}/product/${itemSlug}/s/${encodeURIComponent(sku)}${aid ? `?aid=${aid}` : ''}`;
+  } catch {
+    return null;
+  }
+}
+
 export function itemUrl(sourceUrl: string, item: TalabatGroceryItem): string {
+  const talabat = talabatProductUrl(sourceUrl, item.sku, item.slug || item.title);
+  if (talabat) return talabat;
   const token = item.slug || item.sku;
   if (!token) return sourceUrl;
   try {

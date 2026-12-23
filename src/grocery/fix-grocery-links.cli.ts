@@ -4,13 +4,14 @@
  *   Careem Quik  /quik/pdp/<slug>/<id>/<slug>           → /quik/pdp/<slug>/<id>
  *                (anything after the product id is a 404, "This product isn't available")
  *   Deliveroo    /menu/<city>/<area>/<store>/<item id>?… → /menu/<city>/<area>/<store>?…
+ *   Talabat      /grocery/<id>/<store>/<cat>/<sub>/<slug>?aid=… → /grocery/<id>/<store>/product/<slug>/s/<sku>?aid=…
  *                (Deliveroo items have no page of their own: they open on the store menu)
  *
  * New scrapes already store the right links; this fixes what was stored before.
  *
  *   npm run grocery:fix-links                     # DRY RUN: counts and examples per platform, writes nothing
  *   npm run grocery:fix-links -- --apply          # rewrites retailers[].productUrl
- *   npm run grocery:fix-links -- --only careem-quik   (or deliveroo)
+ *   npm run grocery:fix-links -- --only careem-quik   (or deliveroo, talabat)
  *
  * Production database: --apply also needs CONFIRM_PRODUCTION_DB=yes. Every write is guarded on the old link, so an offer
  * refreshed in between is left alone, and a second run finds nothing to change. Offer identity is kept: Deliveroo
@@ -20,14 +21,15 @@
 import { MongoClient } from 'mongodb';
 import { assertSafeWriteTarget, getMongoConfig, redactMongoUri } from '../shared/db/mongo';
 import { canonicalProductUrl } from '../services/product-identity';
+import { talabatProductUrl } from './talabat-grocery.collector';
 import { GROCERY_COLLECTIONS } from './db/grocery.collections';
 
 export interface LinkRule {
   key: string;
   /** Mongo filter on one offer (inside retailers $elemMatch) that finds candidates cheaply */
   offer: Record<string, unknown>;
-  /** The working link, or null when this link is already right */
-  fix(url: string): string | null;
+  /** The working link, or null when this link is already right (offer and product given for rules that need them) */
+  fix(url: string, offer?: any, doc?: any): string | null;
   /** canonicalUrl to set: 'new' = from the fixed link, 'keep' = the stored one (from the old link when missing) */
   canonical: 'new' | 'keep';
 }
@@ -47,8 +49,18 @@ export function fixDeliverooUrl(url: string | null | undefined): string | null {
   return m ? `${m[1]}${m[2] ?? ''}` : null;
 }
 
+/** Talabat's product page for a stored Talabat link (category page + slug, or store/s/<sku>), or null when already right. */
+export function fixTalabatUrl(url: string | null | undefined, offer?: { externalId?: string | null }, doc?: { name?: string }): string | null {
+  if (!url || /\/product\/[^/]+\/s\/[^/?#]+/.test(url)) return null;
+  const seg = (() => { try { return new URL(url).pathname.split('/').filter(Boolean); } catch { return []; } })();
+  // /<country>/grocery/<id>/<store>/<category>/<subcategory>/<item slug>: the last segment is the item's slug
+  const slug = seg.length >= 7 ? decodeURIComponent(seg[seg.length - 1]) : doc?.name;
+  return talabatProductUrl(url, offer?.externalId, slug);
+}
+
 export const LINK_RULES: LinkRule[] = [
   { key: 'careem-quik', offer: { retailerId: 'careem-quik', productUrl: { $regex: '/quik/pdp/[^/]+/[^/]+/[^/?]+' } }, fix: fixCareemQuikUrl, canonical: 'new' },
+  { key: 'talabat', offer: { retailerId: 'talabat', productUrl: { $not: { $regex: '/product/[^/]+/s/' } } }, fix: fixTalabatUrl, canonical: 'new' },
   { key: 'deliveroo', offer: { retailerId: { $regex: '^deliveroo' }, productUrl: { $regex: '^https://(www\\.)?deliveroo\\.ae/[a-z]{2}/menu/[^/]+/[^/]+/[^/?]+/[0-9]+' } }, fix: fixDeliverooUrl, canonical: 'keep' },
 ];
 
@@ -63,7 +75,7 @@ export async function fixGroceryLinks(col: any, rule: LinkRule, opts: { apply: b
   const log = opts.log ?? console;
   const batchSize = opts.batchSize ?? 500;
   const plan: RulePlan = { rule: rule.key, scanned: 0, toFix: 0, fixed: 0, skipped: 0, examples: [] };
-  const cursor = col.find({ retailers: { $elemMatch: rule.offer } }, { projection: { retailers: 1 } });
+  const cursor = col.find({ retailers: { $elemMatch: rule.offer } }, { projection: { name: 1, retailers: 1 } });
   let ops: any[] = [];
   const flush = async () => {
     if (!ops.length) return;
@@ -79,7 +91,7 @@ export async function fixGroceryLinks(col: any, rule: LinkRule, opts: { apply: b
     plan.scanned++;
     for (const r of doc.retailers ?? []) {
       if (!matchesOffer(rule, r)) continue;
-      const to = rule.fix(r.productUrl);
+      const to = rule.fix(r.productUrl, r, doc);
       if (!to || to === r.productUrl) continue;
       plan.toFix++;
       if (plan.examples.length < 3) plan.examples.push({ from: r.productUrl, to });

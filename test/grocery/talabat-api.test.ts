@@ -7,7 +7,7 @@ import { createRefreshTracker } from '../../src/grocery/grocery-refresh';
 import {
   findVendorId, parseTalabatApiProducts, parseTalabatCategoryTree, talabatCategoryTreeUrl, talabatProductsUrl, talabatVendorFeedUrl,
 } from '../../src/grocery/talabat-api';
-import { itemToBundle } from '../../src/grocery/talabat-grocery.collector';
+import { itemToBundle, slugify } from '../../src/grocery/talabat-grocery.collector';
 import { profileForUrl, rungsFor } from '../../src/shared/scrapedo/scrapedo.profiles';
 
 const fixture = (name: string) => readFileSync(join(__dirname, 'fixtures', 'talabat-api', name), 'utf8');
@@ -46,7 +46,7 @@ describe('Talabat Mart API: parsing (live responses, 22 Dec 2026)', () => {
     assert.equal(b.retailers[0].gtin, '8682536059619', 'normalised like shopping barcodes (14 → 13 digits)');
     assert.equal(b.retailers[0].originalPrice, 89);
     assert.equal(b.brand, 'Flormar');
-    assert.equal(b.retailers[0].productUrl, `https://www.talabat.com/uae/grocery/704392/x/s/${item.sku}?aid=1`);
+    assert.equal(b.retailers[0].productUrl, `https://www.talabat.com/uae/grocery/704392/x/product/${slugify(item.title)}/s/${item.sku}?aid=1`);
   });
 
   test('vendor id from the store feed (JSON or embedded state)', () => {
