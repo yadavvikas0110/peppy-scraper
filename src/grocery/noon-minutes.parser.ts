@@ -1,5 +1,6 @@
 import * as cheerio from 'cheerio';
 import type { TalabatGroceryItem, TalabatGroceryParseResult } from './talabat-grocery.types';
+import { isPlaceholderImage } from './placeholder-images';
 
 // noon Minutes renders each product as a card containing:
 //   a[href*="/now-product/<SKU>/"]        → product link (SKU = stable externalId)
@@ -95,7 +96,10 @@ function embeddedItems(html: string): TalabatGroceryItem[] {
     const price = literalNumber(f.get('offerPrice')) ?? literalNumber(f.get('salePrice')) ?? literalNumber(f.get('price'));
     if (!sku || !name || price === undefined || items.has(sku)) continue;
     const size = literalString(f.get('sizeInfo'));
-    const image = literalString(/path:("https:(?:[^"\\]|\\.)*")/.exec(f.get('media') ?? '')?.[1])
+    // media can list badge icons ("chilled", "calendar") before the product photo: take the first real picture
+    const image = [...(f.get('media') ?? '').matchAll(/path:("https:(?:[^"\\]|\\.)*")/g)]
+      .map(p => literalString(p[1]))
+      .find(u => !!u && !isPlaceholderImage(u))
       ?.replace(/([?&]width=)\d+/, '$1320'); // the size the cards use, so images already on our S3 are reused
     items.set(sku, {
       id: sku,

@@ -16,6 +16,7 @@
     "test:custom": "node --require ts-node/register --require ./test/db-guard.ts --test test/custom/*.test.ts",
     "grocery:backfill-match-key": "ts-node src/grocery/grocery-backfill.cli.ts",
     "grocery:fix-links": "npm run -s build && node --env-file=.env dist/src/grocery/fix-grocery-links.cli.js",
+    "grocery:fix-placeholder-images": "npm run -s build && node --env-file=.env dist/src/grocery/fix-grocery-placeholder-images.cli.js",
     "links:check": "npm run -s build && node --max-http-header-size=131072 --env-file=.env dist/src/observability/link-check.cli.js",
     "dining:indexes": "node dist/src/dining/db/dining.ensure-indexes.js",
     "dining:identity-backfill": "node dist/src/dining/identity/identity.backfill.cli.js",

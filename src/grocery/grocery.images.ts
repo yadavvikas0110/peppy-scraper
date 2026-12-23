@@ -1,6 +1,7 @@
 import { Semaphore } from '../utils/semaphore';
 import { isOwnS3Url } from '../utils/s3.util';
 import type { BundledProduct } from '../parsers/types';
+import { dropPlaceholderImages, isPlaceholderImage } from './placeholder-images';
 
 /**
  * Grocery counterpart of dining.images.ts. Grocery parsers capture the platform's own image URLs
@@ -32,6 +33,7 @@ export async function uploadGroceryImages(
 
   const resolve = (url: string): Promise<string | undefined> => {
     if (!url) return Promise.resolve(undefined);
+    if (isPlaceholderImage(url)) return Promise.resolve(undefined);
     if (isOwnS3Url(url)) {
       stats.skipped++;
       return Promise.resolve(url); // already on our bucket — keep as-is
@@ -42,7 +44,8 @@ export async function uploadGroceryImages(
         .wrap(() => upload(url, GROCERY_IMAGE_FOLDER))
         .then(next => {
           stats.uploaded++;
-          return next;
+          // a placeholder served from a normal product URL (store logo, blank image) is known by its content hash
+          return isPlaceholderImage(next) ? undefined : next;
         })
         .catch(err => {
           stats.failed++;
@@ -70,6 +73,7 @@ export async function uploadGroceryImages(
           }
         }),
       );
+      dropPlaceholderImages(bundle); // left with no picture: take a real one from a merged offer
     }),
   );
 

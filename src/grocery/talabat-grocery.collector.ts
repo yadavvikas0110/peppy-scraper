@@ -1,4 +1,5 @@
 import { canonicalProductUrl } from '../services/product-identity';
+import { realImages } from './placeholder-images';
 import { fetchHTMLViaUnlocker } from '../services/brightdata.service';
 import { fetchGroceryPageViaScrapeDo, scrapeDoEnabledFor } from '../services/scrapedo-transport';
 import { BundledProduct, normalizeGtin, RetailerOffer, toStockStatus } from '../parsers/types';
@@ -75,7 +76,7 @@ export function itemToBundle(
   item: TalabatGroceryItem,
   ctx: GroceryBundleContext,
 ): BundledProduct | null {
-  const images = item.images.filter(Boolean);
+  const images = realImages(item.images); // a platform's "no photo" placeholder is no image
   if (images.length === 0) return null; // mongo rejects image-less products; drop early.
 
   const inStock = item.stockAmount === null ? null : item.stockAmount > 0;
