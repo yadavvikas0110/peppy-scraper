@@ -1,6 +1,9 @@
 import { createHash } from "crypto";
+import * as http from "http";
+import * as https from "https";
 import axios from "axios";
 import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { assertPublicUrl, publicLookup } from "./public-address";
 
 const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
 
@@ -106,18 +109,28 @@ export function isTransientDownloadError(e: any): boolean {
     return status === 429 || (status >= 500 && status < 600);
 }
 
+// Checked when connecting, so it also covers every redirect and a name that points to a private address
+const publicOnly = { lookup: publicLookup as any };
+const httpAgent = new http.Agent(publicOnly);
+const httpsAgent = new https.Agent(publicOnly);
+
 export const uploadImageFromUrl = async (
     imageUrl: string,
     options: UploadImageOptions = {}
 ): Promise<string> => {
     const attempts = 3;
     let res: Awaited<ReturnType<typeof axios.get<ArrayBuffer>>> | undefined;
+    assertPublicUrl(imageUrl);
     for (let attempt = 1; ; attempt++) {
         try {
             res = await axios.get<ArrayBuffer>(imageUrl, {
                 responseType: "arraybuffer",
                 timeout: 30_000,
                 maxContentLength: MAX_IMAGE_BYTES,
+                httpAgent,
+                httpsAgent,
+                // A redirect may name an address directly, which needs no lookup
+                beforeRedirect: (next: Record<string, any>) => assertPublicUrl(String(next.href)),
                 headers: { "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36", Accept: "image/*" },
             });
             break;

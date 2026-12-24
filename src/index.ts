@@ -20,7 +20,7 @@ import {
   NOON_LOCK_FILE, NOON_STOP_FILE,
   readLock,
 } from './utils/stop-signal';
-import { requireScraperApiKey, isApiKeyEnforced } from './utils/api-key';
+import { requireScraperApiKey, isApiKeyEnforced, isOpenWithoutKey } from './utils/api-key';
 import { siteSupport, UnsupportedSitesError } from './config/transport-policy';
 import { withGroceryObs } from './grocery/grocery-obs';
 import { scrapeDoEnabledFor } from './services/scrapedo-transport';
@@ -47,7 +47,9 @@ app.get('/', async (req, res) => {
 // Everything below `/` spends scraping credits or exposes logs
 app.use(requireScraperApiKey);
 if (!isApiKeyEnforced()) {
-  console.warn('[auth] SCRAPER_API_KEY is not set — scraper endpoints are open to anyone who can reach this port.');
+  console.warn(isOpenWithoutKey()
+    ? '[auth] SCRAPER_ALLOW_NO_KEY=true — scraper endpoints are open to anyone who can reach this port.'
+    : '[auth] SCRAPER_API_KEY is not set — every endpoint except / answers 503 until it is (same value as in the backend).');
 }
 
 app.get('/scrape', async (req, res) => {
