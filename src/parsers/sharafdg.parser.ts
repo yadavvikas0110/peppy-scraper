@@ -1,4 +1,5 @@
 import * as cheerio from 'cheerio';
+import { availabilityToStock, saysSoldOut } from './jsonld';
 import { ProductData } from './types';
 
 export function parseSharafDG(html: string, url: string): ProductData {
@@ -31,11 +32,10 @@ export function parseSharafDG(html: string, url: string): ProductData {
   const reviewCount = reviewText ? parseInt(reviewText, 10) : null;
 
   // Stock via microdata availability link
-  const availabilityHref = $('[itemprop="availability"]').attr('href') || '';
-  const safeHtml = typeof html === 'string' ? html : '';
-  const inStock = availabilityHref.includes('InStock') ? true
-    : availabilityHref.includes('OutOfStock') ? false
-    : !safeHtml.toLowerCase().includes('out of stock');
+  // Never "in stock" without evidence: a page that does not say is stored as unknown
+  const availability = $('[itemprop="availability"]').first();
+  const inStock = availabilityToStock(availability.attr('href') || availability.attr('content'))
+    ?? (saysSoldOut($) ? false : null);
 
   return {
     productName,

@@ -72,7 +72,12 @@ export interface ProfiledFetcherDeps {
   breakerCooldownMs?: number;
   /** Wait before the final retry of a temporary failure (default 5 s) */
   retryDelayMs?: number;
+  /** How often a request is repeated while Scrape.do answers "too many requests at once" (default 6) */
+  busyRetries?: number;
 }
+
+/** Longest wait before a request refused with "too many requests at once" is repeated */
+const BUSY_WAIT_MAX_MS = 30_000;
 
 const BLOCK_TITLE_RE = /^\s*(access denied|attention required|just a moment|are you a robot|pardon our interruption|request blocked|captcha)/i;
 
@@ -81,7 +86,7 @@ export function looksBlocked(html: string): boolean {
   return BLOCK_TITLE_RE.test(title) || (html.length < 3000 && /errors\.edgesuite\.net|cf-chl-|captcha-delivery/i.test(html));
 }
 
-type Outcome = 'escalate' | 'temporary' | 'account' | 'not-found' | 'unreadable';
+type Outcome = 'escalate' | 'temporary' | 'busy' | 'account' | 'not-found' | 'unreadable';
 
 function classify(e: unknown): { outcome: Outcome; reason: string } {
   if (e instanceof ScrapeDoError) {
@@ -90,6 +95,10 @@ function classify(e: unknown): { outcome: Outcome; reason: string } {
     // another option (residential) may be allowed, and every other site keeps working
     if (e.category === 'config' && /not (currently )?available through the API|currently not available/i.test(e.message)) {
       return { outcome: 'escalate', reason: e.message };
+    }
+    // Too many requests at the same moment, not an empty account: the same request works a little later
+    if (e.category === 'quota' && e.statusCode === 429 && !/credit|subscription|suspend|quota|expired/i.test(e.message)) {
+      return { outcome: 'busy', reason: e.message };
     }
     if (e.category === 'auth' || e.category === 'quota' || e.category === 'config') return { outcome: 'account', reason: e.message };
     if (status === 404 || status === 410) return { outcome: 'not-found', reason: `HTTP ${status}` };
@@ -109,12 +118,13 @@ export function createProfiledFetcher(deps: ProfiledFetcherDeps = {}) {
   const breakerFailures = deps.breakerFailures ?? num(process.env.SCRAPE_DO_BREAKER_FAILURES, 5);
   const breakerCooldownMs = deps.breakerCooldownMs ?? num(process.env.SCRAPE_DO_BREAKER_COOLDOWN_MS, 5 * 60_000);
   const retryDelayMs = deps.retryDelayMs ?? 5000;
+  const busyRetries = deps.busyRetries ?? 6;
 
   const breaker = new Map<string, { failures: number; openUntil: number }>();
   const usage: ScrapeDoUsage = { pages: 0, failedPages: 0, credits: 0, byPlatform: {} };
   const platformUsage = (key: string) => (usage.byPlatform[key] ??= { pages: 0, failedPages: 0, credits: 0, rungs: {} });
 
-  async function attempt(url: string, rung: Rung, opts: ProfiledFetchOptions, log: AttemptLog[]) {
+  async function attemptOnce(url: string, rung: Rung, opts: ProfiledFetchOptions, log: AttemptLog[]) {
     const t0 = now();
     let res: Awaited<ReturnType<typeof client.fetchHtml>>;
     try {
@@ -122,7 +132,7 @@ export function createProfiledFetcher(deps: ProfiledFetcherDeps = {}) {
     } catch (e) {
       const { outcome, reason } = classify(e);
       log.push({ rung: rung.label, ok: false, credits: 0, ms: now() - t0, reason: reason.slice(0, 160) });
-      return { ok: false as const, credits: 0, outcome };
+      return { ok: false as const, credits: 0, outcome, retryAfterMs: e instanceof ScrapeDoError ? e.retryAfterMs : undefined };
     }
     // The page was delivered (and charged): from here on a failure is about its content, never the network
     const credits = res.requestCost ?? 0;
@@ -147,6 +157,17 @@ export function createProfiledFetcher(deps: ProfiledFetcherDeps = {}) {
     }
     log.push({ rung: rung.label, ok: true, credits, ms: now() - t0 });
     return { ok: true as const, credits, html: res.html, finalUrl };
+  }
+
+  /** One option, repeated while Scrape.do has no free slot. Such a reply costs nothing, and a pricier option would get it too. */
+  async function attempt(url: string, rung: Rung, opts: ProfiledFetchOptions, log: AttemptLog[]) {
+    for (let busy = 0; ; busy++) {
+      const r = await attemptOnce(url, rung, opts, log);
+      if (r.ok || r.outcome !== 'busy' || busy >= busyRetries) return r;
+      // Spread out, so the requests that were refused together do not come back together
+      const wait = Math.max(r.retryAfterMs ?? 0, 2000 * 2 ** busy) * (1 + Math.random() / 2);
+      await sleep(Math.min(BUSY_WAIT_MAX_MS, Math.round(wait)));
+    }
   }
 
   async function fetch(url: string, opts: ProfiledFetchOptions): Promise<ProfiledFetchResult> {
@@ -177,6 +198,7 @@ export function createProfiledFetcher(deps: ProfiledFetcherDeps = {}) {
       if (r.ok) return succeed(rung, r.html, r.finalUrl);
       if (r.outcome === 'account') throw new ScrapeDoAccountError(`Scrape.do account problem: ${log[log.length - 1].reason}`);
       if (r.outcome === 'not-found') { usage.credits += credits; platformUsage(key).credits += credits; throw new ScrapeDoNotFoundError(`${url} no longer exists (${log[log.length - 1].reason})`); }
+      if (r.outcome === 'busy') break; // still no free slot: this page fails, the crawl goes on
       if (r.outcome === 'temporary' && !firstTemporary) firstTemporary = rung;
       if (r.outcome === 'unreadable' && ++unreadable >= 2) {
         const pu = platformUsage(key);

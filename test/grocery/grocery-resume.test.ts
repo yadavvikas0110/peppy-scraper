@@ -8,7 +8,7 @@ import {
   finishedSubcategories,
   subcategoryKey,
 } from '../../src/grocery/grocery-crawl';
-import { createRefreshTracker } from '../../src/grocery/grocery-refresh';
+import { createRefreshTracker, loadRefreshTracker } from '../../src/grocery/grocery-refresh';
 import { ScrapeDoAccountError, ScrapeDoCircuitOpenError } from '../../src/shared/scrapedo/scrapedo.fetcher';
 
 // One listing page of 5 products (pageCount 1), served for every subcategory
@@ -162,5 +162,27 @@ describe('grocery crawl resume (cut-short stores continue where they stopped)', 
     assert.equal(effectiveStoreConcurrency(24, 20000), 24);
     assert.equal(effectiveStoreConcurrency(32, 100), 1);
     assert.equal(effectiveStoreConcurrency(32, 3000, 100), 30);
+  });
+});
+
+describe('refresh state that cannot be read', () => {
+  const dbWith = (failures: number) => {
+    let calls = 0;
+    const db = { collection: () => ({
+      find: () => ({ toArray: async () => { if (++calls <= failures) throw new Error('database down'); return [{ _id: 'x:area:1', platform: 'x', unit: 'area:1', doneAt: new Date() }]; } }),
+      bulkWrite: async () => ({}),
+    }) };
+    return { db, calls: () => calls };
+  };
+
+  test('a short outage is waited out and finished units stay skipped', async () => {
+    const d = dbWith(2);
+    const t = await loadRefreshTracker('x', { db: d.db, hours: 24, retryWaitsMs: [0, 0] });
+    assert.equal(d.calls(), 3);
+    assert.equal(t.isFresh('area:1'), true);
+  });
+
+  test('a longer one stops the platform instead of paying for everything again', async () => {
+    await assert.rejects(loadRefreshTracker('x', { db: dbWith(9).db, hours: 24, retryWaitsMs: [0, 0] }), /refresh state unavailable/);
   });
 });

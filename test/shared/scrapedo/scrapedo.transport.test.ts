@@ -83,6 +83,33 @@ describe('profiled fetch: retry rules', () => {
     assert.equal(nf.calls.length, 1);
   });
 
+  const busy = (retryAfterMs?: number) => () => { throw new ScrapeDoError({ category: 'quota', statusCode: 429, retryable: true, retryAfterMs, message: 'Scrape.do concurrency limit exceeded (429): too many concurrent requests' }); };
+
+  test('too many requests at once (429): the same option again after a wait, the crawl goes on', async () => {
+    const f = fakeClient([busy(), busy(12_000), () => ok('<html>x</html>')]);
+    const waits: number[] = [];
+    const fetcher = createProfiledFetcher({ client: f.client as any, logger: quiet, sleep: async ms => { waits.push(ms); } });
+    const r = await fetcher.fetch('https://www.amazon.ae/dp/X', { kind: 'product' });
+    assert.equal(r.rung, r.attempts[0].rung, 'no pricier option');
+    assert.equal(waits.length, 2);
+    assert.ok(waits[0] >= 2000 && waits[0] <= 3000);
+    assert.ok(waits[1] >= 12_000 && waits[1] <= 18_000, 'Retry-After is respected');
+  });
+
+  test('still busy after every retry: this page fails, it is not an account problem', async () => {
+    let calls = 0;
+    const client = { fetchHtml: async () => { calls++; return busy()(); } };
+    const fetcher = createProfiledFetcher({ client: client as any, logger: quiet, sleep: noSleep, busyRetries: 3 });
+    await assert.rejects(fetcher.fetch('https://www.amazon.ae/dp/X', { kind: 'product' }), (e: any) => !(e instanceof ScrapeDoAccountError) && /could not fetch/.test(e.message));
+    assert.equal(calls, 4);
+  });
+
+  test('a 429 that says the credits are used up is an account problem', async () => {
+    const spent = () => { throw new ScrapeDoError({ category: 'quota', statusCode: 429, message: 'Scrape.do: monthly credits used up' }); };
+    const fetcher = createProfiledFetcher({ client: fakeClient([spent]).client as any, logger: quiet, sleep: noSleep });
+    await assert.rejects(fetcher.fetch('https://www.amazon.ae/dp/X', { kind: 'product' }), ScrapeDoAccountError);
+  });
+
   test('a site Scrape.do does not serve through plain requests (400 "not available through the API") is not an account problem', async () => {
     const notServed = () => { throw new ScrapeDoError({ category: 'config', statusCode: 400, message: 'Scrape.do rejected the request parameters (400): {"StatusCode":400,"Message":["This page is currently not available through the API"]}' }); };
     const f = fakeClient([notServed, notServed, () => ok('<html>x</html>', 10)]);

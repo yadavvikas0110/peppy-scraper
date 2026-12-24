@@ -1,3 +1,4 @@
+import type { CheerioAPI } from 'cheerio';
 import { normalizeGtin, type ProductData } from './types';
 
 /**
@@ -33,11 +34,18 @@ function toPrice(v: unknown): number | null {
   return Number.isFinite(n) && n > 0 ? n : null;
 }
 
-function availabilityToStock(value: unknown): boolean | null {
+export function availabilityToStock(value: unknown): boolean | null {
   const s = String(value ?? '');
   if (/InStock|LimitedAvailability|OnlineOnly|PreOrder/i.test(s)) return true;
   if (/OutOfStock|SoldOut|Discontinued/i.test(s)) return false;
   return null;
+}
+
+/** The text a visitor reads says "out of stock" (scripts carry the phrase as a translation on every page). */
+export function saysSoldOut($: CheerioAPI): boolean {
+  const body = $('body').clone();
+  body.find('script, style, template, noscript').remove();
+  return /out\s+of\s+stock/i.test(body.text());
 }
 
 function firstOffer(offers: any): any {

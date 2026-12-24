@@ -1,4 +1,5 @@
 import { getMongoDb } from '../shared/db/mongo';
+import { withRetries } from '../utils/retry';
 
 /**
  * "Refresh after N hours" for grocery: every platform remembers when it last finished each unit it crawls
@@ -72,7 +73,7 @@ export interface StateCollection {
   bulkWrite(ops: any[], opts?: object): Promise<unknown>;
 }
 
-/** Tracker that never skips and stores nothing (dry runs, tests, or when the database is unavailable). */
+/** Tracker that never skips and stores nothing (dry runs and tests). */
 export function noRefreshTracker(platform: string): RefreshTracker {
   return {
     platform, hours: 0, skipped: 0,
@@ -153,16 +154,21 @@ export function createRefreshTracker(platform: string, hours: number, docs: Stat
   return t;
 }
 
-/** Tracker for a platform's write run. Falls back to "refresh everything" if the state cannot be read. */
-export async function loadRefreshTracker(platform: string, opts: { hours?: number; db?: { collection(name: string): any }; now?: Date } = {}): Promise<RefreshTracker> {
+/**
+ * Tracker for a platform's write run. Throws when the state cannot be read: without it every area and store would be
+ * paid for again, and the results could not be saved to the same database anyway. The loop starts the next pass later.
+ */
+export async function loadRefreshTracker(platform: string, opts: { hours?: number; db?: { collection(name: string): any }; now?: Date; retryWaitsMs?: number[] } = {}): Promise<RefreshTracker> {
   const hours = opts.hours ?? groceryFreshHours();
   try {
-    const db = opts.db ?? (await getMongoDb());
-    const col = db.collection(GROCERY_REFRESH_COLLECTION) as StateCollection;
-    const docs = await col.find({ platform }).toArray();
-    return createRefreshTracker(platform, hours, docs, col, opts.now);
+    return await withRetries(async () => {
+      const db = opts.db ?? (await getMongoDb());
+      const col = db.collection(GROCERY_REFRESH_COLLECTION) as StateCollection;
+      const docs = await col.find({ platform }).toArray();
+      return createRefreshTracker(platform, hours, docs, col, opts.now);
+    }, opts.retryWaitsMs ?? [5_000, 20_000], (e: any, wait) =>
+      console.warn(`[grocery-refresh] ${platform}: refresh state unavailable (${e?.message ?? e}) — trying again in ${wait / 1000} s`));
   } catch (e: any) {
-    console.warn(`[grocery-refresh] ${platform}: refresh state unavailable (${e?.message ?? e}) — refreshing everything`);
-    return noRefreshTracker(platform);
+    throw new Error(`${platform}: refresh state unavailable (${e?.message ?? e}) — not crawling, everything would be paid for again`);
   }
 }

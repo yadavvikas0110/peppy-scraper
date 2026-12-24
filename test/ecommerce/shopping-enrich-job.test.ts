@@ -304,6 +304,18 @@ describe('price comparison merge', () => {
       assert.equal(m.products.get(String(noon()._id)).name, noon().name);
     });
 
+    test('one record that cannot be settled does not hold up the others', async () => {
+      const m = store([amazon()]);
+      const at = new Date(NOW.getTime() - 60 * 60_000);
+      m.merges.set('broken', { _id: 'broken', into: amazon()._id, at, state: 'started' });
+      m.merges.set(String(noon()._id), { _id: String(noon()._id), into: amazon()._id, at, state: 'started', loser: noon() });
+      const failed: string[] = [];
+      assert.equal(await settleUnfinishedMerges(m.s, LATER, id => failed.push(id)), 1);
+      assert.deepEqual(failed, ['broken']);
+      assert.deepEqual(offers(m), ['amazon', 'noon']);
+      assert.deepEqual([...m.merges.keys()], ['broken'], 'kept, so that it can be looked at');
+    });
+
     test('settling leaves finished records alone, old ones without a state included', async () => {
       const m = store([amazon()]);
       m.merges.set('old', { _id: 'old', into: amazon()._id, at: new Date('2026-12-01'), loser: noon() });

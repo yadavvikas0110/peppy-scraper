@@ -41,6 +41,8 @@ export function createEnrichAutoController(deps: AutoLoopDeps = {}) {
       4: 'idle (daily credit cap reached, Scrape.do account below the floor, or nothing to enrich)',
     },
     idleExitCode: 4,
+    // Scrape.do refuses the account: with interval 0 the loop would start pass after pass
+    code3IsFailure: true,
   }, deps);
 }
 

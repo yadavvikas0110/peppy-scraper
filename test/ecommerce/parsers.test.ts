@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { parseMumzworld } from '../../src/parsers/mumzworld.parser';
 import { isBlockPage } from '../../src/services/playwright.service';
 import { parseCarrefour } from '../../src/parsers/carrefour.parser';
+import { parseSharafDG } from '../../src/parsers/sharafdg.parser';
 import { parseNamshiSearch } from '../../src/parsers/search/namshi.search.parser';
 import { SITES } from '../../src/config/sites';
 
@@ -74,5 +75,35 @@ describe('Mumzworld parser stock', () => {
 
   test('stays unknown when the page has no stock signal', () => {
     assert.equal(parseMumzworld('<html><body><h1>x</h1></body></html>', 'https://www.mumzworld.com/en/x').inStock, null);
+  });
+});
+
+describe('Carrefour and Sharaf DG stock: never guessed', () => {
+  const carrefour = (offers: object | undefined, body = '') => parseCarrefour(
+    `<html><head><script type="application/ld+json">${JSON.stringify({ '@type': 'Product', name: 'x', offers })}</script></head><body><h1>x</h1>${body}</body></html>`,
+    'https://www.carrefouruae.com/mafuae/en/a/p/1').inStock;
+  const sharaf = (body: string) => parseSharafDG(`<html><body><h1>x</h1>${body}</body></html>`, 'https://uae.sharafdg.com/product/x/').inStock;
+  const translation = '<script>{"soldOut":"Out of stock"}</script>';
+
+  test('what the page states is used', () => {
+    assert.equal(carrefour({ price: 1, availability: 'https://schema.org/InStock' }, translation), true);
+    assert.equal(carrefour({ price: 1, availability: 'https://schema.org/OutOfStock' }), false);
+    assert.equal(carrefour([{ price: 1, availability: 'https://schema.org/InStock' }] as any), true);
+    assert.equal(sharaf('<link itemprop="availability" href="http://schema.org/InStock">'), true);
+    assert.equal(sharaf('<link itemprop="availability" href="http://schema.org/OutOfStock">'), false);
+    assert.equal(sharaf('<meta itemprop="availability" content="InStock">'), true);
+  });
+
+  test('a visible "Out of stock" counts, the same words in a script do not', () => {
+    assert.equal(carrefour({ price: 1 }, '<p>Out of stock</p>'), false);
+    assert.equal(sharaf('<p>Out of Stock</p>'), false);
+    assert.equal(carrefour({ price: 1 }, translation), null);
+    assert.equal(sharaf(translation), null);
+  });
+
+  test('a page that says nothing is unknown, not in stock', () => {
+    assert.equal(carrefour({ price: 1 }), null);
+    assert.equal(carrefour(undefined), null);
+    assert.equal(sharaf(''), null);
   });
 });

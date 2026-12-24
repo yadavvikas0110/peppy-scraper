@@ -13,6 +13,7 @@ import {
   CARREFOUR_NOW_RETAILER_ID,
   CARREFOUR_NOW_RETAILER_NAME,
 } from '../../src/grocery/carrefour-now.config';
+import { noRefreshTracker } from '../../src/grocery/grocery-refresh';
 import { groceryMatchKey } from '../../src/grocery/grocery-match-key';
 
 const FIX = (name: string) => fs.readFileSync(path.join(__dirname, 'fixtures', 'carrefour-now', name), 'utf-8');
@@ -212,7 +213,7 @@ describe('Carrefour Now run job (stubbed fetch + push)', () => {
   test('push path reports inserted + updated', async () => {
     let got = 0;
     const r = await runCarrefourNowJob({
-      dryRun: false, categories, fetchHtml, logger: quiet, requestDelayMs: 0,
+      dryRun: false, categories, fetchHtml, logger: quiet, requestDelayMs: 0, refresh: noRefreshTracker('carrefour-now'),
       push: async b => { got = b.length; return { mongoInserted: 4, mongoUpdated: 2 }; },
     });
     assert.equal(got, 6);

@@ -48,6 +48,7 @@ import {
 import { envFlag } from './shopping-fresh';
 import { BULK_DAILY, BULK_RUNS, ensureStatsIndexes, recordBulkRun } from './shopping-bulk.store';
 import { closeMongo, getMongoDb } from '../shared/db/mongo';
+import { withRetries } from '../utils/retry';
 import { getScrapeObsRecorder } from '../observability/scrape-obs.recorder';
 
 /** Stores the run's statistics (shopping_bulk_runs / shopping_bulk_daily) and shows it in the admin
@@ -322,15 +323,19 @@ async function main(): Promise<number> {
     isFresh = index.isFresh;
     console.log(`[bulk] NEW ONLY — skipping every product already in the database (${index.size} offer keys); up to ${args.maxPages} listing pages per platform to find new ones`);
   } else if (args.freshHours > 0) {
+    const { loadFreshIndex, parsePlatformFreshHours } = await import('./shopping-fresh');
+    const perPlatform = parsePlatformFreshHours(process.env.SHOPPING_BULK_FRESH_HOURS_BY_PLATFORM);
+    const loadIndex = async () => loadFreshIndex((await getMongoDb()).collection('products_clean'), args.freshHours, new Date(), perPlatform);
     try {
-      const { loadFreshIndex, parsePlatformFreshHours } = await import('./shopping-fresh');
-      const perPlatform = parsePlatformFreshHours(process.env.SHOPPING_BULK_FRESH_HOURS_BY_PLATFORM);
-      const index = await loadFreshIndex((await getMongoDb()).collection('products_clean'), args.freshHours, new Date(), perPlatform);
+      const index = await withRetries(loadIndex, [10_000, 60_000], (e: any, wait) =>
+        console.warn(`[bulk] Freshness check failed (${e?.message ?? e}) — trying again in ${wait / 1000} s`));
       isFresh = index.isFresh;
       const special = Object.entries(perPlatform).map(([p, h]) => `${p} ${h} h`).join(', ');
       console.log(`[bulk] Skipping products scraped in the last ${args.freshHours} h${special ? ` (${special})` : ''} — ${index.size} offer keys; up to ${args.maxPages} listing pages per platform to find new ones`);
     } catch (e: any) {
-      console.warn(`[bulk] Freshness check unavailable (${e?.message ?? e}) — every product found will be scraped`);
+      // A dry run stores nothing and may run without the database; a real one would pay again for everything it has
+      if (!args.dryRun) throw new Error(`Freshness check unavailable (${e?.message ?? e}) — not scraping, every product would be paid for again (--fresh-hours 0 does that on purpose)`);
+      console.warn(`[bulk] Freshness check unavailable (${e?.message ?? e}) — dry run, every product found will be scraped`);
     }
   } else {
     console.log('[bulk] --fresh-hours 0: every product found is scraped again (price refresh of everything)');

@@ -53,6 +53,8 @@ export interface AutoLoopConfig<O extends { intervalHours?: number }> {
   childEnv?: Record<string, string>;
   /** Exit code meaning "nothing was due": the next pass waits at least AUTO_LOOP_IDLE_MINUTES (default 60) */
   idleExitCode?: number;
+  /** Exit code 3 normally means "stopped on request". Set when a pass uses it for a failure: the next one then waits the back-off */
+  code3IsFailure?: boolean;
 }
 
 export interface AutoLoopDeps {
@@ -199,8 +201,9 @@ export function createAutoLoopController<O extends { intervalHours?: number }>(c
       child = null;
       currentPass = undefined;
       // 0 = finished, 3/130 = stopped on request, idleExitCode = nothing due; anything else (or a crash) counts as failed
+      const fine = config.code3IsFailure ? [0, 130] : [0, 3, 130];
       const idle = config.idleExitCode !== undefined && code === config.idleExitCode;
-      scheduleNext(!idle && (!!error || code === null || ![0, 3, 130].includes(code)), idle);
+      scheduleNext(!idle && (!!error || code === null || !fine.includes(code)), idle);
     };
     proc.on('exit', code => finish(code));
     proc.on('error', err => finish(null, err.message));

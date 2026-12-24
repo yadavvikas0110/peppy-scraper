@@ -1,4 +1,5 @@
 import * as cheerio from 'cheerio';
+import { availabilityToStock, saysSoldOut } from './jsonld';
 import { ProductData } from './types';
 
 function positive(value: unknown): number | null {
@@ -36,9 +37,11 @@ export function parseCarrefour(html: string, url: string): ProductData {
 
   const offers = jsonLd?.offers;
   const currency = offers?.priceCurrency || 'AED';
-  const inStock = offers?.availability
-    ? offers.availability.includes('InStock')
-    : !safeHtml.toLowerCase().includes('out of stock');
+  // Never "in stock" without evidence: a page that does not say is stored as unknown
+  const availability = (Array.isArray(offers) ? offers[0] : offers)?.availability;
+  const inStock = availability
+    ? availabilityToStock(availability) ?? false
+    : saysSoldOut($) ? false : null;
 
   const imageRaw = jsonLd?.image;
   const imageUrls: string[] = Array.isArray(imageRaw) ? imageRaw.filter(Boolean) : (imageRaw ? [imageRaw] : []);

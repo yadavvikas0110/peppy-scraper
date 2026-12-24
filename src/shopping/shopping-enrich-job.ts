@@ -343,11 +343,23 @@ async function settleMerge(store: MergeStore, loser: any, survivorId: unknown, n
 /** No merge takes this long; a younger record may belong to another process that is still at work. */
 const UNFINISHED_AFTER_MS = 10 * 60_000;
 
-/** Settles merges a crash or a database error interrupted, so that no offers stay lost. Returns how many. */
-export async function settleUnfinishedMerges(store: MergeStore, now: Date): Promise<number> {
+/**
+ * Settles merges a crash or a database error interrupted, so that no offers stay lost. Returns how many.
+ * A record that cannot be settled is reported and left for the next pass; the others go on.
+ */
+export async function settleUnfinishedMerges(store: MergeStore, now: Date, onError: (id: string, error: unknown) => void = () => {}): Promise<number> {
   const records = await store.merges.find({ state: 'started', at: { $lt: new Date(now.getTime() - UNFINISHED_AFTER_MS) } }).toArray();
-  for (const r of records) await settleMerge(store, r.loser, r.into, now);
-  return records.length;
+  let settled = 0;
+  for (const r of records) {
+    try {
+      if (!r.loser?._id || String(r.loser._id) !== String(r._id)) throw new Error('the record does not hold its product');
+      await settleMerge(store, r.loser, r.into, now);
+      settled++;
+    } catch (e) {
+      onError(String(r._id), e);
+    }
+  }
+  return settled;
 }
 
 // ── The pass ──────────────────────────────────────────────────────────────────
@@ -528,7 +540,8 @@ export async function runEnrichPass(deps: EnrichJobDeps, settings: EnrichJobSett
 
   if (deps.merge) {
     try {
-      const settled = await settleUnfinishedMerges(deps.merge, deps.now());
+      const settled = await settleUnfinishedMerges(deps.merge, deps.now(), (id, e: any) =>
+        log.warn(`[enrich-job] merge ${id} could not be settled: ${e?.message ?? e}`));
       if (settled) log.warn(`[enrich-job] settled ${settled} merge(s) that an earlier run left unfinished`);
     } catch (e: any) {
       log.warn(`[enrich-job] unfinished merges not checked: ${e?.message ?? e}`);

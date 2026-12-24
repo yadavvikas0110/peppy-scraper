@@ -229,3 +229,18 @@ describe('24/7 loop: nothing due', () => {
     assert.equal(ctl.status().lastPass?.exitCode, 4);
   });
 });
+
+import { createEnrichAutoController } from '../../src/shopping/shopping-enrich.control';
+
+test('enrichment loop: a refused Scrape.do account (exit 3) waits the back-off instead of starting over at once', () => {
+  const timers: number[] = [];
+  const kids: any[] = [];
+  const ctl = createEnrichAutoController({
+    outputDir: fs.mkdtempSync(path.join(os.tmpdir(), 'enrich-')), env: {}, log: () => {},
+    spawn: () => { const c = new FakeChild(); kids.push(c); return c as any; },
+    setTimer: (_fn, ms) => { timers.push(ms); return 0; }, clearTimer: () => {},
+  });
+  assert.equal(ctl.start({}).started, true);
+  kids[0].exit(3);
+  assert.deepEqual(timers, [15 * 60 * 1000]);
+});
