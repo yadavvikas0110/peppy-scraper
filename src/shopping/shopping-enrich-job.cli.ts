@@ -102,6 +102,9 @@ async function main(argv: string[]): Promise<number> {
       collectionName: products.collectionName,
     };
 
+    // Holds only merges in progress, so it stays tiny; finds the ones a crash interrupted
+    await mergesCol.createIndex({ state: 1, at: 1 }, { partialFilterExpression: { state: 'started' } }).catch(() => {});
+
     console.log(`[enrich-job] pass: cap ${settings.dailyCredits} credits/day, ${settings.concurrency} at once, ` +
       `${settings.passMinutes} min, merge ${settings.merge ? 'on' : 'off'}, categories first: ${settings.categories.join(', ')}`);
     const result = await runEnrichPass({
@@ -122,7 +125,12 @@ async function main(argv: string[]): Promise<number> {
           deleteOne: f => products.deleteOne(f),
           insertOne: d => products.insertOne(d),
         },
-        merges: { insertOne: d => mergesCol.insertOne(d), deleteOne: f => mergesCol.deleteOne(f) },
+        merges: {
+          insertOne: d => mergesCol.insertOne(d),
+          updateOne: (f, u) => mergesCol.updateOne(f, u),
+          deleteOne: f => mergesCol.deleteOne(f),
+          find: f => mergesCol.find(f),
+        },
         claims: { updateMany: (f, u) => db.collection(OFFER_IDENTITY_COLLECTION).updateMany(f, u) },
         images: {
           isOwn: isOwnS3Url,

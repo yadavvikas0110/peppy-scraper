@@ -7,6 +7,7 @@ import {
   isInsertable,
   markStaleInDocument,
   markStaleOffers,
+  staleOfferDays,
   mergeDuplicateBundles,
   mergeOffer,
   mergeProduct,
@@ -307,6 +308,34 @@ describe('stale offers', () => {
     assert.equal(marked, 1);
     assert.equal(col.docs[0].lowestPrice, 1299);
     assert.equal(col.docs[0].isTrending, false);
+  });
+});
+
+describe('when offers go stale', () => {
+  test('never before the scrapers are due to look again', () => {
+    const env = (e: Record<string, string>) => e as NodeJS.ProcessEnv;
+    assert.equal(staleOfferDays(env({})), 10, 'weekly scrape + 3 days');
+    assert.equal(staleOfferDays(env({ STALE_OFFER_DAYS: '3' })), 10);
+    assert.equal(staleOfferDays(env({ STALE_OFFER_DAYS: '21' })), 21);
+    assert.equal(staleOfferDays(env({ STALE_OFFER_DAYS: 'x' })), 10);
+    assert.equal(staleOfferDays(env({ SHOPPING_BULK_FRESH_HOURS_BY_PLATFORM: 'homecentre:336' })), 17);
+    assert.equal(staleOfferDays(env({ SHOPPING_BULK_FRESH_HOURS: '24', GROCERY_FRESH_HOURS: '24', STALE_OFFER_DAYS: '5' })), 5);
+  });
+
+  test('reads a cursor in batches with only the fields it needs', async () => {
+    const docs = Array.from({ length: 25 }, (_, i) => ({ _id: i, retailers: [{ retailerId: 'noon', price: 5, lastSeenAt: new Date('2026-01-01') }] }));
+    const written: number[] = [];
+    let options: any;
+    const col: any = {
+      find: (_f: object, o: object) => {
+        options = o;
+        return { batchSize() {}, async *[Symbol.asyncIterator]() { yield* docs; }, toArray: () => { throw new Error('loads everything'); } };
+      },
+      updateOne: async (f: any) => { written.push(f._id); return { matchedCount: 1, modifiedCount: f._id === 7 ? 0 : 1 }; },
+    };
+    assert.equal(await markStaleOffers(10, { collection: col, now: NOW }), 24, 'one changed meanwhile and is not counted');
+    assert.equal(new Set(written).size, 25);
+    assert.deepEqual(Object.keys(options.projection).sort(), ['rating', 'retailers', 'reviewCount', 'updatedAt']);
   });
 });
 

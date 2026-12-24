@@ -13,3 +13,4 @@ output/
 .env.custom
 .env.prod
 .env
+.env.local

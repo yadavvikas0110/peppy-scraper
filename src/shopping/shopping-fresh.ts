@@ -106,9 +106,9 @@ function indexOf(keys: OfferKeySet): FreshIndex {
 }
 
 /** Documents one at a time: the driver cursor (batches) when there is one, else toArray (test stubs). */
-async function* eachDoc(found: any): AsyncGenerator<any> {
+export async function* eachDoc(found: any, batchSize = 5000): AsyncGenerator<any> {
   if (found && typeof found[Symbol.asyncIterator] === 'function') {
-    if (typeof found.batchSize === 'function') found.batchSize(5000);
+    if (typeof found.batchSize === 'function') found.batchSize(batchSize);
     for await (const d of found) yield d;
     return;
   }

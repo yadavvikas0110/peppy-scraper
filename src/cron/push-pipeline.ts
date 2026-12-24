@@ -23,6 +23,7 @@ import { realImages } from '../grocery/placeholder-images';
 import { canonicalProductUrl, isAffiliateUrl, marketplaceIdFor, offerIdentityKey } from '../services/product-identity';
 import { SCRAPER_API_KEY_HEADER } from '../utils/api-key';
 import { crossMatchKeys, findCrossRetailerMatch } from '../services/cross-match';
+import { eachDoc, parsePlatformFreshHours } from '../shopping/shopping-fresh';
 
 // ── Category inference ────────────────────────────────────────────────────────
 const QUERY_TO_TAXONOMY: Array<{ pattern: RegExp; broadCategory: string; subCategory: string }> = [
@@ -1181,23 +1182,67 @@ export function markStaleInDocument(doc: any, cutoff: Date): Record<string, unkn
   return { retailers, ...derivePricing(retailers, doc.rating, doc.reviewCount) };
 }
 
+/** Longest time a scheduled scrape may skip a product because it was seen recently. */
+function longestFreshHours(env: NodeJS.ProcessEnv): number {
+  const hours = (raw: string | undefined, fallback: number) => {
+    const n = Number(raw?.trim() || NaN);
+    return Number.isFinite(n) && n >= 0 ? n : fallback;
+  };
+  let perPlatform: number[] = [];
+  try {
+    perPlatform = Object.values(parsePlatformFreshHours(env.SHOPPING_BULK_FRESH_HOURS_BY_PLATFORM));
+  } catch { /* the bulk job itself refuses to start with a bad value */ }
+  return Math.max(hours(env.SHOPPING_BULK_FRESH_HOURS, 168), hours(env.GROCERY_FRESH_HOURS, 168), ...perPlatform);
+}
+
+/** Time a run needs to come back to a product once it is due again. */
+const RESCRAPE_MARGIN_DAYS = 3;
+
+/**
+ * Days without an observation after which an offer is stale: STALE_OFFER_DAYS, but never shorter than the time the
+ * scrapers leave a product alone on purpose. With 3 days and a weekly scrape, most good offers would be hidden.
+ */
+export function staleOfferDays(env: NodeJS.ProcessEnv = process.env): number {
+  const least = longestFreshHours(env) / 24 + RESCRAPE_MARGIN_DAYS;
+  const configured = parseFloat(env.STALE_OFFER_DAYS || '');
+  if (!Number.isFinite(configured)) return least;
+  if (configured < least) {
+    console.warn(`[stale-offers] STALE_OFFER_DAYS=${configured} is shorter than the scrape interval; using ${least} days`);
+    return least;
+  }
+  return configured;
+}
+
+/** Only what markStaleInDocument and the write guard read. */
+const STALE_PROJECTION = { retailers: 1, rating: 1, reviewCount: 1, updatedAt: 1 };
+const STALE_WRITES_AT_ONCE = 10;
+
 export async function markStaleOffers(
-  days = parseFloat(process.env.STALE_OFFER_DAYS || '3'),
+  days = staleOfferDays(),
   opts: { collection?: ProductsCollection; now?: Date } = {},
 ): Promise<number> {
   const now = opts.now ?? new Date();
   const cutoff = new Date(now.getTime() - days * 24 * 3600 * 1000);
   const run = async (col: ProductsCollection) => {
-    const docs = await col.find({ retailers: { $elemMatch: { lastSeenAt: { $lt: cutoff }, isStale: { $ne: true } } } }).toArray();
     let staleOffers = 0;
-    for (const doc of docs) {
+    const markOne = async (doc: any) => {
       const update = markStaleInDocument(doc, cutoff);
-      if (!update) continue;
+      if (!update) return;
       const r = await col.updateOne({ _id: doc._id, updatedAt: doc.updatedAt ?? null }, { $set: { ...update, updatedAt: now } });
       if (r.modifiedCount > 0) {
         staleOffers += (update.retailers as any[]).filter((o, i) => o.isStale && !doc.retailers[i].isStale).length;
       }
+    };
+    // One batch of documents in memory at a time: after a long pause this can be most of the catalogue
+    let batch: any[] = [];
+    const found = col.find({ retailers: { $elemMatch: { lastSeenAt: { $lt: cutoff }, isStale: { $ne: true } } } }, { projection: STALE_PROJECTION });
+    for await (const doc of eachDoc(found, 500)) {
+      batch.push(doc);
+      if (batch.length < STALE_WRITES_AT_ONCE) continue;
+      await Promise.all(batch.map(markOne));
+      batch = [];
     }
+    await Promise.all(batch.map(markOne));
     return staleOffers;
   };
   return opts.collection ? run(opts.collection) : withProductsCollection(col => run(col as unknown as ProductsCollection));

@@ -7,7 +7,7 @@ import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ObjectId } from 'mongodb';
 import {
-  buildEnrichBundle, dueFilter, enrichJobSettings, mergeCandidateQuery, mergeIntoSurvivor, MergeStore, pickMergePartner,
+  buildEnrichBundle, dueFilter, enrichJobSettings, mergeCandidateQuery, mergeIntoSurvivor, MergeStore, pickMergePartner, settleUnfinishedMerges,
   planMerge, retryAt, runEnrichPass, uaeDay, EnrichJobDeps, DEFAULT_ENRICH_CATEGORIES,
 } from '../../src/shopping/shopping-enrich-job';
 import { mergeProduct, toMongoProduct } from '../../src/cron/push-pipeline';
@@ -171,7 +171,9 @@ describe('price comparison merge', () => {
       },
       merges: {
         async insertOne(d: any) { if (merges.has(d._id)) throw new Error('E11000'); merges.set(d._id, d); },
+        async updateOne(f: any, u: any) { Object.assign(merges.get(f._id) ?? {}, u.$set); },
         async deleteOne(f: any) { merges.delete(f._id); },
+        find(f: any) { return { toArray: async () => [...merges.values()].filter(r => r.state === f.state && r.at < f.at.$lt) }; },
       },
       claims: { async updateMany(f: any, u: any) { claims.push([String(f.productId), String(u.$set.productId)]); } },
     };
@@ -232,6 +234,95 @@ describe('price comparison merge', () => {
     down.store.images = { isOwn: u => u.startsWith(CDN), async rehost() { throw new Error('S3 down'); } };
     assert.equal((await mergeIntoSurvivor(down.store, amazon(), withOffer(), NOW, 'gtin')).merged, true, 'an upload error never blocks the merge');
     assert.equal(down.products.get(String(amazon()._id)).imagesPending, true);
+  });
+
+  describe('interrupted merges', () => {
+    const LATER = new Date(NOW.getTime() + 60 * 60_000);
+    const same = (d: any, f: any) => Object.entries(f).every(([k, v]) => (v instanceof Date ? +(d[k] ?? 0) === +v : v === null ? d[k] == null : String(d[k]) === String(v)));
+
+    /** Products and merge records in memory; `failOn` makes one operation fail before or after it reached the database. */
+    function store(docs: any[], failOn?: { op: string; after: boolean; times: number }) {
+      const products = new Map(docs.map(d => [String(d._id), clone(d)]));
+      const merges = new Map<string, any>();
+      let left = failOn?.times ?? 0;
+      const step = async <T>(op: string, fn: () => T): Promise<T> => {
+        if (failOn && (op === failOn.op || failOn.op === '*') && left > 0) {
+          left--;
+          if (failOn.after) fn();
+          throw new Error('connection closed');
+        }
+        return fn();
+      };
+      const find = (f: any) => [...products.values()].find(d => same(d, f));
+      const s: MergeStore = {
+        products: {
+          findOne: f => step('findOne', () => { const d = find(f); return d ? clone(d) : null; }),
+          updateOne: (f, u: any) => step('update', () => { const d = find(f); if (d) Object.assign(d, u.$set); return { matchedCount: d ? 1 : 0 }; }),
+          deleteOne: f => step('delete', () => { const d = find(f); if (d) products.delete(String(d._id)); return { deletedCount: d ? 1 : 0 }; }),
+          insertOne: (d: any) => step('insert', () => { products.set(String(d._id), clone(d)); }),
+        },
+        merges: {
+          insertOne: async (d: any) => { if (merges.has(d._id)) throw new Error('E11000'); merges.set(d._id, clone(d)); },
+          updateOne: async (f: any, u: any) => { Object.assign(merges.get(f._id) ?? {}, u.$set); },
+          deleteOne: async (f: any) => { merges.delete(f._id); },
+          find: (f: any) => ({ toArray: async () => [...merges.values()].filter(r => r.state === f.state && r.at < f.at.$lt) }),
+        },
+      };
+      return { s, products, merges };
+    }
+    /** Every retailer offer is stored exactly once */
+    const offers = (m: ReturnType<typeof store>) => [...m.products.values()].flatMap(d => d.retailers.map((r: any) => r.retailerId)).sort();
+
+    for (const op of ['delete', 'update']) for (const after of [false, true]) {
+      test(`${op} fails ${after ? 'after' : 'before'} reaching the database: no offer is lost`, async () => {
+        const m = store([amazon(), noon()], { op, after, times: 1 });
+        const r = await mergeIntoSurvivor(m.s, amazon(), noon(), NOW, 'gtin');
+        assert.deepEqual(offers(m), ['amazon', 'noon']);
+        const mergedNow = op === 'update' && after;
+        assert.equal(r.merged, mergedNow);
+        assert.equal(m.products.size, mergedNow ? 1 : 2);
+        assert.deepEqual([...m.merges.values()].map(x => x.state), mergedNow ? ['done'] : []);
+      });
+    }
+
+    test('the database stays away: the next pass settles the merge', async () => {
+      const m = store([amazon(), noon()]);
+      let down = false;
+      const products = m.s.products;
+      const flaky: MergeStore = { ...m.s, products: {
+        findOne: f => (down ? Promise.reject(new Error('down')) : products.findOne(f)),
+        updateOne: () => { down = true; return Promise.reject(new Error('down')); },
+        deleteOne: products.deleteOne, insertOne: products.insertOne,
+      } };
+      await assert.rejects(mergeIntoSurvivor(flaky, amazon(), noon(), NOW, 'gtin'));
+      assert.deepEqual(offers(m), ['amazon'], 'the noon product only exists in the merge record now');
+
+      assert.equal(await settleUnfinishedMerges(m.s, new Date(NOW.getTime() + 60_000)), 0, 'a young record may be another process at work');
+      assert.equal(await settleUnfinishedMerges(m.s, LATER), 1);
+      assert.deepEqual(offers(m), ['amazon', 'noon']);
+      assert.equal(m.merges.size, 0);
+      assert.equal(m.products.get(String(noon()._id)).name, noon().name);
+    });
+
+    test('settling leaves finished records alone, old ones without a state included', async () => {
+      const m = store([amazon()]);
+      m.merges.set('old', { _id: 'old', into: amazon()._id, at: new Date('2026-12-01'), loser: noon() });
+      assert.equal(await settleUnfinishedMerges(m.s, LATER), 0);
+      assert.deepEqual(offers(m), ['amazon']);
+    });
+
+    test('a merged canonical variant is replaced, so its group stays visible', async () => {
+      const family = { variantGroupId: 'g1' };
+      const sibling = noon({ _id: 'ffffffffffffffffffffffff', name: 'Sibling', ...family, isVariantCanonical: false, ingestMappingStatus: 'mapped' });
+      const m = store([amazon(), noon({ ...family, isVariantCanonical: true }), sibling]);
+      assert.equal((await mergeIntoSurvivor(m.s, amazon(), noon(), NOW, 'gtin')).merged, true);
+      const s = m.products.get(String(sibling._id));
+      assert.deepEqual([s.isVariantCanonical, s.ingestMappingStatus], [true, 'pending']);
+
+      const other = store([amazon(), noon({ ...family, isVariantCanonical: false }), { ...sibling, isVariantCanonical: false }]);
+      await mergeIntoSurvivor(other.s, amazon(), noon(), NOW, 'gtin');
+      assert.equal(other.products.get(String(sibling._id)).isVariantCanonical, false, 'only a canonical one needs a replacement');
+    });
   });
 });
 
@@ -363,7 +454,7 @@ describe('enrichment pass', () => {
         deleteOne: async (flt: any) => ({ deletedCount: f.products.delete(String(flt._id)) ? 1 : 0 }),
         insertOne: async (d: any) => { f.products.set(String(d._id), d); },
       },
-      merges: { insertOne: async (d: any) => { merges.push(d); }, deleteOne: async () => {} },
+      merges: { insertOne: async (d: any) => { merges.push(d); }, updateOne: async () => {}, deleteOne: async () => {}, find: () => ({ toArray: async () => [] }) },
     };
     const r = await runEnrichPass(f.deps, settings({ merge: true }));
     assert.deepEqual([r.enriched, r.merged], [1, 1]);

@@ -225,7 +225,13 @@ export interface MergeStore {
     deleteOne(filter: object): Promise<{ deletedCount?: number }>;
     insertOne(doc: any): Promise<unknown>;
   };
-  merges: { insertOne(doc: any): Promise<unknown>; deleteOne(filter: object): Promise<unknown> };
+  /** `state` is 'started' until every step is done; records from before it existed have none and are finished */
+  merges: {
+    insertOne(doc: any): Promise<unknown>;
+    updateOne(filter: object, update: object): Promise<unknown>;
+    deleteOne(filter: object): Promise<unknown>;
+    find(filter: object): { toArray(): Promise<any[]> };
+  };
   /** product_offer_identity: listing claims follow the product they now belong to */
   claims?: { updateMany(filter: object, update: object): Promise<unknown> };
   /**
@@ -242,6 +248,7 @@ export type MergeOutcome = { merged: true; survivorId: unknown; loserId: unknown
  * Order keeps the catalogue consistent even when a scrape writes one of them meanwhile:
  *   record the loser in product_merges → delete the loser only if unchanged → $set the survivor guarded on its
  *   updatedAt (re-read and re-planned up to 3 times) → if the survivor never accepted, the loser is put back.
+ * The record is 'started' meanwhile, so an interrupted merge is found and settled later.
  */
 export async function mergeIntoSurvivor(store: MergeStore, a: any, b: any, now: Date, reason: string): Promise<MergeOutcome> {
   const [first, second] = String(a._id) < String(b._id) ? [a, b] : [b, a];
@@ -259,30 +266,88 @@ export async function mergeIntoSurvivor(store: MergeStore, a: any, b: any, now: 
   }
 
   try {
-    await store.merges.insertOne({ _id: String(loser._id), into: survivor._id, at: now, reason, loser });
+    await store.merges.insertOne({ _id: String(loser._id), into: survivor._id, at: now, reason, loser, state: 'started' });
   } catch {
     return { merged: false, reason: 'already_merging' };
   }
-  const del = await store.products.deleteOne({ _id: loser._id, updatedAt: loser.updatedAt ?? null });
-  if (!del.deletedCount) {
-    await store.merges.deleteOne({ _id: String(loser._id) });
-    return { merged: false, reason: 'loser_changed' };
-  }
-  for (let attempt = 0; attempt < 4 && survivor; attempt++) {
-    const r = await store.products.updateOne(
-      { _id: survivor._id, updatedAt: survivor.updatedAt ?? null },
-      { $set: planMerge(survivor, loser, now, images && { ...images, pending: images.pending || foreignImagesOf([survivor], store.images!.isOwn).some(u => !images!.swap.has(u)) }) },
-    );
-    if (r.matchedCount) {
-      await store.claims?.updateMany({ productId: loser._id }, { $set: { productId: survivor._id } }).catch(() => {});
-      return { merged: true, survivorId: survivor._id, loserId: loser._id };
+  try {
+    const del = await store.products.deleteOne({ _id: loser._id, updatedAt: loser.updatedAt ?? null });
+    if (!del.deletedCount) {
+      await store.merges.deleteOne({ _id: String(loser._id) });
+      return { merged: false, reason: 'loser_changed' };
     }
-    survivor = await store.products.findOne({ _id: first._id });
+    for (let attempt = 0; attempt < 4 && survivor; attempt++) {
+      const r = await store.products.updateOne(
+        { _id: survivor._id, updatedAt: survivor.updatedAt ?? null },
+        { $set: planMerge(survivor, loser, now, images && { ...images, pending: images.pending || foreignImagesOf([survivor], store.images!.isOwn).some(u => !images!.swap.has(u)) }) },
+      );
+      if (r.matchedCount) {
+        await completeMerge(store, loser, survivor._id, now);
+        return { merged: true, survivorId: survivor._id, loserId: loser._id };
+      }
+      survivor = await store.products.findOne({ _id: first._id });
+    }
+    // The survivor kept changing (or was deleted): undo — the loser goes back exactly as it was
+    await undoMerge(store, loser);
+    return { merged: false, reason: 'survivor_changed' };
+  } catch (e) {
+    // A write failed, and it may or may not have reached the database: look what is stored and finish or undo.
+    // If that fails too, the record stays 'started' and the next pass settles it (settleUnfinishedMerges).
+    if (await settleMerge(store, loser, first._id, now)) return { merged: true, survivorId: first._id, loserId: loser._id };
+    return { merged: false, reason: `db_error: ${(e as any)?.message ?? e}` };
   }
-  // The survivor kept changing (or was deleted): undo — the loser goes back exactly as it was
-  await store.products.insertOne(loser);
+}
+
+/** The survivor has the offers: move what still points at the removed product, then close the record. */
+async function completeMerge(store: MergeStore, loser: any, survivorId: unknown, now: Date): Promise<void> {
+  await store.claims?.updateMany({ productId: loser._id }, { $set: { productId: survivorId } }).catch(() => {});
+  await replaceCanonicalVariant(store, loser, now);
+  await store.merges.updateOne({ _id: String(loser._id) }, { $set: { state: 'done' } });
+}
+
+async function undoMerge(store: MergeStore, loser: any): Promise<void> {
+  if (!(await store.products.findOne({ _id: loser._id }))) await store.products.insertOne(loser);
   await store.merges.deleteOne({ _id: String(loser._id) });
-  return { merged: false, reason: 'survivor_changed' };
+}
+
+/**
+ * Shop lists show one product per variant group, the canonical one. When that one is merged away, a sibling takes its
+ * place, otherwise the whole group disappears. It is flagged for the backend mapping, which then picks the best one.
+ */
+async function replaceCanonicalVariant(store: MergeStore, loser: any, now: Date): Promise<void> {
+  const { variantGroupId } = loser;
+  if (!variantGroupId || loser.isVariantCanonical !== true) return;
+  if (await store.products.findOne({ variantGroupId, isVariantCanonical: true })) return;
+  const sibling = await store.products.findOne({ variantGroupId });
+  if (!sibling) return;
+  await store.products.updateOne(
+    { _id: sibling._id, variantGroupId },
+    { $set: { isVariantCanonical: true, ingestMappingStatus: 'pending', ingestPendingAt: now } },
+  );
+}
+
+/** Finishes or undoes a merge that stopped half way, by what is stored now. Returns whether the products are merged. */
+async function settleMerge(store: MergeStore, loser: any, survivorId: unknown, now: Date): Promise<boolean> {
+  const offers = [...retailerIds(loser)];
+  const loserStored = !!(await store.products.findOne({ _id: loser._id }));
+  const survivor = loserStored ? null : await store.products.findOne({ _id: survivorId });
+  const have = survivor ? retailerIds(survivor) : new Set();
+  if (survivor && offers.length && offers.every(r => have.has(r))) {
+    await completeMerge(store, loser, survivorId, now);
+    return true;
+  }
+  await undoMerge(store, loser);
+  return false;
+}
+
+/** No merge takes this long; a younger record may belong to another process that is still at work. */
+const UNFINISHED_AFTER_MS = 10 * 60_000;
+
+/** Settles merges a crash or a database error interrupted, so that no offers stay lost. Returns how many. */
+export async function settleUnfinishedMerges(store: MergeStore, now: Date): Promise<number> {
+  const records = await store.merges.find({ state: 'started', at: { $lt: new Date(now.getTime() - UNFINISHED_AFTER_MS) } }).toArray();
+  for (const r of records) await settleMerge(store, r.loser, r.into, now);
+  return records.length;
 }
 
 // ── The pass ──────────────────────────────────────────────────────────────────
@@ -460,6 +525,15 @@ export async function runEnrichPass(deps: EnrichJobDeps, settings: EnrichJobSett
     counters.merged += merged;
     await recordCredits({ enriched: 1, ...(merged ? { merged } : {}) });
   };
+
+  if (deps.merge) {
+    try {
+      const settled = await settleUnfinishedMerges(deps.merge, deps.now());
+      if (settled) log.warn(`[enrich-job] settled ${settled} merge(s) that an earlier run left unfinished`);
+    } catch (e: any) {
+      log.warn(`[enrich-job] unfinished merges not checked: ${e?.message ?? e}`);
+    }
+  }
 
   outer: while (true) {
     end = await budgetEnd();
